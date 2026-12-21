@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Scala - Lançar pedido</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Roboto, sans-serif; background: #f4f1ec; color: #222; font-size: 16px; }
+  header { background: #b3261e; color: #fff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header button { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+  main { padding: 12px; max-width: 700px; margin: 0 auto; padding-bottom: 140px; }
+  .hidden { display: none !important; }
+  input, textarea { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; }
+  label { display: block; margin: 12px 0 6px; font-weight: 600; }
+  .btn { display: block; width: 100%; padding: 14px; font-size: 17px; font-weight: 700; border: 0; border-radius: 12px; background: #b3261e; color: #fff; margin-top: 14px; }
+  .btn:disabled { opacity: .5; }
+  .btn.sec { background: #fff; color: #b3261e; border: 2px solid #b3261e; }
+  .mesas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .mesas button { aspect-ratio: 1; font-size: 26px; font-weight: 800; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); color: #b3261e; }
+  .mesas button small { display: block; font-size: 11px; color: #777; font-weight: 600; }
+  .cats { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; position: sticky; top: 52px; background: #f4f1ec; z-index: 4; }
+  .cats button { white-space: nowrap; border: 1px solid #b3261e; background: #fff; color: #b3261e; border-radius: 20px; padding: 7px 12px; font-size: 14px; }
+  .cats button.on { background: #b3261e; color: #fff; }
+  .cat-title { margin: 16px 0 6px; font-size: 14px; color: #b3261e; text-transform: uppercase; letter-spacing: .5px; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .item .n { font-weight: 600; }
+  .item .p { color: #666; font-size: 13px; }
+  .item .add { background: #b3261e; color: #fff; border: 0; border-radius: 50%; width: 38px; height: 38px; font-size: 24px; flex: none; }
+  .carrinho { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,.2); padding: 10px 12px; z-index: 6; }
+  .carrinho .resumo { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 700px; margin: 0 auto; }
+  .carrinho .resumo button { flex: none; width: auto; margin: 0; padding: 12px 18px; }
+  .linha { background: #fff; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .linha .top { display: flex; align-items: center; gap: 8px; }
+  .linha .top .n { flex: 1; font-weight: 600; }
+  .qtd { display: flex; align-items: center; gap: 6px; }
+  .qtd button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #ccc; background: #fafafa; font-size: 20px; }
+  .linha input { margin-top: 8px; padding: 8px; font-size: 14px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 10; }
+  .modal .box { background: #fff; width: 100%; max-width: 700px; margin: 0 auto; border-radius: 16px 16px 0 0; padding: 16px; }
+  .modal h3 { margin: 0 0 10px; }
+  .tam { display: flex; justify-content: space-between; width: 100%; padding: 14px; margin-bottom: 8px; font-size: 17px; border: 1px solid #ddd; border-radius: 10px; background: #fafafa; }
+  .ok { text-align: center; padding: 40px 10px; }
+  .ok .big { font-size: 60px; }
+  .erro { background: #fde2e1; color: #8a1c16; padding: 10px; border-radius: 10px; margin-top: 10px; }
+  .muted { color: #777; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo">Scala - Pedidos</h1>
+  <button id="btnVoltar" class="hidden">Mesas</button>
+  <button id="btnSair">Sair</button>
+</header>
+
+<main>
+  <!-- Entrada -->
+  <section id="telaLogin" class="hidden">
+    <p>Primeira vez neste celular? Coloque seu nome e o código da equipe.</p>
+    <label>Seu nome</label>
+    <input id="inNome" autocomplete="name" placeholder="Ex.: João">
+    <label>Código da equipe</label>
+    <input id="inCodigo" inputmode="numeric" placeholder="4 dígitos">
+    <button class="btn" id="btnEntrar">Entrar</button>
+    <div id="erroLogin" class="erro hidden"></div>
+  </section>
+
+  <!-- Mesas -->
+  <section id="telaMesas" class="hidden">
+    <p class="muted">Toque na mesa para lançar o pedido.</p>
+    <div class="mesas" id="gridMesas"></div>
+  </section>
+
+  <!-- Cardápio -->
+  <section id="telaCardapio" class="hidden">
+    <input id="busca" placeholder="Buscar produto (ex.: calabresa, heineken)">
+    <div class="cats" id="cats"></div>
+    <div id="lista"></div>
+  </section>
+
+  <!-- Revisão -->
+  <section id="telaRevisao" class="hidden">
+    <h2 id="tituloRevisao"></h2>
+    <div id="linhas"></div>
+    <label>Observação geral (opcional)</label>
+    <textarea id="obsGeral" rows="2" placeholder="Ex.: trazer junto com as bebidas"></textarea>
+    <button class="btn" id="btnEnviar">Enviar pedido</button>
+    <button class="btn sec" id="btnMaisItens">Adicionar mais itens</button>
+    <div id="erroEnvio" class="erro hidden"></div>
+  </section>
+
+  <!-- Enviado -->
+  <section id="telaOk" class="hidden ok">
+    <div class="big">✅</div>
+    <h2 id="okTexto">Pedido enviado!</h2>
+    <button class="btn" id="btnNovo">Voltar para as mesas</button>
+  </section>
+</main>
+
+<div class="carrinho hidden" id="barra">
+  <div class="resumo">
+    <div><b id="barraQtd">0 itens</b><div class="muted" id="barraMesa"></div></div>
+    <button class="btn" id="btnRevisar">Ver pedido</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="modalTam">
+  <div class="box">
+    <h3 id="modalNome"></h3>
+    <div id="modalOpcoes"></div>
+    <button class="btn sec" id="modalCancelar">Cancelar</button>
+  </div>
+</div>
+
+<script src="cardapio.js"></script>
+<script src="comum.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const telas = ["telaLogin", "telaMesas", "telaCardapio", "telaRevisao", "telaOk"];
+let mesa = null;
+let carrinho = []; // {nome, tamanho, preco, qtd, obs}
+let catAtual = "Todas";
+
+function mostra(t) {
+  telas.forEach((x) => $(x).classList.toggle("hidden", x !== t));
+  $("btnVoltar").classList.toggle("hidden", !(t === "telaCardapio" || t === "telaRevisao"));
+  $("btnSair").classList.toggle("hidden", t === "telaLogin");
+  atualizaBarra(t);
+  window.scrollTo(0, 0);
+}
+
+function usuario() {
+  return { nome: localStorage.getItem("garcom_nome"), codigo: localStorage.getItem("garcom_codigo") };
+}
+
+// ---------- Login ----------
+$("btnEntrar").onclick = async () => {
+  const nome = $("inNome").value.trim();
+  const codigo = $("inCodigo").value.trim();
+  $("erroLogin").classList.add("hidden");
+  if (!nome || !codigo) { $("erroLogin").textContent = "Preencha nome e código."; $("erroLogin").classList.remove("hidden"); return; }
+  $("btnEntrar").disabled = true;
+  try {
+    const ok = await api("pizzaria_conferir_codigo", { p_codigo: codigo });
+    if (!ok) throw new Error("Código da equipe errado.");
+    localStorage.setItem("garcom_nome", nome);
+    localStorage.setItem("garcom_codigo", codigo);
+    iniciaMesas();
+  } catch (e) {
+    $("erroLogin").textContent = e.message; $("erroLogin").classList.remove("hidden");
+  } finally { $("btnEntrar").disabled = false; }
+};
+
+$("btnSair").onclick = () => {
+  if (carrinho.length && !confirmaDescarte()) return;
+  localStorage.removeItem("garcom_nome"); localStorage.removeItem("garcom_codigo");
+  carrinho = []; mesa = null;
+  mostra("telaLogin");
+};
+
+function confirmaDescarte() {
+  return window.confirm("Tem itens não enviados. Descartar?");
+}
+
+// ---------- Mesas ----------
+function iniciaMesas() {
+  $("titulo").textContent = "Olá, " + usuario().nome;
+  const g = $("gridMesas");
+  g.innerHTML = "";
+  for (let i = 1; i <= 16; i++) {
+    const b = document.createElement("button");
+    b.innerHTML = i + "<small>MESA</small>";
+    b.onclick = () => abreMesa(i);
+    g.appendChild(b);
+  }
+  mostra("telaMesas");
+}
+
+function abreMesa(n) {
+  if (mesa !== n) carrinho = [];
+  mesa = n;
+  $("titulo").textContent = "Mesa " + n;
+  $("busca").value = "";
+  catAtual = "Todas";
+  desenhaCats(); desenhaLista();
+  mostra("telaCardapio");
+}
+
+$("btnVoltar").onclick = () => {
+  if (carrinho.length && !confirmaDescarte()) return;
+  carrinho = []; mesa = null;
+  iniciaMesas();
+};
+
+// ---------- Cardápio ----------
+const categorias = ["Todas", ...new Set(CARDAPIO.map((p) => p.categoria))];
+function desenhaCats() {
+  const c = $("cats"); c.innerHTML = "";
+  categorias.forEach((cat) => {
+    const b = document.createElement("button");
+    b.textContent = cat; if (cat === catAtual) b.className = "on";
+    b.onclick = () => { catAtual = cat; desenhaCats(); desenhaLista(); };
+    c.appendChild(b);
+  });
+}
+const semAcento = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+$("busca").oninput = desenhaLista;
+
+function desenhaLista() {
+  const q = semAcento($("busca").value.trim());
+  const l = $("lista"); l.innerHTML = "";
+  let ultimaCat = null;
+  CARDAPIO.forEach((p, idx) => {
+    if (catAtual !== "Todas" && p.categoria !== catAtual) return;
+    if (q && !semAcento(p.nome + " " + p.categoria).includes(q)) return;
+    if (p.categoria !== ultimaCat) {
+      const h = document.createElement("div"); h.className = "cat-title"; h.textContent = p.categoria; l.appendChild(h);
+      ultimaCat = p.categoria;
+    }
+    const precos = p.tamanhos.map((t) => t.preco);
+    const precoTxt = p.tamanhos.length > 1 ? "a partir de " + brl(Math.min(...precos)) : brl(precos[0]);
+    const d = document.createElement("div"); d.className = "item";
+    d.innerHTML = `<div><div class="n">${esc(p.nome)}</div><div class="p">${precoTxt}</div></div><button class="add">+</button>`;
+    d.onclick = () => escolhe(idx);
+    l.appendChild(d);
+  });
+  if (!l.children.length) l.innerHTML = '<p class="muted">Nenhum produto encontrado.</p>';
+}
+
+function escolhe(idx) {
+  const p = CARDAPIO[idx];
+  if (p.tamanhos.length === 1) { adiciona(p, p.tamanhos[0]); return; }
+  $("modalNome").textContent = p.nome;
+  const o = $("modalOpcoes"); o.innerHTML = "";
+  p.tamanhos.forEach((t) => {
+    const b = document.createElement("button"); b.className = "tam";
+    b.innerHTML = `<span>${esc(t.nome)}</span><b>${brl(t.preco)}</b>`;
+    b.onclick = () => { $("modalTam").classList.add("hidden"); adiciona(p, t); };
+    o.appendChild(b);
+  });
+  $("modalTam").classList.remove("hidden");
+}
+$("modalCancelar").onclick = () => $("modalTam").classList.add("hidden");
+
+function adiciona(p, t) {
+  const ex = carrinho.find((c) => c.nome === p.nome && c.tamanho === t.nome && !c.obs);
+  if (ex) ex.qtd++;
+  else carrinho.push({ nome: p.nome, tamanho: t.nome, preco: t.preco, qtd: 1, obs: "" });
+  atualizaBarra("telaCardapio");
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+function atualizaBarra(t) {
+  const n = carrinho.reduce((s, c) => s + c.qtd, 0);
+  $("barraQtd").textContent = n + (n === 1 ? " item" : " itens");
+  $("barraMesa").textContent = "Mesa " + mesa;
+  $("barra").classList.toggle("hidden", !(t === "telaCardapio" && n > 0));
+}
+
+// ---------- Revisão ----------
+$("btnRevisar").onclick = () => { desenhaRevisao(); mostra("telaRevisao"); };
+$("btnMaisItens").onclick = () => mostra("telaCardapio");
+
+function desenhaRevisao() {
+  $("tituloRevisao").textContent = "Pedido da mesa " + mesa;
+  const l = $("linhas"); l.innerHTML = "";
+  carrinho.forEach((c, i) => {
+    const d = document.createElement("div"); d.className = "linha";
+    d.innerHTML = `<div class="top"><div class="n">${esc(c.nome)}${c.tamanho ? " <span class='muted'>(" + esc(c.tamanho) + ")</span>" : ""}</div>
+      <div class="qtd"><button data-a="-">−</button><b>${c.qtd}</b><button data-a="+">+</button></div></div>
+      <input placeholder="Observação do item (ex.: sem cebola, meia calabresa)" value="${esc(c.obs)}">`;
+    d.querySelector('[data-a="-"]').onclick = () => { c.qtd--; if (c.qtd <= 0) carrinho.splice(i, 1); desenhaRevisao(); };
+    d.querySelector('[data-a="+"]').onclick = () => { c.qtd++; desenhaRevisao(); };
+    d.querySelector("input").oninput = (e) => { c.obs = e.target.value; };
+    l.appendChild(d);
+  });
+  $("btnEnviar").disabled = carrinho.length === 0;
+  if (!carrinho.length) l.innerHTML = '<p class="muted">Nenhum item. Toque em "Adicionar mais itens".</p>';
+}
+
+$("btnEnviar").onclick = async () => {
+  const u = usuario();
+  $("erroEnvio").classList.add("hidden");
+  $("btnEnviar").disabled = true; $("btnEnviar").textContent = "Enviando...";
+  try {
+    await api("pizzaria_enviar_pedido", {
+      p_codigo: u.codigo, p_mesa: mesa, p_garcom: u.nome,
+      p_itens: carrinho.map((c) => ({ nome: c.nome, tamanho: c.tamanho, preco: c.preco, qtd: c.qtd, obs: c.obs.trim() })),
+      p_obs: $("obsGeral").value.trim(),
+    });
+    $("okTexto").textContent = "Pedido da mesa " + mesa + " enviado!";
+    carrinho = []; $("obsGeral").value = "";
+    mostra("telaOk");
+  } catch (e) {
+    $("erroEnvio").textContent = "Não enviou: " + e.message + ". Confira a internet e tente de novo.";
+    $("erroEnvio").classList.remove("hidden");
+  } finally { $("btnEnviar").disabled = false; $("btnEnviar").textContent = "Enviar pedido"; }
+};
+$("btnNovo").onclick = () => { mesa = null; iniciaMesas(); };
+
+// ---------- Início ----------
+if (usuario().nome && usuario().codigo) iniciaMesas(); else mostra("telaLogin");
+</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scala - Pedidos das mesas</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Roboto, sans-serif; background: #eef0f3; color: #222; }
+  header { background: #1f2937; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header button, .tabs button { border: 0; border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  header button { background: #374151; color: #fff; }
+  header button.alerta { background: #f59e0b; color: #111; font-weight: 700; }
+  .status { font-size: 12px; opacity: .8; }
+  .tabs { display: flex; gap: 6px; padding: 10px 14px 0; max-width: 1200px; margin: 0 auto; }
+  .tabs button { background: #d1d5db; font-weight: 600; font-size: 15px; }
+  .tabs button.on { background: #1f2937; color: #fff; }
+  main { padding: 12px 14px 40px; max-width: 1200px; margin: 0 auto; }
+  .hidden { display: none !important; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.12); border-left: 6px solid #dc2626; }
+  .card.feito { border-left-color: #16a34a; opacity: .75; }
+  .card.novo { animation: pisca 1s ease-in-out 4; }
+  @keyframes pisca { 50% { background: #fef3c7; } }
+  .card .cab { display: flex; justify-content: space-between; align-items: baseline; }
+  .card .mesa { font-size: 26px; font-weight: 800; }
+  .card .info { color: #555; font-size: 13px; }
+  .card ul { padding-left: 0; list-style: none; margin: 8px 0; }
+  .card li { padding: 5px 0; border-bottom: 1px dashed #e5e7eb; font-size: 16px; }
+  .card li .q { font-weight: 800; }
+  .card li .o { display: block; color: #b45309; font-size: 14px; }
+  .card .obs { background: #fef3c7; padding: 6px 8px; border-radius: 6px; font-size: 14px; margin: 6px 0; }
+  .card button { width: 100%; padding: 12px; font-size: 16px; font-weight: 700; border: 0; border-radius: 10px; background: #16a34a; color: #fff; cursor: pointer; }
+  .card.feito button { background: #e5e7eb; color: #333; font-weight: 500; font-size: 14px; padding: 8px; }
+  .vazio { text-align: center; color: #666; padding: 40px 10px; font-size: 18px; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .filtros input, .filtros select { font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid #ccc; }
+  .login { max-width: 360px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 12px; }
+  .login input { width: 100%; font-size: 18px; padding: 12px; border: 1px solid #ccc; border-radius: 10px; }
+  .login button { width: 100%; margin-top: 12px; padding: 14px; font-size: 17px; font-weight: 700; border: 0; border-radius: 10px; background: #1f2937; color: #fff; }
+  .erro { background: #fde2e1; color: #8a1c16; padding: 10px; border-radius: 10px; margin-top: 10px; }
+  .resumo { margin-bottom: 10px; color: #444; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: top; }
+  th { background: #f3f4f6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pedidos das mesas</h1>
+  <span class="status" id="status"></span>
+  <button id="btnSom" class="alerta">🔔 Ativar som</button>
+  <button id="btnSair">Sair</button>
+</header>
+
+<section id="telaLogin" class="login hidden">
+  <h2>Tela do caixa</h2>
+  <p>Digite o código do caixa.</p>
+  <input id="inAdmin" inputmode="numeric" placeholder="Código do caixa">
+  <button id="btnEntrar">Entrar</button>
+  <div id="erroLogin" class="erro hidden"></div>
+</section>
+
+<div id="app" class="hidden">
+  <div class="tabs">
+    <button id="tabPend" class="on">A lançar <span id="nPend"></span></button>
+    <button id="tabReg">Registro</button>
+  </div>
+  <main>
+    <section id="vPend">
+      <div class="grid" id="gridPend"></div>
+    </section>
+    <section id="vReg" class="hidden">
+      <div class="filtros">
+        <label>Dia (das 5h às 5h) <input type="date" id="fDia"></label>
+        <label>Mesa <select id="fMesa"><option value="">Todas</option></select></label>
+        <label>Ver <select id="fVer"><option value="cards">Cartões</option><option value="tabela">Tabela</option></select></label>
+      </div>
+      <div class="resumo" id="resumoReg"></div>
+      <div id="listaReg"></div>
+    </section>
+  </main>
+</div>
+
+<script src="comum.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let codigo = localStorage.getItem("caixa_codigo");
+let pedidosHoje = [];
+let vistos = null;          // ids já vistos (null = primeira carga)
+let novosIds = new Set();
+let somLigado = false;
+let audioCtx = null;
+let timer = null;
+
+// ---------- datas ----------
+function inicioDoDia(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+function diaISO(d) { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+function intervaloDoDia(iso) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const ini = new Date(a, m - 1, d, 5, 0, 0);
+  const fim = new Date(a, m - 1, d + 1, 5, 0, 0);
+  return [ini, fim];
+}
+// O "dia" da pizzaria vai até as 5h da manhã seguinte, para pegar quem fecha tarde.
+function turnoAtual() {
+  const agora = new Date();
+  const ini = inicioDoDia(agora); ini.setHours(5);
+  if (agora < ini) ini.setDate(ini.getDate() - 1);
+  const fim = new Date(ini); fim.setDate(fim.getDate() + 1);
+  return [ini, fim];
+}
+
+// ---------- login ----------
+$("btnEntrar").onclick = async () => {
+  const c = $("inAdmin").value.trim();
+  $("erroLogin").classList.add("hidden");
+  try {
+    const ok = await api("pizzaria_conferir_admin", { p_codigo: c });
+    if (!ok) throw new Error("Código errado.");
+    codigo = c; localStorage.setItem("caixa_codigo", c);
+    inicia();
+  } catch (e) { $("erroLogin").textContent = e.message; $("erroLogin").classList.remove("hidden"); }
+};
+$("btnSair").onclick = () => { localStorage.removeItem("caixa_codigo"); location.reload(); };
+
+// ---------- som e vibração ----------
+$("btnSom").onclick = () => {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+  somLigado = true;
+  $("btnSom").textContent = "🔔 Som ligado";
+  $("btnSom").classList.remove("alerta");
+  apita(1);
+  manterTelaLigada();
+};
+function apita(vezes) {
+  if (!somLigado || !audioCtx) return;
+  for (let i = 0; i < vezes; i++) {
+    const t = audioCtx.currentTime + i * 0.35;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "square"; o.frequency.value = i % 2 ? 660 : 880;
+    g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.3);
+  }
+}
+async function manterTelaLigada() {
+  try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && somLigado) manterTelaLigada(); });
+
+function avisaNovos(qtd) {
+  apita(qtd > 1 ? 6 : 4);
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+  let n = 0; const orig = "Scala - Pedidos das mesas";
+  const it = setInterval(() => { document.title = (n++ % 2) ? orig : "🔔 PEDIDO NOVO"; if (n > 10) { clearInterval(it); document.title = orig; } }, 700);
+}
+
+// ---------- dados ----------
+async function carregaHoje() {
+  const [ini, fim] = turnoAtual();
+  try {
+    const lista = await api("pizzaria_listar", { p_codigo: codigo, p_desde: ini.toISOString(), p_ate: fim.toISOString() });
+    pedidosHoje = lista;
+    const ids = new Set(lista.map((p) => p.id));
+    if (vistos === null) vistos = ids;
+    else {
+      const novos = lista.filter((p) => !vistos.has(p.id));
+      novos.forEach((p) => { vistos.add(p.id); novosIds.add(p.id); });
+      if (novos.length) avisaNovos(novos.length);
+    }
+    $("status").textContent = "Atualizado " + new Date().toLocaleTimeString("pt-BR");
+    desenhaPend();
+    if (!$("vReg").classList.contains("hidden") && $("fDia").value === diaISO(ini)) desenhaReg(pedidosHoje);
+  } catch (e) {
+    $("status").textContent = "⚠ Sem conexão (" + e.message + ")";
+    if (/caixa errado/i.test(e.message)) { localStorage.removeItem("caixa_codigo"); location.reload(); }
+  }
+}
+
+function itensHTML(p) {
+  return "<ul>" + p.itens.map((i) =>
+    `<li><span class="q">${i.qtd}x</span> ${esc(i.nome)}${i.tamanho ? " (" + esc(i.tamanho) + ")" : ""}${i.obs ? '<span class="o">↳ ' + esc(i.obs) + "</span>" : ""}</li>`
+  ).join("") + "</ul>";
+}
+function total(p) { return p.itens.reduce((s, i) => s + Number(i.preco) * i.qtd, 0); }
+
+function cardHTML(p) {
+  const feito = !!p.lancado_em;
+  return `<div class="card ${feito ? "feito" : ""} ${novosIds.has(p.id) && !feito ? "novo" : ""}" data-id="${p.id}">
+    <div class="cab"><span class="mesa">Mesa ${p.mesa}</span><span class="info">${hora(p.criado_em)} · ${esc(p.garcom)}</span></div>
+    ${itensHTML(p)}
+    ${p.observacao ? '<div class="obs">📝 ' + esc(p.observacao) + "</div>" : ""}
+    <div class="info" style="margin-bottom:8px">Pedido #${p.id} · ${brl(total(p))}${feito ? " · lançado às " + hora(p.lancado_em) : ""}</div>
+    <button data-acao="${feito ? "desfazer" : "lancar"}">${feito ? "Desfazer (voltar para a lançar)" : "✓ Lançado"}</button>
+  </div>`;
+}
+
+function liga(container) {
+  container.querySelectorAll("button[data-acao]").forEach((b) => {
+    b.onclick = async () => {
+      const id = Number(b.closest(".card").dataset.id);
+      b.disabled = true;
+      try {
+        await api("pizzaria_marcar", { p_codigo: codigo, p_id: id, p_lancado: b.dataset.acao === "lancar" });
+        novosIds.delete(id);
+        await carregaHoje();
+        if (!$("vReg").classList.contains("hidden")) carregaReg();
+      } catch (e) { alert("Não consegui marcar: " + e.message); b.disabled = false; }
+    };
+  });
+}
+
+function desenhaPend() {
+  const pend = pedidosHoje.filter((p) => !p.lancado_em).sort((a, b) => a.id - b.id);
+  $("nPend").textContent = pend.length ? "(" + pend.length + ")" : "";
+  const g = $("gridPend");
+  g.innerHTML = pend.length ? pend.map(cardHTML).join("") : '<div class="vazio">Nenhum pedido esperando. 👍</div>';
+  liga(g);
+}
+
+// ---------- registro ----------
+for (let i = 1; i <= 16; i++) $("fMesa").insertAdjacentHTML("beforeend", `<option value="${i}">Mesa ${i}</option>`);
+async function carregaReg() {
+  const [ini, fim] = intervaloDoDia($("fDia").value);
+  const [tIni] = turnoAtual();
+  if ($("fDia").value === diaISO(tIni)) { desenhaReg(pedidosHoje); return; }
+  try {
+    const lista = await api("pizzaria_listar", { p_codigo: codigo, p_desde: ini.toISOString(), p_ate: fim.toISOString() });
+    desenhaReg(lista);
+  } catch (e) { $("listaReg").innerHTML = '<div class="erro">' + esc(e.message) + "</div>"; }
+}
+function desenhaReg(lista) {
+  const m = $("fMesa").value;
+  const l = lista.filter((p) => !m || String(p.mesa) === m).sort((a, b) => b.id - a.id);
+  const lanc = l.filter((p) => p.lancado_em).length;
+  $("resumoReg").textContent = `${l.length} pedido(s) · ${lanc} lançado(s) · ${l.length - lanc} a lançar`;
+  const box = $("listaReg");
+  if (!l.length) { box.innerHTML = '<div class="vazio">Nenhum pedido nesse dia.</div>'; return; }
+  if ($("fVer").value === "tabela") {
+    box.innerHTML = `<table><tr><th>Hora</th><th>Mesa</th><th>Garçom</th><th>Itens</th><th>Situação</th></tr>` +
+      l.map((p) => `<tr><td>${hora(p.criado_em)}</td><td>${p.mesa}</td><td>${esc(p.garcom)}</td><td>${p.itens.map((i) => i.qtd + "x " + esc(i.nome) + (i.tamanho ? " (" + esc(i.tamanho) + ")" : "") + (i.obs ? " – " + esc(i.obs) : "")).join("<br>")}${p.observacao ? "<br><i>" + esc(p.observacao) + "</i>" : ""}</td><td>${p.lancado_em ? "✓ " + hora(p.lancado_em) : "a lançar"}</td></tr>`).join("") + "</table>";
+  } else {
+    box.innerHTML = '<div class="grid">' + l.map(cardHTML).join("") + "</div>";
+    liga(box);
+  }
+}
+["fDia", "fMesa", "fVer"].forEach((id) => ($(id).onchange = carregaReg));
+
+$("tabPend").onclick = () => { $("tabPend").classList.add("on"); $("tabReg").classList.remove("on"); $("vPend").classList.remove("hidden"); $("vReg").classList.add("hidden"); };
+$("tabReg").onclick = () => { $("tabReg").classList.add("on"); $("tabPend").classList.remove("on"); $("vReg").classList.remove("hidden"); $("vPend").classList.add("hidden"); carregaReg(); };
+
+// ---------- início ----------
+function inicia() {
+  $("telaLogin").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("fDia").value = diaISO(turnoAtual()[0]);
+  carregaHoje();
+  clearInterval(timer); timer = setInterval(carregaHoje, 4000);
+}
+if (codigo) inicia(); else $("telaLogin").classList.remove("hidden");
+</script>
+</body>
+</html>
