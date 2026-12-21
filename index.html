@@ -230,7 +230,7 @@ function desenhaLista() {
 
 // Pizzas que podem ser meio a meio: as da categoria Pizzas que têm tamanho com nome.
 const ehPizzaMeiavel = (p) => p.categoria === "Pizzas" && p.tamanhos.some((t) => t.nome);
-const nomeCurto = (n) => n.replace(/^Pizza\s+/i, "");
+const nomeCurto = (n) => { const s = n.replace(/^Pizza\s+/i, ""); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 function abreModal(titulo, botoes) {
   $("modalNome").textContent = titulo;
