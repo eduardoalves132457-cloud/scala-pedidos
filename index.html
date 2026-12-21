@@ -38,7 +38,7 @@
   .qtd button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #ccc; background: #fafafa; font-size: 20px; }
   .linha input { margin-top: 8px; padding: 8px; font-size: 14px; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 10; }
-  .modal .box { background: #fff; width: 100%; max-width: 700px; margin: 0 auto; border-radius: 16px 16px 0 0; padding: 16px; }
+  .modal .box { background: #fff; width: 100%; max-width: 700px; margin: 0 auto; border-radius: 16px 16px 0 0; padding: 16px; max-height: 85vh; overflow-y: auto; }
   .modal h3 { margin: 0 0 10px; }
   .tam { display: flex; justify-content: space-between; width: 100%; padding: 14px; margin-bottom: 8px; font-size: 17px; border: 1px solid #ddd; border-radius: 10px; background: #fafafa; }
   .ok { text-align: center; padding: 40px 10px; }
@@ -228,25 +228,56 @@ function desenhaLista() {
   if (!l.children.length) l.innerHTML = '<p class="muted">Nenhum produto encontrado.</p>';
 }
 
-function escolhe(idx) {
-  const p = CARDAPIO[idx];
-  if (p.tamanhos.length === 1) { adiciona(p, p.tamanhos[0]); return; }
-  $("modalNome").textContent = p.nome;
+// Pizzas que podem ser meio a meio: as da categoria Pizzas que têm tamanho com nome.
+const ehPizzaMeiavel = (p) => p.categoria === "Pizzas" && p.tamanhos.some((t) => t.nome);
+const nomeCurto = (n) => n.replace(/^Pizza\s+/i, "");
+
+function abreModal(titulo, botoes) {
+  $("modalNome").textContent = titulo;
   const o = $("modalOpcoes"); o.innerHTML = "";
-  p.tamanhos.forEach((t) => {
+  botoes.forEach(([html, acao]) => {
     const b = document.createElement("button"); b.className = "tam";
-    b.innerHTML = `<span>${esc(t.nome)}</span><b>${brl(t.preco)}</b>`;
-    b.onclick = () => { $("modalTam").classList.add("hidden"); adiciona(p, t); };
-    o.appendChild(b);
+    b.innerHTML = html; b.onclick = acao; o.appendChild(b);
   });
   $("modalTam").classList.remove("hidden");
+  $("modalTam").querySelector(".box").scrollTop = 0;
 }
-$("modalCancelar").onclick = () => $("modalTam").classList.add("hidden");
+const fechaModal = () => $("modalTam").classList.add("hidden");
 
-function adiciona(p, t) {
-  const ex = carrinho.find((c) => c.nome === p.nome && c.tamanho === t.nome && !c.obs);
+function escolhe(idx) {
+  const p = CARDAPIO[idx];
+  if (p.tamanhos.length === 1 && !ehPizzaMeiavel(p)) { adiciona(p.nome, p.tamanhos[0].nome, p.tamanhos[0].preco); return; }
+  if (p.tamanhos.length === 1) { escolheTipo(p, p.tamanhos[0]); return; }
+  abreModal(p.nome, p.tamanhos.map((t) => [
+    `<span>${esc(t.nome)}</span><b>${brl(t.preco)}</b>`,
+    () => (ehPizzaMeiavel(p) ? escolheTipo(p, t) : (fechaModal(), adiciona(p.nome, t.nome, t.preco))),
+  ]));
+}
+
+function escolheTipo(p, t) {
+  abreModal(p.nome + " (" + t.nome + ")", [
+    [`<span>🍕 Inteira</span><b>${brl(t.preco)}</b>`, () => { fechaModal(); adiciona(p.nome, t.nome, t.preco); }],
+    [`<span>🌗 Meio a meio (escolher o outro sabor)</span><b>›</b>`, () => escolheSegundo(p, t)],
+  ]);
+}
+
+function escolheSegundo(p, t) {
+  const opcoes = CARDAPIO.filter((q) => q !== p && ehPizzaMeiavel(q) && q.tamanhos.some((x) => x.nome === t.nome));
+  abreModal("Meia " + nomeCurto(p.nome) + " + meia...", opcoes.map((q) => {
+    const tq = q.tamanhos.find((x) => x.nome === t.nome);
+    const preco = Math.max(t.preco, tq.preco); // vale o preço do sabor mais caro
+    return [`<span>${esc(nomeCurto(q.nome))}</span><b>${brl(preco)}</b>`, () => {
+      fechaModal();
+      adiciona("Pizza meio a meio: 1/2 " + nomeCurto(p.nome) + " + 1/2 " + nomeCurto(q.nome), t.nome, preco);
+    }];
+  }));
+}
+$("modalCancelar").onclick = fechaModal;
+
+function adiciona(nome, tamanho, preco) {
+  const ex = carrinho.find((c) => c.nome === nome && c.tamanho === tamanho && !c.obs);
   if (ex) ex.qtd++;
-  else carrinho.push({ nome: p.nome, tamanho: t.nome, preco: t.preco, qtd: 1, obs: "" });
+  else carrinho.push({ nome, tamanho, preco, qtd: 1, obs: "" });
   atualizaBarra("telaCardapio");
   if (navigator.vibrate) navigator.vibrate(30);
 }
@@ -269,7 +300,7 @@ function desenhaRevisao() {
     const d = document.createElement("div"); d.className = "linha";
     d.innerHTML = `<div class="top"><div class="n">${esc(c.nome)}${c.tamanho ? " <span class='muted'>(" + esc(c.tamanho) + ")</span>" : ""}</div>
       <div class="qtd"><button data-a="-">−</button><b>${c.qtd}</b><button data-a="+">+</button></div></div>
-      <input placeholder="Observação do item (ex.: sem cebola, meia calabresa)" value="${esc(c.obs)}">`;
+      <input placeholder="Observação do item (ex.: sem cebola, bem assada)" value="${esc(c.obs)}">`;
     d.querySelector('[data-a="-"]').onclick = () => { c.qtd--; if (c.qtd <= 0) carrinho.splice(i, 1); desenhaRevisao(); };
     d.querySelector('[data-a="+"]').onclick = () => { c.qtd++; desenhaRevisao(); };
     d.querySelector("input").oninput = (e) => { c.obs = e.target.value; };
