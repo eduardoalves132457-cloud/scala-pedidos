@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mais uma noite</title>
+<meta name="claude:search" content="Jogo de sobrevivência ao apocalipse zumbi em mundo aberto, em 3D, no interior do Brasil. Explore a cidade de Santa Aurora, vasculhe casas, fabrique, dirija e faça amizade com o cachorro Caramelo. Cada noite traz mais zumbis e o que conta é o recorde de dias vivo. Funciona no computador e no celular.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#16211d">
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="tela" aria-label="Mundo do jogo"></canvas>
+<div id="vinheta"></div><div id="luneta" hidden></div>
+
+<!-- fica embaixo do painel do jogo: assim os atalhos e o mapa também respondem ao dedo -->
+<div id="area"></div>
+<div id="hud" hidden>
+  <div id="dia"><div id="riscos"></div><div><b id="diaN">Dia 1</b><span id="hora">08:00</span></div><p id="meta"></p></div>
+  <div id="canto"><canvas id="mini" width="264" height="264" role="button" aria-label="Abrir o mapa"></canvas><span id="lugar"></span></div>
+  <div id="corpo">
+    <div class="barra vida" title="Vida"><i></i><em id="vidaN"></em></div><div class="barra folego" title="Fôlego"><i></i></div>
+    <div class="dupla"><div class="barra fome"><span>Fome</span><i></i></div><div class="barra sede"><span>Sede</span><i></i></div></div>
+    <div id="males"></div>
+  </div>
+  <div id="atalhos"></div>
+  <div id="arma"><b id="pente"></b><span id="reserva"></span><small id="armaN"></small><div class="barra dur"><i></i></div></div>
+  <div id="mira"><i></i><i></i><i></i><i></i></div><div id="marca"></div><div id="feridas"></div><div id="rumo"></div>
+  <div id="acao" hidden><span id="acaoT"></span><div class="barra"><i></i></div><small id="acao2"></small></div>
+  <div id="faixa" role="status"><b></b><span></span></div><div id="avisos" role="status"></div><div id="ganhos"></div><div id="carro" hidden></div><div id="fps" hidden></div>
+</div>
+
+<div id="toque" hidden>
+  <div id="manche"><i id="pino"></i></div>
+  <button class="bt ataca" data-a="ataca">Atacar</button><button class="bt mira" data-a="mira">Mirar</button><button class="bt pula" data-a="pula">Pular</button><button class="bt abaixa" data-a="abaixa">Abaixar</button><button class="bt empurra" data-a="empurra">Empurrar</button><button class="bt recarrega" data-a="recarrega">Recarregar</button>
+  <button class="bt usa" data-a="usa" hidden>Usar</button><button class="bt reforca" data-a="reforca" hidden>Pôr tábuas</button>
+  <div id="topo"><button class="bt" data-a="mochila">Mochila</button><button class="bt" data-a="lanterna">Luz</button><button class="bt" data-a="pausa">Pausa</button></div>
+  <div id="obraT" hidden><button class="bt" data-a="ergue">Construir</button><button class="bt" data-a="gira">Girar</button><button class="bt" data-a="cancela">Cancelar</button></div>
+</div>
+
+<section id="painel" class="tela" hidden aria-label="Mochila e fabricação"></section>
+
+<section id="inicio" class="tela" hidden>
+  <div class="capa"><h1>Mais uma noite</h1><p class="lema">Sobreviva em Santa Aurora, uma cidade do interior tomada por zumbis. Cada noite é pior que a anterior.</p><div id="recorde"></div>
+    <div id="botoes"></div></div>
+  <div id="escolha" hidden><h2>Quem vai tentar?</h2><div id="gente"></div><div class="linha"><button class="bot fraco" id="voltar">Voltar</button><button class="bot" id="comecar">Começar</button></div></div>
+</section>
+<section id="menu" class="tela" hidden></section>
+<section id="fim" class="tela" hidden></section>
+<div id="escuro"></div>
+<div id="carga"><h1>Mais uma noite</h1><div class="barra"><i></i></div><p id="cargaT">Montando a cidade</p></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/base.js"></script><script src="js/malha.js"></script><script src="js/ceu.js"></script><script src="js/modelos.js"></script><script src="js/modelos2.js"></script><script src="js/predios.js"></script><script src="js/lugares.js"></script><script src="js/mundo.js"></script>
+<script src="js/efeitos.js"></script><script src="js/som.js"></script><script src="js/personagens.js"></script><script src="js/itens.js"></script><script src="js/controles.js"></script><script src="js/jogador.js"></script><script src="js/zumbis.js"></script><script src="js/acoes.js"></script><script src="js/companhia.js"></script><script src="js/interface.js"></script><script src="js/jogo.js"></script>
+</body>
+</html>
