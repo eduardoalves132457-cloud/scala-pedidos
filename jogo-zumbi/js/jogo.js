@@ -62,7 +62,13 @@ const Jogo = (() => {
   /* cópia na conta de quem joga, quando a página está publicada no claude.ai. Sem isso, vale só o aparelho */
   let fila = null; async function naNuvem(d, ja) { if (!banco) return; fila = d; if (bancoOcupado || !ja && performance.now() - bancoT < 60000) return; bancoOcupado = true; try { while (fila) { const x = fila; fila = null; bancoT = performance.now(); await banco.doc(idBanco).set({ dados: JSON.stringify(x), quando: Date.now() }); } } catch (e) { } bancoOcupado = false; }
   async function abreNuvem() {
-    try { const c = window.claude; if (!c || !c.use) return; const [db, u] = await Promise.race([Promise.all([c.use('db'), c.use('user')]), espera(5000).then(() => [])]); if (!db || !u) return; const id = await u.id(); if (!id) return; idBanco = `data/users/${id}/jogo`; banco = db; const s = await db.doc(idBanco).get(), d = s && s.exists !== false && (typeof s.data === 'function' ? s.data() : s.data); if (!d || !d.dados) return; const n = JSON.parse(d.dados), loc = salvo(), r = recorde(); if (n.recorde && n.recorde.dias > r.dias) Guarda.grava('recorde', n.recorde); if (n.partida && (!loc || n.partida.quando > loc.quando) && !(Guarda.le('morte') > n.partida.quando)) Guarda.grava('partida', n.partida); if (estado === 'titulo' && $('escolha').hidden) UI.inicio(); } catch (e) { }
+    try {
+      const c = window.claude; if (!c || !c.use) return; const [db, u] = await Promise.race([Promise.all([c.use('db'), c.use('user')]), espera(70000).then(() => [])]); if (!db || !u) return; const id = await u.id(); if (!id) return;
+      const onde = `data/users/${id}/jogo`, vazio = s => !s.exists && s.metadata && s.metadata.fromCache; let s = await db.doc(onde).get(); if (vazio(s)) { await espera(4000); s = await db.doc(onde).get(); if (vazio(s)) return; }
+      const d = s.exists ? s.data() : null; if (d && d.dados) { const n = JSON.parse(d.dados), loc = salvo(), r = recorde(); if (n.recorde && n.recorde.dias > r.dias) Guarda.grava('recorde', n.recorde); if (n.partida && estado !== 'jogando' && (!loc || n.partida.quando > loc.quando) && !(Guarda.le('morte') > n.partida.quando)) Guarda.grava('partida', n.partida); }
+      idBanco = onde; banco = db;   // só passa a gravar depois de ler: um aparelho sem resposta não pode apagar o que outro salvou
+      if (estado === 'titulo' && $('escolha').hidden && $('menu').hidden) UI.inicio();
+    } catch (e) { }
   }
 
   /* ---------- começar, continuar, terminar ---------- */
