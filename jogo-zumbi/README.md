@@ -49,7 +49,7 @@ No celular, o lado esquerdo da tela anda, o direito olha e os botões fazem o re
 | `js/fisica.js` | corpos que caem, pedaços, objetos soltos, barris |
 | `js/companhia.js`, `js/eventos.js` | cachorro e caixas do avião; ninhos, manadas e helicóptero |
 | `js/ceu.js`, `js/efeitos.js`, `js/som.js` | dia e noite, clima, partículas, sons sintetizados |
-| `js/relva.js`, `js/pos.js` | capim em volta do jogador; brilho, sombra nos cantos, raios de sol e cor final da imagem |
+| `js/relva.js`, `js/sombras.js`, `js/pos.js` | capim em volta do jogador; sombras simples das qualidades baixas; brilho, sombra nos cantos, raios de sol e cor final da imagem |
 | `js/interface.js`, `css/estilo.css` | painéis, mapa, botões |
 | `js/jogo.js` | melhorias, metas, salvamento, qualidade automática, laço principal |
 

@@ -243,10 +243,11 @@ const Mundo = (() => {
   /* ---------- carregar e soltar ---------- */
   function* fazPerto(p) {
     const M = RASC; M.n = 0; M.m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; M.pilha.length = 0; M.luz = 1; M.extra = 0; M.r = criaSorteio(p.id + 5);
-    const cols = [], S = { portas: [], placas: [], interativos: [], moradores: [], colisor(c) { cols.push(c); }, porta(o) { this.portas.push(o); } };
+    const cols = [], copas = [], S = { portas: [], placas: [], interativos: [], moradores: [], colisor(c) { cols.push(c); }, porta(o) { this.portas.push(o); } };
+    const copa = (md, x, y, z, e) => { const c = Sombras.copaDe(md); if (c) copas.push({ x, y, z, r: c.r * e, h: c.h * e }); };
     terreno(M, p, PASSO, false); vias(M, p, false); yield;
     for (const o of p.objetos) {
-      if (Mundo.estado.fora[o.id] === 1) continue; const y = o.ya !== undefined ? o.ya : altura(o.x, o.z) + (o.y || 0), v0 = M.n; desenhaObjeto(M, o, y, false); const v1 = M.n, nc = cols.length;
+      if (Mundo.estado.fora[o.id] === 1) continue; const y = o.ya !== undefined ? o.ya : altura(o.x, o.z) + (o.y || 0), v0 = M.n; desenhaObjeto(M, o, y, false); if (o.md && o.longe && !o.solto) copa(o.md, o.x, y, o.z, o.esc || 1); const v1 = M.n, nc = cols.length;
       if (o.cr) cols.push({ x: o.x, z: o.z, r: o.cr, y0: y - 1, y1: y + (o.ch || 3), objeto: o.solto || o.md ? o : undefined }); else if (o.cw) cols.push({ x: o.x, z: o.z, hw: o.cw / 2, hd: o.cd / 2, c: Math.cos(o.giro), s: Math.sin(o.giro), y0: y - (o.cy === undefined ? 1 : -o.cy), y1: y + (o.ch || 1), solto: o.solto, piso: o.piso, teto: o.teto, grade: o.grade, baixo: o.baixo, objeto: o });
       if (cols.length > nc) { const c = cols[nc]; c.v0 = v0; c.v1 = v1; c.ped = p; }
       if (o.saque) S.interativos.push({ tipo: 'saque', id: o.id, x: o.x + (o.sx || 0), y: y + (o.sy || .7), z: o.z + (o.sz || 0), tabela: o.saque, nome: o.nome, nivel: o.nivel || 1, prof: o.prof || .5 });
@@ -255,13 +256,13 @@ const Mundo = (() => {
     }
     yield;
     for (const b of p.predios) { constroiPredio(b, M, S); yield; }
-    semeia(p, (md, x, z, g, e, r) => { M.carimba(md, x, altura(x, z) - .04, z, g, e); if (r) cols.push({ x, z, r: r * e, y0: altura(x, z) - 1, y1: altura(x, z) + 3 * e, arvore: true }); }); yield;
+    semeia(p, (md, x, z, g, e, r) => { M.carimba(md, x, altura(x, z) - .04, z, g, e); if (r) copa(md, x, altura(x, z), z, e); if (r) cols.push({ x, z, r: r * e, y0: altura(x, z) - 1, y1: altura(x, z) + 3 * e, arvore: true }); }); yield;
     for (const c of MAPA.campos) if (Math.abs(c.x - p.cx) < 110 && Math.abs(c.z - p.cz) < 110) plantacao(M, p, c);
     capim(M, p); yield;
     const g = geometriaDe(M), ma = new THREE.Mesh(g, matMundo); ma.castShadow = ma.receiveShadow = true; ma.matrixAutoUpdate = false; cena.add(ma);
     const L = S.placas.concat(p.placas.map(q => ({ ...q, y: q.y + altura(q.x, q.z) }))); let mp = null; if (L.length) { mp = new THREE.Mesh(Placas.malha(L), matPlacas); mp.receiveShadow = true; mp.matrixAutoUpdate = false; cena.add(mp); }
     for (const c of cols) poeColisor(c);
-    p.perto = { ma, mp, cols, portas: S.portas, interativos: S.interativos, moradores: S.moradores, tris: M.n / 3 };
+    p.perto = { ma, mp, cols, copas, portas: S.portas, interativos: S.interativos, moradores: S.moradores, tris: M.n / 3 };
     for (const d of S.portas) { const e = Mundo.estado.portas[d.id]; Object.assign(d, { hp: d.enrolar || d.ferro ? 520 : 260, hpMax: d.enrolar || d.ferro ? 520 : 260, barr: 0, quebrada: false, abre: 0 }, e || {}); if (d.quebrada) d.aberta = true; d.abre = d.aberta ? 1 : 0; d.pedaco = p; portas.set(d.id, d); colisorPorta(d); }
     portasSujas = true; if (p.longe) p.longe.visible = false; if (Mundo.aoCarregar) Mundo.aoCarregar(p);
   }
