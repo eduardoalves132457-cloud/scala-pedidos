@@ -52,7 +52,7 @@ class Ator {
     if (M.estica) this.estica = u < -3 ? .12 : u < G.A ? 1 : Math.max(.1, 1 - (u - G.A) / 7);
     if (M.giro) { if (u >= -2 && u < (g.dur || G.A) + 2) { const a = Math.cos(u * M.giro); this.v = Math.abs(a) < .22 ? .22 * (a < 0 ? -1 : 1) : a; this.gira = 1; if (g.k === 'mergulho' && this.f.y < -20) this.g = 180; } }
     if (g.k === 'mergulho' && !M.giro && u > 0 && !G.d.desce) { const T = this._topo || (this._topo = pose(B, CORPO.topo)); this.g = suave(Math.min(1, u / 16)) * 360; return T; }
-    if (g.k === 'investida' && (g.forma === 'sinoRola' || g.forma === 'pedraRola') && u >= 0 && !G.d.para) this.g = u * 26;
+    if (g.k === 'investida' && (g.forma === 'sinoRola' || g.forma === 'pedraRola') && u >= 0 && u < G.A && !G.d.para) this.dentro = 1; // vai dentro do sino ou da pedra
     if (g.k === 'recuo' && u > 6 && this.f.y < 0) return this._so || (this._so = pose(B, CORPO.sobe));
     if (g.k === 'teleporte' && u >= 0 && u < 15) return pose(B, M.ini); if (g.k === 'teleporte') return poseGolpe(B, M, u - 9, 6, 6, G.R, this.S);
     if (g.k === 'contra' && G.d.deu) { const X = GESTOS[this.f.def.arma && this.f.def.arma !== 'nenhuma' ? 'corte' : 'socoForte']; this.M = X; return poseGolpe(B, X, G.d.k || 0, 6, 8, 12, this.S); }
@@ -71,7 +71,7 @@ class Ator {
   }
 
   passo(l, fx) {
-    const f = this.f; this.t++; this.congela = 0; this.gira = 0;
+    const f = this.f; this.t++; this.congela = 0; this.gira = 0; this.dentro = 0;
     const ch = f.estado + (f.golpe ? f.golpe.chave || f.golpe.i : '') + (f.estado === 'ataque' && f.golpe && f.golpe.preso ? (f.golpe.t - f.golpe.preso < 14 ? 'p' : 'j') : '') + (f.estado === 'dano' ? f.te < 2 : '');
     if (ch !== this.chave) { this.chave = ch; this.tt = 0; misturaPose(this.P, this.P, 0, this.de); this.de.v = 1; if (!/voa|caido|levanta/.test(ch)) this.de.g = this.de.g < -200 || this.de.g > 200 ? 0 : this.de.g; }
     const A = this.alvo(l); if (!this.congela) { this.tt++; const k = this.tt >= this.dur ? 1 : suave(this.tt / this.dur); misturaPose(this.de, A, k, this.P); if (this.g) this.P.g = this.g; if (this.v !== 1) this.P.v = this.v; }
@@ -88,7 +88,7 @@ class Ator {
     this.rastro.push(marca); if (this.rastro.length > 9) this.rastro.shift();
     // vultos em movimentos rápidos
     const rapido = f.estado === 'corre' || f.estado === 'esquiva' || (f.estado === 'especial' && Math.abs(f.vx) > 10) || (f.estado === 'cinema' && l.cinema && l.cinema.f === f && l.cinema.g.k === 'uRajada' && l.cinema.fase === 'vai');
-    if (rapido && this.t % 3 === 0 && f.oculto <= 0) this.vultos.push({ x: f.x, y: f.y, dir: f.dir, P: misturaPose(this.P, this.P, 0, {}), t: 0 }); for (const v of this.vultos) v.t++; while (this.vultos.length && this.vultos[0].t > 14) this.vultos.shift();
+    if (rapido && this.t % 3 === 0 && f.oculto <= 0 && !this.dentro) this.vultos.push({ x: f.x, y: f.y, dir: f.dir, P: misturaPose(this.P, this.P, 0, {}), t: 0 }); for (const v of this.vultos) v.t++; while (this.vultos.length && this.vultos[0].t > 14) this.vultos.shift();
     this.alfa += ((f.tem && f.tem('invisivel') ? .16 : 1) - this.alfa) * .12;
   }
   bate(n) { this.sacode = n; }
@@ -112,7 +112,7 @@ class Ator {
     }
   }
   desenha(c, l) {
-    const f = this.f; if (f.oculto > 0) return; let sx = 0; if (l && l.parada > 0 && (f.estado === 'dano' || f.estado === 'voa' || f.estado === 'bloqueio' || f.estado === 'quebrado')) sx = (l.parada % 2 ? 1 : -1) * Math.min(6, l.parada * .9);
+    const f = this.f; if (f.oculto > 0 || this.dentro) return; let sx = 0; if (l && l.parada > 0 && (f.estado === 'dano' || f.estado === 'voa' || f.estado === 'bloqueio' || f.estado === 'quebrado')) sx = (l.parada % 2 ? 1 : -1) * Math.min(6, l.parada * .9);
     c.save(); c.translate(f.x + sx, f.y); c.scale(f.dir * f.cx, f.cy); if (this.alfa < .98) c.globalAlpha = this.alfa; this.b.desenha(c, f.vida <= 0 && f.estado === 'caido' ? { e: 4 } : f.piscaOlho ? { e: 4 } : {}); c.restore();
   }
 }

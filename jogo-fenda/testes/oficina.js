@@ -1,0 +1,9 @@
+'use strict';
+// O ajudante em segundo plano recebe as receitas como texto: confere que ele fabrica exatamente o mesmo som que a página.
+const vm = require('vm'), carrega = require('./carrega.js');
+const { avalia, contexto } = carrega(carrega.DADOS.concat(['elementos', 'golpes', 'sintese', 'instrumentos', 'sons', 'sons-2', 'musica', 'oficina'])); const fonte = avalia('fonteOficina()'), saida = [];
+const w = vm.createContext({ postMessage: m => saida.push(m), console }); vm.runInContext(fonte, w, { filename: 'ajudante.js' }); if (!saida[0] || !saida[0].pronto) throw Error('ajudante não respondeu');
+let ruins = 0, n = 0; const nomes = avalia(`[...Object.keys(SONS), ...Object.keys(ELS).flatMap(e => ['lanca:' + e, 'bate:' + e]), ...LUTADORES.filter((f, i) => i % 4 === 0).flatMap(f => ['esp:' + f.id + ':' + (f.id.length % 3), 'sup:' + f.id, 'grito:' + f.id + ':especial:1', 'grito:' + f.id + ':vence:0']), ...Object.keys(VINHETA).map(m => 'vinheta:' + m), ...Object.keys(AMBIENTE).map(a => 'amb:' + a), 'musica:derrota', 'musica:vitoria']`);
+const parte = +process.argv[2] || 0, partes = +process.argv[3] || 1;
+nomes.forEach((nome, i) => { if (i % partes !== parte) return; n++; saida.length = 0; w.onmessage({ data: { id: 1, nome } }); const r = saida[0]; if (r.erro) { console.log(nome, 'ERRO', r.erro.split('\n').slice(0, 2).join(' ')); ruins++; return; } contexto._n = nome; const q = avalia('fabricaTudo(_n)'); let dif = q.E.length !== r.E.length ? 9 : 0; if (!dif) for (let k = 0; k < q.E.length; k += 7) dif = Math.max(dif, Math.abs(q.E[k] - r.E[k])); if (dif > 1e-6) { console.log(nome, 'diferente', dif); ruins++; } });
+console.log(`parte ${parte + 1}/${partes}: ${n} sons iguais nos dois lados, ${ruins} com problema (código do ajudante: ${Math.round(fonte.length / 1024)} KB)`); process.exit(ruins ? 1 : 0);

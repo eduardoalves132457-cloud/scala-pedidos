@@ -84,7 +84,7 @@ class Efeitos {
     if (f > 1) this.anel(x, y, 8, 60 * t, '#ffffff', 11, 6 * t); if (f > 2) { this.anel(x, y, 14, 120 * t, E.c[1], 17, 10); this.treme(9); this.zoom = Math.max(this.zoom, .035); }
   }
   bloqueio(x, y, dir, E) { this.choques.push({ x, y, t: 0, d: 11, r: 40, E: ELEM.aco, dir, a: 0, f: 1, escudo: 1 }); for (let i = 0; i < 6; i++) { const a = (dir > 0 ? Math.PI : 0) + (Math.random() - .5) * 2.4; this.solta('faisca', x, y, Math.cos(a) * 10, Math.sin(a) * 10, 8, 14, i % 2 ? '#ffffff' : '#a8d8ff', { luz: 1 }); } }
-  poeira(x, n = 6, dir = 0, f = 1) { for (let i = 0; i < n; i++) { const s = dir || (i % 2 ? 1 : -1); this.solta('fumo', x + (Math.random() - .5) * 30, -5 - Math.random() * 6, s * (1.4 + Math.random() * 3.4) * f, -Math.random() * 1.6 * f, (11 + Math.random() * 12) * (.7 + f * .3), 20 + Math.random() * 14, '#ffffff', { E: this.chaoE || ELEM.vapor, g: -.03 }); } }
+  poeira(x, n = 6, dir = 0, f = 1) { for (let i = 0; i < n; i++) { const s = dir || (i % 2 ? 1 : -1); this.solta('fumo', x + (Math.random() - .5) * 30, -5 - Math.random() * 6, s * (1.4 + Math.random() * 3.4) * f, -Math.random() * 1.6 * f, (7 + Math.random() * 10) * (.7 + f * .3), 16 + Math.random() * 14, '#ffffff', { E: this.chaoE || ELEM.vapor, g: -.03 }); } }
   // explosão: bola de fogo/energia em camadas
   explode(x, y, r, E) {
     this.choques.push({ x, y, t: 0, d: 22, r, E, dir: 1, a: Math.random() * TAU, f: 3, bum: 1 }); this.anel(x, y, r * .3, r * 1.45, E.c[0], 16, 12); this.anel(x, y, r * .2, r * 1.15, E.c[1], 22, 16);
