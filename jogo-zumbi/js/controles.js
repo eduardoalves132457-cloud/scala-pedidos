@@ -11,7 +11,7 @@ const Ctl = {
   zera() { this.mx = this.mz = this.olhaX = this.olhaY = 0; this.corre = this.usa = this.ataqueMouse = this.ataqueToque = this.miraMouse = false; this.vez.clear(); this.teclas.clear(); this.manche.x = this.manche.z = 0; this.manche.corre = false; },
   fimDoQuadro() { this.vez.clear(); this.olhaX = this.olhaY = 0; },
 
-  TECLAS: { Space: 'pula', KeyC: 'abaixa', KeyE: 'usa', KeyR: 'recarrega', KeyF: 'lanterna', KeyQ: 'empurra', KeyH: 'cura', KeyT: 'assobia', KeyI: 'mochila', Tab: 'mochila', KeyB: 'constroi', KeyM: 'mapa', KeyP: 'melhorias', Escape: 'pausa', Digit1: 'at1', Digit2: 'at2', Digit3: 'at3', Digit4: 'at4', Digit5: 'at5', Digit6: 'at6', KeyG: 'gira' },
+  TECLAS: { Space: 'pula', KeyC: 'abaixa', KeyE: 'usa', KeyR: 'recarrega', KeyF: 'lanterna', KeyQ: 'empurra', KeyH: 'cura', KeyT: 'assobia', KeyI: 'mochila', Tab: 'mochila', KeyB: 'constroi', KeyM: 'mapa', KeyP: 'melhorias', Escape: 'pausa', Digit1: 'at1', Digit2: 'at2', Digit3: 'at3', Digit4: 'at4', Digit5: 'at5', Digit6: 'at6', KeyG: 'gira', KeyV: 'rola' },
 
   monta(tela) {
     const T = this.teclas;

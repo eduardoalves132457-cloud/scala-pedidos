@@ -177,6 +177,7 @@ const Ceu = (() => {
     uni.uLua.value = ehDia ? 0 : 1; uni.uAstroCor.value.copy(sol.color).multiplyScalar(ehDia ? 3.2 * (1 - f) + .2 : 1.1 * (1 - f * .8) + sg);
     uni.uEstrelas.value = suave(.55, 1, est.escuro) * (1 - est.nuvens * .8) * (1 - sg * .5); uni.uNuvens.value = est.nuvens;
     U.uBrilho.value = mistura(.25, 2.6, est.escuro);
+    U.uSombraNuvem.value = ehDia ? .42 * suave(.12, .4, est.nuvens) * (1 - f) * suave(.5, 2, luz) : 0;
 
     /* relâmpagos */
     est.relampago = Math.max(0, est.relampago - dt * 3.2);

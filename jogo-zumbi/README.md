@@ -40,7 +40,9 @@ No celular, o lado esquerdo da tela anda, o direito olha e os botões fazem o re
 | `js/zumbis.js` | tipos de zumbi, percepção, caminhos e hordas (`Hordas` tem o tamanho das ondas) |
 | `js/itens.js` | itens, chances de saque, receitas e construções |
 | `js/acoes.js` | vasculhar, construir, arremessar, fogo |
-| `js/companhia.js` | carros, cachorro e caixas do avião |
+| `js/veiculos.js`, `js/carros.js` | modelos dos veículos; suspensão, pneus, câmbio, batidas |
+| `js/fisica.js` | corpos que caem, pedaços, objetos soltos, barris |
+| `js/companhia.js` | cachorro e caixas do avião |
 | `js/ceu.js`, `js/efeitos.js`, `js/som.js` | dia e noite, clima, partículas, sons sintetizados |
 | `js/interface.js`, `css/estilo.css` | painéis, mapa, botões |
 | `js/jogo.js` | melhorias, metas, salvamento, qualidade automática, laço principal |

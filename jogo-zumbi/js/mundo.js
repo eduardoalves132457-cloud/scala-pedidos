@@ -117,6 +117,13 @@ const Mundo = (() => {
     o.x = limita(o.x, -MEIO + 14, MEIO - 14); o.z = limita(o.z, -MEIO + 14, MEIO - 14);
     return piso(o.x, o.z, y);
   }
+  /* do que é feito o chão: 0 mato, 1 asfalto, 2 terra, 3 trilho, 4 piso, 5 água */
+  function superficie(x, z, y) {
+    if (profundidade(x, z) > .12) return 5; if (y !== undefined) { const L = celula(x, z), h = altura(x, z); for (let k = 0; k < L.length; k++) { const c = L[k]; if (!c.piso || c.y1 > y + .5 || c.y1 < h + .03) continue; const dx = x - c.x, dz = z - c.z; if (c.r !== undefined ? dx * dx + dz * dz < c.r * c.r : Math.abs(dx * c.c - dz * c.s) < c.hw && Math.abs(dx * c.s + dz * c.c) < c.hd) return 4; } if (predioEm(x, z)) return 4; }
+    if (distEstrada(x, z) > 2.6) return 0; const p = pedacoEm(x, z); let t = 0, md = .35; if (!p) return 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (x - p.x0 > 10 && i < 0 || p.x0 + PED - x > 10 && i > 0 || z - p.z0 > 10 && j < 0 || p.z0 + PED - z > 10 && j > 0) continue; const a = p.i + i, b = p.j + j; if (a < 0 || b < 0 || a >= NP || b >= NP) continue; for (const [v, k] of pedacos[b * NP + a].vias) { const A = v.s[k], B = v.s[k + 1], ux = B[0] - A[0], uz = B[1] - A[1], u = limita(((x - A[0]) * ux + (z - A[1]) * uz) / (ux * ux + uz * uz || 1), 0, 1), d = dist(x, z, A[0] + ux * u, A[1] + uz * u) - v.w / 2; if (d < md && (d < 0 || !t)) { md = Math.max(d, 0); const q = v.t === 'terra' ? 2 : v.t === 'trilho' ? 3 : 1; t = t && d < 0 ? Math.min(t, q) : q; } } }
+    return t;
+  }
   function piso(x, z, y) {
     let p = altura(x, z); const L = celula(x, z);
     for (let k = 0; k < L.length; k++) {
@@ -162,7 +169,7 @@ const Mundo = (() => {
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = p.x0 + i * passo, z = p.z0 + j * passo; Y.push(altura(x, z) - (saia ? .12 : 0)); cor.push(corChao(x, z)); }
     M.cresce(n * n * 6 + n * 24); const k0 = M.n;
     const pinta = (v, c, f) => { const k = v * 4; M.cor[k] = Math.min(255, ((c >> 16) & 255) * f); M.cor[k + 1] = Math.min(255, ((c >> 8) & 255) * f); M.cor[k + 2] = Math.min(255, (c & 255) * f); };
-    M.extra = 0;
+    M.extra = 1;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1, x0 = p.x0 + i * passo, z0 = p.z0 + j * passo, x1 = x0 + passo, z1 = z0 + passo; let v = M.n;
       const f = 1 + (acasoDe(p.id, a, 1) - .5) * .06, g = 1 + (acasoDe(p.id, a, 2) - .5) * .06;
@@ -170,10 +177,11 @@ const Mundo = (() => {
       M.tri(x1, Y[d], z1, x1, Y[b], z0, x0, Y[c], z1, 0xffffff); pinta(v + 3, cor[d], g); pinta(v + 4, cor[b], g); pinta(v + 5, cor[c], g);
     }
     if (saia) for (let i = 0; i < n; i++) for (const [a, b, ax, az, bx, bz] of [[i + 1, i, i + 1, 0, i, 0], [n * (n + 1) + i, n * (n + 1) + i + 1, i, n, i + 1, n], [i * (n + 1), (i + 1) * (n + 1), 0, i, 0, i + 1], [(i + 1) * (n + 1) + n, i * (n + 1) + n, n, i + 1, n, i]]) { const X = q => p.x0 + q * passo, Z = q => p.z0 + q * passo; M.quad(X(ax), Y[a] - 4, Z(az), X(bx), Y[b] - 4, Z(bz), X(bx), Y[b], Z(bz), X(ax), Y[a], Z(az), cor[a], .9, 1); }
-    return k0;
+    M.extra = 0; return k0;
   }
   function vias(M, p, longe) {
     for (const [v, k] of p.vias) {
+      M.extra = v.t === 'terra' || v.t === 'trilho' ? 1 : 2;
       const A = v.s[k], B = v.s[k + 1], m = v.w / 2, r = q => acasoDe(k, v.w * 10 | 0, q + v.id * 31), al = longe ? .16 : 0;
       const pt = (S, l, dy) => { const x = S[0] - S[3] * l, z = S[1] + S[2] * l; return [x, altura(x, z) + dy + al, z]; };
       const faixa = (l0, l1, dy, cor, f = 1) => { const a = pt(A, l0, dy), b = pt(A, l1, dy), c = pt(B, l1, dy), d = pt(B, l0, dy); M.quad(...a, ...b, ...c, ...d, cor, f, f); };
@@ -193,6 +201,7 @@ const Mundo = (() => {
         if (r(10) < .22) { const l = (r(11) - .5) * v.w * .7, w = .4 + r(12) * .9; faixa(l - w / 2, l + w / 2, dy + .008, 0x3a3a3e, .9 + r(13) * .2); }
       }
     }
+    M.extra = 0;
   }
   function prediosPerto(p) { const l = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = p.i + i >= 0 && p.j + j >= 0 && p.i + i < NP && p.j + j < NP ? pedacos[(p.j + j) * NP + p.i + i] : null; if (q) l.push(...q.predios); } return l; }
   /* espalha árvores, arbustos e pedras; a mesma conta serve para perto e para longe */
@@ -237,8 +246,9 @@ const Mundo = (() => {
     const cols = [], S = { portas: [], placas: [], interativos: [], moradores: [], colisor(c) { cols.push(c); }, porta(o) { this.portas.push(o); } };
     terreno(M, p, PASSO, false); vias(M, p, false); yield;
     for (const o of p.objetos) {
-      const y = o.ya !== undefined ? o.ya : altura(o.x, o.z) + (o.y || 0); desenhaObjeto(M, o, y, false);
-      if (o.cr) cols.push({ x: o.x, z: o.z, r: o.cr, y0: y - 1, y1: y + (o.ch || 3) }); else if (o.cw) cols.push({ x: o.x, z: o.z, hw: o.cw / 2, hd: o.cd / 2, c: Math.cos(o.giro), s: Math.sin(o.giro), y0: y - (o.cy === undefined ? 1 : -o.cy), y1: y + (o.ch || 1), solto: o.solto, piso: o.piso, teto: o.teto, grade: o.grade, baixo: o.baixo, objeto: o });
+      if (Mundo.estado.fora[o.id] === 1) continue; const y = o.ya !== undefined ? o.ya : altura(o.x, o.z) + (o.y || 0), v0 = M.n; desenhaObjeto(M, o, y, false); const v1 = M.n, nc = cols.length;
+      if (o.cr) cols.push({ x: o.x, z: o.z, r: o.cr, y0: y - 1, y1: y + (o.ch || 3), objeto: o.solto || o.md ? o : undefined }); else if (o.cw) cols.push({ x: o.x, z: o.z, hw: o.cw / 2, hd: o.cd / 2, c: Math.cos(o.giro), s: Math.sin(o.giro), y0: y - (o.cy === undefined ? 1 : -o.cy), y1: y + (o.ch || 1), solto: o.solto, piso: o.piso, teto: o.teto, grade: o.grade, baixo: o.baixo, objeto: o });
+      if (cols.length > nc) { const c = cols[nc]; c.v0 = v0; c.v1 = v1; c.ped = p; }
       if (o.saque) S.interativos.push({ tipo: 'saque', id: o.id, x: o.x + (o.sx || 0), y: y + (o.sy || .7), z: o.z + (o.sz || 0), tabela: o.saque, nome: o.nome, nivel: o.nivel || 1, prof: o.prof || .5 });
       if (o.agua) S.interativos.push({ tipo: 'agua', id: o.id, x: o.x, y: y + .8, z: o.z, nome: o.nome, limpa: o.limpa, prof: o.cr || .9 });
       if (o.bomba || o.radio || o.fogo) S.interativos.push({ tipo: o.bomba ? 'bomba' : o.radio ? 'radio' : 'fogo', id: o.id, x: o.x, y: y + .8, z: o.z, nome: o.nome, prof: .5 });
@@ -267,7 +277,7 @@ const Mundo = (() => {
   function fazLonge(p) {
     const M = RASC; M.n = 0; M.m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; M.pilha.length = 0; M.luz = 1; M.extra = 0; M.r = criaSorteio(p.id + 5);
     terreno(M, p, 8, true); vias(M, p, true);
-    for (const o of p.objetos) if (o.longe) desenhaObjeto(M, o, o.ya !== undefined ? o.ya : altura(o.x, o.z) + (o.y || 0), true);
+    for (const o of p.objetos) if (o.longe && Mundo.estado.fora[o.id] !== 1) desenhaObjeto(M, o, o.ya !== undefined ? o.ya : altura(o.x, o.z) + (o.y || 0), true);
     for (const b of p.predios) {
       M.empurra().mover(b.x, b.y, b.z).girarY(b.giro).caixa(0, -.5, 0, b.w, b.h + .5 + (b.telhado === 'laje' ? .5 : 0), b.d, b.fora, { ao: .8, c: { py: 0x9a958a } });
       if (b.telhado !== 'laje') { const vira = b.d > b.w, w = (vira ? b.d : b.w) / 2 + .5, d = (vira ? b.w : b.d) / 2 + .5, y = b.h - .1, h = y + b.alt; M.empurra(); if (vira) M.girarY(Math.PI / 2); M.quad(-w, y, d, w, y, d, w, h, 0, -w, h, 0, b.telha, .95); M.quad(w, y, -d, -w, y, -d, -w, h, 0, w, h, 0, b.telha, .95); M.tri(w, y, d, w, y, -d, w, h, 0, b.fora); M.tri(-w, y, -d, -w, y, d, -w, h, 0, b.fora); M.solta(); } M.solta();
@@ -276,6 +286,9 @@ const Mundo = (() => {
     for (const c of MAPA.campos) if (dentroCampo(c, p.cx, p.cz, 60)) for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const x = p.x0 + (i + .5) * 8, z = p.z0 + (j + .5) * 8; if (dentroCampo(c, x, z, 2)) M.caixa(x, altura(x, z), z, 8, 1.7, 8, 0x9a9a4a, { ao: .55 }); }
     p.longe = new THREE.Mesh(geometriaDe(M), matMundo); p.longe.matrixAutoUpdate = false; p.longe.visible = !p.perto; cena.add(p.longe);
   }
+
+  /* a versão de longe é refeita depois que um objeto sai do lugar de vez */
+  function apagaLonge(p) { if (!p.longe) return; cena.remove(p.longe); p.longe.geometry.dispose(); p.longe = null; }
 
   let gerador = null, alvoG = null;
   function atualiza(px, pz, tudo) {
@@ -352,7 +365,7 @@ const Mundo = (() => {
   }
 
   return {
-    LADO, MEIO, PED, NP, pedacos, portas, grade, CEL, NC, estado: { portas: {} }, monta, atualiza, recarrega, soltaTudo, faltaLonge, fazLonge, altura, aplaina, distEstrada, profundidade, mata, corChao, resolve, toque, piso, raio, visao, poeColisor, tiraColisor, celula, pedacoEm, predioEm, abrePorta, reforcaPorta, danoPorta, colisorPorta, desenhaPortas, dentroCampo, raioLago,
+    LADO, MEIO, PED, NP, pedacos, portas, grade, CEL, NC, estado: { portas: {}, fora: {} }, superficie, apagaLonge, monta, atualiza, recarrega, soltaTudo, faltaLonge, fazLonge, altura, aplaina, distEstrada, profundidade, mata, corChao, resolve, toque, piso, raio, visao, poeColisor, tiraColisor, celula, pedacoEm, predioEm, abrePorta, reforcaPorta, danoPorta, colisorPorta, desenhaPortas, dentroCampo, raioLago,
     get nivelAgua() { return nivelAgua; }, get material() { return matMundo; }, sujaPortas() { portasSujas = true; }, aoCarregar: null, aoSoltar: null, get tris() { let t = 0; for (const p of pedacos) if (p.perto) t += p.perto.tris; return t; },
   };
 })();

@@ -19,8 +19,8 @@ const Esq = (() => {
   const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), B = new Float32Array(16);
   /* partes: 0 quadril 1 tronco 2 cabeça 3 braço E 4 antebraço E 5 braço D 6 antebraço D 7 coxa E 8 canela E 9 coxa D 10 canela D.
      tomba deita o corpo em volta dos pés; esc aumenta tudo. O quadril desce sozinho para o pé tocar o chão. */
-  function calcula(x, y, z, giro, esc, tomba, P, S, bracos = true) {
-    junta(B, 0, ID, 0, x, y, z, 0, giro, 0); if (tomba) junta(B, 0, B, 0, 0, .1 * Math.min(1, Math.abs(tomba)), 0, tomba, 0, 0); if (esc !== 1) for (let i = 0; i < 11; i++) B[i] *= esc;
+  function calcula(x, y, z, giro, esc, tomba, P, S, bracos = true, rolo = 0, sobe = .1) {
+    junta(B, 0, ID, 0, x, y, z, 0, giro, 0); if (tomba || rolo) junta(B, 0, B, 0, 0, sobe * Math.min(1, Math.abs(tomba)), 0, tomba, 0, rolo); if (esc !== 1) for (let i = 0; i < 11; i++) B[i] *= esc;
     const e = .44 * Math.cos(P[18]) * Math.cos(P[19]) + .475 * Math.cos(P[18] + P[20]), d = .44 * Math.cos(P[21]) * Math.cos(P[22]) + .475 * Math.cos(P[21] + P[23]), h = .03 + Math.max(e, d) + P[3];
     junta(S, 0, B, 0, 0, h, 0, P[0], P[1], P[2]); junta(S, 16, S, 0, 0, .09, 0, P[4], P[5], P[6]); junta(S, 32, S, 16, 0, .46, 0, P[7], P[8], P[9]);
     if (bracos) { junta(S, 48, S, 16, .2, .41, 0, P[10], P[11], P[12]); junta(S, 64, S, 48, 0, -.29, 0, P[13], 0, 0); junta(S, 80, S, 16, -.2, .41, 0, P[14], P[15], P[16]); junta(S, 96, S, 80, 0, -.29, 0, P[17], 0, 0); }
@@ -57,7 +57,7 @@ const SOBREVIVENTES = {
 class CorpoJogador {
   constructor(cena, quem) {
     this.S = new Float32Array(16 * 11); this.P = new Float32Array(Esq.N); this.grupo = new THREE.Group(); this.grupo.matrixAutoUpdate = false; cena.add(this.grupo); this.mat = Mundo.material; this.item = null; this.itemMalha = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.prepara(this.itemMalha); this.itemMalha.visible = false; this.M = new THREE.Matrix4(); this.veste(quem);
-    Object.assign(this, { fase: 0, mira: 0, ab: 0, and: 0, giroQ: 0, golpeT: 0, usoT: 0, dor: 0, morte: 0, dirige: 0, incl: 0, rec: 0, esp: 0, cor: 0, pulo: 0, saque: 0 });
+    Object.assign(this, { fase: 0, mira: 0, ab: 0, and: 0, giroQ: 0, golpeT: 0, usoT: 0, dor: 0, morte: 0, dirige: 0, incl: 0, rec: 0, esp: 0, cor: 0, pulo: 0, saque: 0, rolo: 0, giroA: 0 });
   }
   prepara(m) { m.matrixAutoUpdate = false; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.grupo.add(m); return m; }
   veste(quem) {
@@ -70,23 +70,25 @@ class CorpoJogador {
   atualiza(dt, e) {
     const P = this.P, S = this.S, v = Math.hypot(e.vx, e.vz), K = (n, a, k) => this[n] = amortece(this[n], a, k, dt), arma = e.arma || {}, fogo = arma.tipo === 'fogo', longa = fogo && arma.longa, duas = arma.duas;
     K('mira', e.mira && !e.dirigindo ? 1 : 0, 14); K('ab', e.abaixado ? 1 : 0, 11); K('and', limita(v / 6.6, 0, 1), 10); K('dirige', e.dirigindo ? 1 : 0, 30); K('pulo', e.noAr ? 1 : 0, 14); K('saque', e.vasculha ? 1 : 0, 9); K('rec', 0, 9); K('dor', 0, 7);
-    if (!e.vivo) this.morte = Math.min(1, this.morte + dt * 1.5); else this.morte = 0; this.esp += dt;
+    if (!e.vivo) this.morte = Math.min(1, this.morte + dt * 1.5); else this.morte = 0; this.esp += dt; K('rolo', e.rolo > 0 ? 1 : 0, 12); K('incl', limita(difAngulo(this.giroA, e.giro) / dt * v * .035, -1, 1), 7); this.giroA = e.giro;
     /* quadril: acompanha a direção do movimento, com meia-volta quando anda de costas */
     let alvo = e.giro, tras = 1; if (v > .3) { const dm = Math.atan2(e.vx, e.vz); let d = difAngulo(e.giro, dm); if (Math.abs(d) > 1.75) { d = difAngulo(e.giro, dm + Math.PI); tras = -1; } alvo = e.giro + limita(d, -.95, .95); }
-    this.giroQ = amorteceAngulo(this.giroQ, alvo, 12, dt); const torce = limita(difAngulo(this.giroQ, e.giro), -1.3, 1.3);
+    this.giroQ = e.dirigindo ? e.giro : amorteceAngulo(this.giroQ, alvo, e.rolo > 0 ? 40 : 12, dt); const torce = limita(difAngulo(this.giroQ, e.giro), -1.3, 1.3);
     this.fase += dt * tras * (v < .05 ? 0 : 2.6 + v * 1.72); const f = this.fase, a = this.and, ab = this.ab, dir = this.dirige, amp = .22 * Math.min(1, v * 1.2) + a * .66, resp = Math.sin(this.esp * 1.9) * .018 * (1 - a);
     P.fill(0); Esq.pernas(P, f, amp * (1 - ab * .35), (.3 * Math.min(1, v) + a * 1.35), ab); const bob = Math.abs(Math.sin(f)) * a * .055;
     P[Esq.QH] = bob - .02; P[Esq.QX] = a * .1 + ab * .18; P[Esq.QY] = Math.sin(f) * a * .14 * (1 - this.mira); P[Esq.QZ] = Math.cos(f) * a * .03;
     P[Esq.TX] = a * .16 * (1 - this.mira) + ab * .42 + resp - this.dor * .22 + this.saque * .3; P[Esq.TY] = torce - Math.sin(f) * a * .24 * (1 - this.mira); P[Esq.TZ] = -this.incl * .2;
     if (this.pulo > .01) { const u = this.pulo; P[18] = mistura(P[18], -.75, u); P[20] = mistura(P[20], 1.1, u); P[21] = mistura(P[21], .1, u); P[23] = mistura(P[23], .75, u); }
-    if (dir > .01) { P[18] = mistura(P[18], -1.42, dir); P[21] = mistura(P[21], -1.42, dir); P[20] = mistura(P[20], 1.2, dir); P[23] = mistura(P[23], 1.2, dir); P[Esq.TX] = mistura(P[Esq.TX], -.12, dir); P[Esq.TY] *= 1 - dir; P[Esq.QX] *= 1 - dir; }
+    if (dir > .01) { const mo = e.moto, cx = mo ? -1.02 : -1.42, jo = mo ? 1.3 : 1.2; P[18] = mistura(P[18], cx, dir); P[21] = mistura(P[21], cx, dir); P[20] = mistura(P[20], jo, dir); P[23] = mistura(P[23], jo, dir); if (mo) { P[19] = .3 * dir; P[22] = -.3 * dir; } P[Esq.TX] = mistura(P[Esq.TX], mo ? .42 - this.mira * .25 : -.12, dir); P[Esq.TY] = P[Esq.TY] * (1 - dir) + this.mira * dir * limita(difAngulo(e.giro, e.giroMira), -1.2, 1.2) * .6; P[Esq.QX] *= 1 - dir; }
+    /* rolando: encolhe tudo e dá a volta por cima do ombro */
+    const ro = e.rolo || 0, enc = ro > 0 ? suave(0, .16, ro) * (1 - suave(.78, 1, ro)) : 0; if (enc > 0) { P[18] = mistura(P[18], -2.05, enc); P[21] = mistura(P[21], -1.8, enc); P[20] = mistura(P[20], 2.3, enc); P[23] = mistura(P[23], 2.2, enc); P[Esq.TX] = mistura(P[Esq.TX], .8, enc); P[Esq.TY] *= 1 - enc; P[Esq.QX] = mistura(P[Esq.QX], .3, enc); }
     /* golpe: prepara, acerta e volta */
     let g = null; if (e.golpe) { g = GOLPES[e.golpe.tipo]; const t = e.golpe.t; P[Esq.TY] += g.torce * (t < .3 ? -suave(0, .3, t) : t < .55 ? mistura(-1, 1.1, suave(.3, .55, t)) : 1.1 * (1 - suave(.55, 1, t))); P[Esq.TX] += g.dobra * suave(.25, .5, t) * (1 - suave(.6, 1, t)); }
     const rec = this.rec; if (fogo) P[Esq.TX] -= rec * .1;
     if (longa && this.mira > .01) P[Esq.TY] -= .5 * this.mira;
-    P[Esq.CX] = limita(-e.inclina * (.75) - P[Esq.TX] * .8, -.8, .7) + this.saque * .25; P[Esq.CY] = limita(difAngulo(this.giroQ + P[Esq.TY] + P[Esq.QY], e.giroMira), -1.15, 1.15) * (1 - dir * .4); if (!e.vivo) { P[Esq.CX] = -.3; P[Esq.CY] = .5; }
-    const tomba = this.morte ? -suave(0, 1, this.morte) * 1.5 : 0; if (this.morte) { P[18] = -.25 * this.morte; P[20] = .5 * this.morte; P[21] = .1; P[23] = .15; }
-    const yb = dir > .01 ? e.y + dir * (e.assento || 0) - dir * .5 : e.y; Esq.calcula(e.x, yb, e.z, this.giroQ, 1, tomba, P, S, false);
+    P[Esq.CX] = limita(-e.inclina * (.75) - P[Esq.TX] * .8, -.8, .7) + this.saque * .25; P[Esq.CY] = limita(difAngulo(this.giroQ + P[Esq.TY] + P[Esq.QY], e.giroMira), -1.15, 1.15) * (1 - dir * .4); if (enc > 0) { P[Esq.CX] = mistura(P[Esq.CX], .55, enc); P[Esq.CY] *= 1 - enc; } if (!e.vivo) { P[Esq.CX] = -.3; P[Esq.CY] = .5; }
+    let tomba = this.morte ? -suave(0, 1, this.morte) * 1.5 : 0; if (this.morte) { P[18] = -.25 * this.morte; P[20] = .5 * this.morte; P[21] = .1; P[23] = .15; }
+    let xb = e.x, yb = e.y, zb = e.z; if (e.dirigindo) tomba = e.incX; else if (ro > 0) { const a = TAU * suave(.04, .88, ro), k = .5 * Math.sin(a); tomba = a; yb += .5 - .5 * Math.cos(a) - .08 * enc; xb -= Math.sin(this.giroQ) * k; zb -= Math.cos(this.giroQ) * k; } Esq.calcula(xb, yb, zb, this.giroQ, 1, tomba, P, S, false, e.dirigindo ? e.incZ : 0, ro > 0 || e.dirigindo ? 0 : .1);
 
     /* mãos */
     const T = 16, noT = (o, x, y, z) => { o[0] = S[T] * x + S[T + 4] * y + S[T + 8] * z + S[T + 12]; o[1] = S[T + 1] * x + S[T + 5] * y + S[T + 9] * z + S[T + 13]; o[2] = S[T + 2] * x + S[T + 6] * y + S[T + 10] * z + S[T + 14]; return o; }, dT = (o, x, y, z) => { o[0] = S[T] * x + S[T + 4] * y + S[T + 8] * z; o[1] = S[T + 1] * x + S[T + 5] * y + S[T + 9] * z; o[2] = S[T + 2] * x + S[T + 6] * y + S[T + 10] * z; return o; };
@@ -111,11 +113,12 @@ class CorpoJogador {
     if (!temE) noT(me, .27 - corre * .05, -.17 + corre * .2, .05 + corre * .08 - s * (.1 + .26 * corre) * Math.min(1, v));
     if (e.uso > 0) { const w = Math.sin(this.esp * 9) * .015, k = suave(0, .15, e.uso) * (1 - suave(.88, 1, e.uso)); noT(q, -.05, e.usoTipo === 'cura' ? -.02 : .15 + w, .22); for (let i = 0; i < 3; i++) md[i] = mistura(md[i], q[i], k); dT(q, 0, e.usoTipo === 'bebida' ? .5 : .1, .9); for (let i = 0; i < 3; i++) di[i] = mistura(di[i], q[i], k); if (e.usoTipo === 'cura') { noT(q, -.12 + w * 3, -.05 + w * 2, .24); for (let i = 0; i < 3; i++) me[i] = mistura(me[i], q[i], k); } norma(di); }
     if (this.saque > .02) { const w = Math.sin(this.esp * 11) * .03; noT(q, -.13, -.02 + w, .46); for (let i = 0; i < 3; i++) md[i] = mistura(md[i], q[i], this.saque); noT(q, .13, -.02 - w, .46); for (let i = 0; i < 3; i++) me[i] = mistura(me[i], q[i], this.saque); }
-    if (dir > .02) { const w = e.volante * .55; noT(q, -.17 * Math.cos(w), .1 - .17 * Math.sin(-w), .4); for (let i = 0; i < 3; i++) md[i] = q[i]; noT(q, .17 * Math.cos(w), .1 + .17 * Math.sin(-w), .4); for (let i = 0; i < 3; i++) me[i] = q[i]; }
+    if (dir > .02 && e.maos) { const H = e.maos, k = m > .01 ? 1 - m : 1; for (let i = 0; i < 3; i++) { me[i] = H[i]; md[i] = mistura(md[i], H[3 + i], k); } }
+    if (enc > 0) { noT(q, -.13, -.02, .34); for (let i = 0; i < 3; i++) md[i] = mistura(md[i], q[i], enc); noT(q, .13, -.02, .34); for (let i = 0; i < 3; i++) me[i] = mistura(me[i], q[i], enc); }
     if (!e.vivo) { noT(md, -.5, .2, -.05); noT(me, .52, .02, -.05); }
     dT(q, -.62, -.62, -.4); const h = Esq.braco(S, -1, md[0], md[1], md[2], q[0], q[1], q[2]), hx = h[0], hy = h[1], hz = h[2]; dT(q, .62, -.62, -.4); Esq.braco(S, 1, me[0], me[1], me[2], q[0], q[1], q[2]);
     for (let i = 0; i < 11; i++) { this.partes[i].matrix.fromArray(S, i * 16); this.partes[i].matrixWorldNeedsUpdate = true; }
-    const item = e.itemMao; this.poeItem(dir > .5 || this.saque > .5 ? null : item || null);
+    const item = e.itemMao; this.poeItem(dir > .5 && m < .15 && !e.uso || this.saque > .5 ? null : item || null);
     if (this.itemMalha.visible) { let ux = 0, uy = 1, uz = 0; if (Math.abs(di[1]) > .9) { dT(q, 0, 0, -1); ux = q[0]; uy = q[1]; uz = q[2]; } const z0 = di[0], z1 = di[1], z2 = di[2]; let x0 = uy * z2 - uz * z1, x1 = uz * z0 - ux * z2, x2 = ux * z1 - uy * z0; const n = Math.hypot(x0, x1, x2) || 1; x0 /= n; x1 /= n; x2 /= n; this.itemMalha.matrix.set(x0, z1 * x2 - z2 * x1, z0, hx, x1, z2 * x0 - z0 * x2, z1, hy, x2, z0 * x1 - z1 * x0, z2, hz, 0, 0, 0, 1); this.itemMalha.matrixWorldNeedsUpdate = true; }
     this.boca = this.boca || new THREE.Matrix4(); this.boca.copy(this.itemMalha.matrix); this.dir = di;
   }
@@ -136,6 +139,7 @@ const GOLPES = {
   estoca: { torce: .42, dobra: .1, mao: [[-.26, .02, .16], [-.32, .02, -.06], [-.1, .03, .58], [-.1, .02, .5], [-.24, 0, .2]], dir: [[0, .1, 1], [.02, .04, 1], [.04, 0, 1], [.04, 0, 1], [0, .2, 1]] },
   soco: { torce: .55, dobra: .08, mao: [[-.2, -.02, .24], [-.24, .02, .1], [-.05, .05, .58], [-.08, .03, .46], [-.22, -.05, .2]], dir: [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]], esq: [[.18, 0, .26], [.14, .05, .24], [.15, .04, .2], [.16, .04, .22], [.2, -.04, .22]] },
   soco2: { torce: -.55, dobra: .08, mao: [[-.18, 0, .26], [-.14, .05, .24], [-.15, .04, .2], [-.16, .04, .22], [-.2, -.04, .22]], dir: [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]], esq: [[.2, -.02, .24], [.24, .02, .1], [.05, .05, .58], [.08, .03, .46], [.22, -.05, .2]] },
+  agarra: { torce: .3, dobra: .16, mao: [[-.2, .05, .36], [-.12, .1, .5], [.12, .08, .42], [-.24, .02, .3], [-.22, -.05, .2]], dir: [[.5, .5, .6], [.8, .2, .4], [1, .1, .1], [.3, -.5, .7], [0, .3, 1]], esq: [[.2, .05, .36], [.12, .16, .5], [-.1, .14, .44], [.24, 0, .3], [.22, -.05, .2]] },
   arremessa: { torce: .5, dobra: .2, mao: [[-.3, .2, 0], [-.32, .28, -.2], [-.14, .34, .42], [-.05, -.1, .46], [-.22, -.05, .2]], dir: [[0, .9, 0], [0, .7, -.6], [0, .6, .8], [0, -.4, .9], [0, .3, 1]] },
   empurra: { torce: .1, dobra: .25, mao: [[-.18, 0, .2], [-.15, .02, .12], [-.12, .02, .57], [-.12, .02, .5], [-.2, -.04, .2]], dir: [[0, .6, .7], [0, .6, .7], [0, .8, .5], [0, .8, .5], [0, .6, .7]], esq: [[.18, 0, .2], [.15, .02, .12], [.12, .02, .57], [.12, .02, .5], [.2, -.04, .2]] },
 };

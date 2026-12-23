@@ -13,6 +13,7 @@ const U = {
   uNevoa: { value: new THREE.Vector2(.004, 1.5) },
   uBrilho: { value: .4 },
   uMolhado: { value: 0 },
+  uSombraNuvem: { value: 0 },   // quanto a sombra das nuvens escurece o chão
 };
 
 const GLSL_CEU = `
@@ -24,44 +25,89 @@ vec3 corDoCeu(vec3 d) {
   return c + uSolCor * (0.30 * pow(s, 5.0) * (1.0 - h * 0.7) + 0.28 * pow(s, 42.0));
 }`;
 
-/* Material padrão. A cor vem do vértice; o quarto canal guarda vento (até 0,5) ou brilho próprio (acima de 0,5). */
+/* Ruído com derivada: devolve valor, d/dx e d/dy. Serve para a cor e para o relevo fino do chão. */
+const GLSL_RUIDO = `
+float hash12(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec3 ruidoD(vec2 x) {
+  vec2 i = floor(x), f = fract(x), u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+  float a = hash12(i), b = hash12(i + vec2(1.0, 0.0)), c = hash12(i + vec2(0.0, 1.0)), d = hash12(i + vec2(1.0, 1.0));
+  float k1 = b - a, k2 = c - a, k3 = a - b - c + d;
+  return vec3(a + k1 * u.x + k2 * u.y + k3 * u.x * u.y, du * vec2(k1 + k3 * u.y, k2 + k3 * u.x));
+}`;
+
+/* Material padrão. A cor vem do vértice. O quarto canal diz do que a coisa é feita:
+   1 terra e mato, 2 asfalto, 3 cimento e reboco, 4 madeira; de 9 a 127 é vento; acima disso é brilho próprio.
+   verniz: reflexo do céu (lataria). borda: contorno de luz (gente). */
+const MATERIAIS = [];
 function criaMaterial(opcoes = {}) {
-  const { comTextura, ...resto } = opcoes;
+  const { comTextura, verniz, borda, ...resto } = opcoes;
   const m = new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true, shadowSide: THREE.DoubleSide }, resto));
   m.onBeforeCompile = sh => {
-    for (const k in U) sh.uniforms[k] = U[k];
+    const D = Q.detalhe; for (const k in U) sh.uniforms[k] = U[k];
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform float uTempo; uniform vec3 uVento; varying float vEmis; varying vec3 vDirM;`)
+        uniform float uTempo; uniform vec3 uVento; varying float vEmis, vFeito, vFolha; varying vec3 vDirM;`)
       .replace('#include <color_vertex>', `
         vColor = vec4(pow(color.rgb, vec3(2.2)), 1.0);
         #ifdef USE_INSTANCING_COLOR
           vColor.rgb *= instanceColor.rgb;
         #endif
-        vEmis = max(color.a * 2.0 - 1.0, 0.0);`)
+        vEmis = max(color.a * 2.0 - 1.0, 0.0); vFeito = color.a < 0.034 ? color.a * 255.0 : 0.0;`)
       .replace('#include <begin_vertex>', `
         vec3 transformed = position;
-        float balanca = color.a < 0.5 ? color.a * 2.0 : 0.0;
+        float balanca = color.a < 0.5 && color.a > 0.034 ? color.a * 2.0 : 0.0; vFolha = balanca > 0.0 ? 1.0 : 0.0;
         if (balanca > 0.001) {
           vec3 pm = (modelMatrix * vec4(position, 1.0)).xyz;
           float onda = sin(uTempo * 1.6 + pm.x * 0.31 + pm.z * 0.23) + 0.45 * sin(uTempo * 4.1 + pm.x * 1.1 + pm.z * 0.9);
-          transformed.xz += uVento.xy * onda * balanca * uVento.z;
+          transformed.xz += uVento.xy * (onda + 0.35 * sin(uTempo * 0.37 + pm.x * 0.05) * 2.0) * balanca * uVento.z;
+          transformed.y -= balanca * uVento.z * 0.25 * abs(onda);
         }`)
       .replace('#include <fog_vertex>', `vDirM = mvPosition.xyz * mat3(viewMatrix);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform vec2 uNevoa; uniform float uBrilho, uMolhado; varying float vEmis; varying vec3 vDirM;` + GLSL_CEU)
+        uniform vec2 uNevoa; uniform float uBrilho, uMolhado, uTempo, uSombraNuvem; uniform vec3 uVento; varying float vEmis, vFeito, vFolha; varying vec3 vDirM;` + GLSL_CEU + GLSL_RUIDO)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float dmP = length(vDirM), poca = 0.0, feito = floor(vFeito + 0.5); vec3 pM = cameraPosition + vDirM; vec3 bN = vec3(0.0);
+        ` + (D > 0 ? `
+        if (feito > 0.5 && dmP < 70.0) {
+          float perto = 1.0 - smoothstep(18.0, 70.0, dmP), bem = 1.0 - smoothstep(5.0, 20.0, dmP);
+          if (feito < 1.5) {          /* terra e mato */
+            vec3 g = ruidoD(pM.xz * 1.7); diffuseColor.rgb *= 1.0 + (g.x - 0.5) * 0.42 * perto; bN = vec3(g.y, 0.0, g.z) * 0.20 * perto;
+            ` + (D > 1 ? `vec3 h = ruidoD(pM.xz * 9.0 + 7.3); diffuseColor.rgb *= 1.0 + (h.x - 0.5) * 0.46 * bem; bN += vec3(h.y, 0.0, h.z) * 0.20 * bem; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 0.98, 0.80), smoothstep(0.55, 0.9, g.x) * 0.5 * perto);` : '') + `
+          } else if (feito < 2.5) {   /* asfalto: brita, remendo e rachadura */
+            vec3 g = ruidoD(pM.xz * 0.9 + 3.1); diffuseColor.rgb *= 1.0 + (g.x - 0.5) * 0.34 * perto;
+            ` + (D > 1 ? `float gr = hash12(floor(pM.xz * 46.0)); diffuseColor.rgb *= 1.0 + (gr - 0.5) * 0.42 * bem; bN = vec3(gr - 0.5, 0.0, hash12(floor(pM.zx * 46.0)) - 0.5) * 0.34 * bem;
+              vec3 r1 = ruidoD(pM.xz * 0.55 + 11.0), r2 = ruidoD(pM.zx * 2.1 + 4.0); float ra = abs(r1.x - 0.5 + (r2.x - 0.5) * 0.24); diffuseColor.rgb *= 1.0 - (1.0 - smoothstep(0.004, 0.014, ra)) * 0.55 * perto * step(0.45, g.x);` : '') + `
+          } else if (feito < 3.5) {   /* cimento e reboco: escorrido, manchas e sujeira perto do chão */
+            vec2 q = vec2(pM.x + pM.z, pM.y); vec3 g = ruidoD(vec2(q.x * 1.9, q.y * 0.45)); diffuseColor.rgb *= 1.0 + (g.x - 0.55) * 0.26 * perto;
+            ` + (D > 1 ? `vec3 h = ruidoD(pM.xz * 6.0 + pM.y * 7.0); diffuseColor.rgb *= 1.0 + (h.x - 0.5) * 0.14 * bem; bN = vec3(h.y, 0.0, h.z) * 0.06 * bem;` : '') + `
+          } else {                    /* madeira: veios */
+            float v = hash12(floor(vec2((pM.x + pM.z) * 26.0, pM.y * 1.3))); diffuseColor.rgb *= 1.0 + (v - 0.5) * 0.22 * bem;
+          }
+          if (uMolhado > 0.05 && feito < 3.5) { vec3 w = ruidoD(pM.xz * 0.42 + 21.0); poca = smoothstep(0.66 - uMolhado * 0.24, 0.74 - uMolhado * 0.2, w.x + (feito > 1.5 ? 0.06 : -0.05)) * uMolhado; bN *= 1.0 - poca; }
+        }` : ''))
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        ` + (D > 0 ? `if (feito > 0.5 && dot(bN, bN) > 0.0) normal = normalize(normal - mat3(viewMatrix) * bN);` : ''))
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += vColor.rgb * vEmis * uBrilho;`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         {
-          float dm = length(vDirM); vec3 dn = vDirM / max(dm, 1e-4);
-          gl_FragColor.rgb *= 1.0 - uMolhado * 0.24;
-          float fn = 1.0 - exp(-pow(dm * uNevoa.x, uNevoa.y));
+          vec3 dn = vDirM / max(dmP, 1e-4), nW = normal * mat3(viewMatrix);
+          gl_FragColor.rgb *= 1.0 - uMolhado * (feito > 0.5 ? 0.36 : 0.2) * (1.0 - vEmis);
+          ` + (D > 1 ? `float nv = ruidoD(pM.xz * 0.0068 - uVento.xy * uTempo * 0.012).x; gl_FragColor.rgb *= 1.0 - uSombraNuvem * smoothstep(0.42, 0.68, nv);` : '') + `
+          ` + (D > 0 ? `if (vFolha > 0.5) { float tr = pow(max(dot(dn, uSolDir), 0.0), 3.0); gl_FragColor.rgb += vColor.rgb * uSolCor * tr * 0.9; }
+          if (uMolhado > 0.05 && nW.y > 0.45) {
+            vec3 rf = reflect(dn, normalize(mix(nW, vec3(0.0, 1.0, 0.0), poca * 0.92))); float liso = feito > 1.5 && feito < 2.5 ? 0.42 : feito > 2.5 ? 0.3 : 0.1, fr = 0.04 + 0.96 * pow(1.0 - max(dot(-dn, nW), 0.0), 4.0);
+            float k = uMolhado * max(poca, liso) * fr; gl_FragColor.rgb = mix(gl_FragColor.rgb, corDoCeu(vec3(rf.x, abs(rf.y), rf.z)), clamp(k, 0.0, 0.92));
+          }` : '') + `
+          ` + (verniz ? `{ vec3 rf = reflect(dn, nW); float claro = smoothstep(0.004, 0.05, dot(vColor.rgb, vec3(0.333))), fr = 0.055 + 0.62 * pow(1.0 - max(dot(-dn, nW), 0.0), 3.6); vec3 cr = corDoCeu(vec3(rf.x, abs(rf.y), rf.z)) * (rf.y > -0.02 ? 1.0 : 0.34);
+            cr += uSolCor * 5.0 * pow(max(dot(rf, uSolDir), 0.0), 120.0); gl_FragColor.rgb += cr * fr * ${verniz.toFixed(2)} * mix(0.25, 1.0, claro); }` : '') + `
+          ` + (borda ? `{ float bo = pow(1.0 - max(dot(-dn, nW), 0.0), 3.0); gl_FragColor.rgb += mix(uCeuHor, uCeuTopo, 0.4) * bo * ${borda.toFixed(2)} * (0.35 + 0.65 * max(nW.y, 0.0)); }` : '') + `
+          float fn = 1.0 - exp(-pow(dmP * uNevoa.x, uNevoa.y));
           gl_FragColor.rgb = mix(gl_FragColor.rgb, corDoCeu(vec3(dn.x, max(dn.y, 0.0) * 0.35, dn.z)), clamp(fn, 0.0, 1.0));
         }`)
       .replace('#include <fog_fragment>', '');
   };
-  m.customProgramCacheKey = () => 'mundo' + (comTextura ? 1 : 0);
+  m.customProgramCacheKey = () => ['mundo', comTextura ? 1 : 0, verniz || 0, borda || 0, Q.detalhe].join(); MATERIAIS.push(m);
   return m;
 }
 
@@ -186,12 +232,12 @@ class Malha {
     }
     return this;
   }
-  /* copia um modelo pronto para dentro desta malha */
+  /* copia um modelo pronto para dentro desta malha. md.so: a tinta só pega no que é cinza neutro (a pintura), não no cromo */
   carimba(md, x, y, z, giro = 0, esc = 1, o) {
     const n = md.n; this.cresce(n);
     const c = Math.cos(giro) * esc, s = Math.sin(giro) * esc, ey = esc * ((o && o.ey) || 1), cn = Math.cos(giro), sn = Math.sin(giro);
     const P = this.pos, N = this.nor, C = this.cor, p = md.pos, q = md.nor, w = md.cor, f = this.luz * ((o && o.f) || 1), t = o && o.tinta;
-    const tr = t === undefined || t === null ? f : f * ((t >> 16) & 255) / 255, tg = t === undefined || t === null ? f : f * ((t >> 8) & 255) / 255, tb = t === undefined || t === null ? f : f * (t & 255) / 255;
+    const so = md.so && t !== undefined && t !== null, tr = t === undefined || t === null ? f : f * ((t >> 16) & 255) / 255, tg = t === undefined || t === null ? f : f * ((t >> 8) & 255) / 255, tb = t === undefined || t === null ? f : f * (t & 255) / 255;
     const m = this.m;
     let i = this.n * 3, k = this.n * 4;
     for (let v = 0, a = 0, b = 0; v < n; v++, a += 3, b += 4, i += 3, k += 4) {
@@ -199,7 +245,7 @@ class Malha {
       P[i] = m[0] * lx + m[1] * ly + m[2] * lz + m[3]; P[i + 1] = m[4] * lx + m[5] * ly + m[6] * lz + m[7]; P[i + 2] = m[8] * lx + m[9] * ly + m[10] * lz + m[11];
       const nx = q[b] * cn + q[b + 2] * sn, ny = q[b + 1], nz = -q[b] * sn + q[b + 2] * cn;
       N[k] = m[0] * nx + m[1] * ny + m[2] * nz; N[k + 1] = m[4] * nx + m[5] * ny + m[6] * nz; N[k + 2] = m[8] * nx + m[9] * ny + m[10] * nz;
-      const rr = w[b] * tr, gg = w[b + 1] * tg, bb = w[b + 2] * tb;
+      const cromo = so && !(w[b] === w[b + 1] && w[b] === w[b + 2] && w[b] > 100), rr = w[b] * (cromo ? f : tr), gg = w[b + 1] * (cromo ? f : tg), bb = w[b + 2] * (cromo ? f : tb);
       C[k] = rr > 255 ? 255 : rr; C[k + 1] = gg > 255 ? 255 : gg; C[k + 2] = bb > 255 ? 255 : bb; C[k + 3] = w[b + 3];
     }
     this.n += n; return this;

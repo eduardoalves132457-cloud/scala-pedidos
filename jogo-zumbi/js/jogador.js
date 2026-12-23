@@ -59,11 +59,13 @@ const Jogador = (() => {
 
   /* ---------- ferimentos ---------- */
   function fere(v, tipo, dx, dz, nome) {
-    if (!jog.vivo || jog.invencivel > 0 || Jogo.criativo) return; const forte = v;
-    if (Bolsa.colete > 0 && (tipo === 'mordida' || tipo === 'explosao')) { v *= .66; Bolsa.colete -= v; if (Bolsa.colete <= 0) { Bolsa.colete = 0; Bolsa.tira('colete'); UI.aviso('Seu colete se desfez.', 'ruim'); } }
-    if (jog.carro) v *= .35; jog.vida -= v; jog.ultimoGolpe = 0; if (forte > 1.5) { jog.corpo.dor = 1; Efeitos.treme(Math.min(.8, .2 + forte * .02)); Som.toca('dor', { v: Math.min(1, .5 + forte * .03) }); UI.dano(dx === undefined ? null : Math.atan2(dx, dz), v); if (UI.aberto && tipo === 'mordida') UI.fecha(); if (navigator.vibrate && Ctl.toque) try { navigator.vibrate(forte > 12 ? 60 : 25); } catch (e) { } }
+    if (!jog.vivo || Jogo.criativo) return; if (jog.invencivel > 0) { if (v > 1.5 && tipo !== 'queda' && jog.rolo && !jog.rolo.boa) { jog.rolo.boa = true; jog.folego = Math.min(jog.M.folegoMax, jog.folego + 14); Jogo.congela(.13); Som.toca('ventoP', { r: .7 }); UI.pequeno('Escapou por pouco'); } return; } const forte = v, carro = jog.carro;
+    /* dentro do carro fechado, fogo e gás não entram e a explosão chega fraca */
+    if (carro && (tipo === 'fogo' || tipo === 'gas' || tipo === 'explosao')) { if (!carro.V.aberto && tipo !== 'explosao') return; v *= carro.V.aberto ? .8 : .35; }
+    if (Bolsa.colete > 0 && (tipo === 'mordida' || tipo === 'explosao' || tipo === 'pedra')) { v *= .66; Bolsa.colete -= v; if (Bolsa.colete <= 0) { Bolsa.colete = 0; Bolsa.tira('colete'); UI.aviso('Seu colete se desfez.', 'ruim'); } }
+    jog.vida -= v; jog.ultimoGolpe = 0; if (forte > 1.5) { jog.corpo.dor = 1; Efeitos.treme(Math.min(.8, .2 + forte * .02)); Som.toca('dor', { v: Math.min(1, .5 + forte * .03) }); UI.dano(dx === undefined ? null : Math.atan2(dx, dz), v); if (UI.aberto && tipo === 'mordida') UI.fecha(); if (navigator.vibrate && Ctl.toque) try { navigator.vibrate(forte > 12 ? 60 : 25); } catch (e) { } }
     if (tipo === 'mordida') { Efeitos.sangue(jog.x, jog.y + 1.25, jog.z, -(dx || 0) * .6, -(dz || 0) * .6, 5, .6, jog.y); if (!jog.sangra && Math.random() < .17) { jog.sangra = 1; UI.aviso('Você está sangrando. Use uma bandagem.', 'ruim'); } if (Math.random() < .1) { const novo = jog.infec <= 0; jog.infec = Math.min(100, jog.infec + 14); if (novo) UI.aviso('A mordida infeccionou. Procure antibiótico.', 'ruim'); } }
-    if (jog.vida <= 0) { jog.vida = 0; jog.vivo = false; jog.causa = nome || { mordida: 'Um zumbi', fome: 'A fome', sede: 'A sede', infeccao: 'A infecção', sangue: 'O sangramento', explosao: 'Uma explosão', fogo: 'O fogo', queda: 'A queda', gas: 'O gás', batida: 'A batida' }[tipo] || 'O mundo'; jog.golpe = null; jog.uso = null; Jogo.morreu(); }
+    if (jog.vida <= 0) { jog.vida = 0; jog.vivo = false; jog.causa = nome || { mordida: 'Um zumbi', fome: 'A fome', sede: 'A sede', infeccao: 'A infecção', sangue: 'O sangramento', explosao: 'Uma explosão', fogo: 'O fogo', queda: 'A queda', gas: 'O gás', batida: 'A batida', acido: 'O ácido', pedra: 'Uma pedrada' }[tipo] || 'O mundo'; jog.golpe = null; jog.uso = null; Jogo.morreu(); }
   }
 
   /* ---------- armas ---------- */
@@ -78,19 +80,29 @@ const Jogador = (() => {
     L.sort((a, b) => a[0] - b[0]); const max = A.arco > .8 ? 3 : 1; let bateu = false;
     for (const [, z] of L.slice(0, max)) {
       const furt = !z.alerta && !z.especial, forca = A.dano * jog.M.corpo * (jog.folego < 2 ? .7 : 1) * (furt ? (A.furtivo || jog.abaixado ? 9 : 2) : 1) * acaso(.9, 1.12), dx = z.x - ox, dz = z.z - oz, d = Math.hypot(dx, dz) || 1, cab = !furt && g.tipo !== 'soco' && D.y > -.25 && Math.random() < .3;
-      const morreu = Zumbis.fere(z, forca * (cab ? 1.6 : 1), { dx: dx / d, dz: dz / d, emp: A.emp, cabeca: cab || furt && A.corta, arma: A.id, y: z.y + (cab ? 1.6 : 1.2) * z.esc, corta: A.corta }); bateu = true; Som.toca(A.corta ? 'corte' : cab || morreu ? 'osso' : 'carne', { x: z.x, z: z.z }); if (furt && morreu) { UI.pequeno('Sem barulho'); Metas.fez('furtivo'); }
+      const morreu = Zumbis.fere(z, forca * (cab ? 1.6 : 1), { dx: dx / d, dz: dz / d, emp: A.emp, cabeca: cab || furt && A.corta, arma: A.id, y: z.y + (z.rasteja || z.caido ? .3 : z.tipo === 'cao' ? .5 : cab ? 1.6 : 1.2) * z.esc, corta: A.corta, derruba: A.duas && A.dano > 55 ? .4 : A.duas ? .12 : 0, parte: cab || furt ? null : D.y < -.34 ? umDe(['pernaE', 'pernaD']) : A.corta && Math.random() < .35 ? umDe(['bracoE', 'bracoD']) : null }); bateu = true; UI.acerto(morreu, cab); Som.toca(A.corta ? 'corte' : cab || morreu ? 'osso' : 'carne', { x: z.x, z: z.z }); if (furt && morreu) { UI.pequeno('Sem barulho'); Metas.fez('furtivo'); }
     }
     if (bateu) { Jogo.congela(A.dano > 45 ? .075 : .05); Efeitos.treme(A.dano > 45 ? .3 : .16); if (A.dur && Bolsa.gastaArma(jog.mao, 1)) quebrou(A); return; }
     /* nada vivo na frente: árvore, móvel, parede ou obra */
     const r = Mundo.raio(ox, oy, oz, D.x, D.y, D.z, alc + .25, 0); if (!r.col) return; const c = r.col, x = ox + D.x * r.d, y = oy + D.y * r.d, z = oz + D.z * r.d; Efeitos.treme(.1); Efeitos.lasca(x, y, z, -D.x, -D.z, c.arvore ? 0x9a7448 : c.metal ? 0xb0b4b6 : 0xc0a888, 5); Som.toca(c.metal || c.objeto && c.objeto.carro ? 'lata' : 'madeira', { x, z }); Zumbis.barulho(x, z, 14 * jog.M.ruido);
-    if (c.arvore && A.lenha) Acoes.cortaArvore(c, x, y, z); if (c.obra && c.obra.tipo !== 'espinhos') Obras.fere(c.obra, 0);
+    if (c.arvore && A.lenha) Acoes.cortaArvore(c, x, y, z); if (c.obra && c.obra.tipo !== 'espinhos') Obras.fere(c.obra, 0); if (c.veiculo) { if (A.dano > 30) Frota.fere(c.veiculo, A.dano * .12); } else Fisica.pancada(c, A.dano * jog.M.corpo * (A.duas ? 1.6 : 1), D.x, D.z, x, y, z);
     if (A.dur && c.arvore && A.lenha && Bolsa.gastaArma(jog.mao, .5)) quebrou(A);
   }
   function quebrou(A) { Som.toca('quebra', { v: .6 }); UI.aviso(A.nome + ' quebrou.', 'ruim'); const n = Bolsa.atalhos.find(id => id && Bolsa.tem(id) && EH_ARMA(id)); jog.mao = null; if (n) empunha(n); UI.sujo = true; }
   function empurra() {
     if (jog.golpe || jog.empurrao > 0 || jog.carro || jog.uso) return; if (jog.folego < 8) return; jog.folego -= 13 * jog.M.gasto; jog.esperaFolego = .9; jog.empurrao = .55; jog.golpe = { tipo: 'empurra', t: 0, dur: .46, feito: false, A: { empurra: true } }; Som.toca('vento', { r: .7 });
   }
-  function acertaEmpurrao() { let n = 0; for (const z of Zumbis.lista) { if (z.morto) continue; const dx = z.x - jog.x, dz = z.z - jog.z, d = Math.hypot(dx, dz); if (d > 1.9 + z.raio || Math.abs(difAngulo(Cam.giro, Math.atan2(dx, dz))) > 1.05) continue; Zumbis.empurra(z, dx / (d || 1), dz / (d || 1), z.grande ? 1.2 : 5.4, z.grande ? .25 : 1.15); n++; } if (n) { Som.toca('carne', { v: .8, r: .8 }); Efeitos.treme(.2); Jogo.congela(.04); } }
+  function acertaEmpurrao() { let n = 0; for (const z of Zumbis.lista) { if (z.morto) continue; const dx = z.x - jog.x, dz = z.z - jog.z, d = Math.hypot(dx, dz); if (d > 1.9 + z.raio || Math.abs(difAngulo(Cam.giro, Math.atan2(dx, dz))) > 1.05) continue; Zumbis.empurra(z, dx / (d || 1), dz / (d || 1), z.grande ? 1.2 : 5.4, z.grande ? .25 : 1.15); n++; } if (n) { Som.toca('carne', { v: .8, r: .8 }); Efeitos.treme(.2); Jogo.congela(.04); } else { const D = direcao(), oy = jog.y + 1, r = Mundo.raio(jog.x, oy, jog.z, Math.sin(Cam.giro), 0, Math.cos(Cam.giro), 1.7, 0); if (r.col && !r.col.veiculo) Fisica.pancada(r.col, 26 * jog.M.corpo, Math.sin(Cam.giro), Math.cos(Cam.giro), jog.x + D.x * r.d, oy, jog.z + D.z * r.d); } }
+
+  /* ---------- rolar no chão: escapa da mordida ---------- */
+  function rola(forca) {
+    if (jog.rolo || !jog.vivo || jog.carro || jog.vasculha) return false; if (!forca && (!jog.noChao || jog.folego < 9 || jog.agua > .5)) return false; const C = Ctl, g = Cam.giro, s = Math.sin(g), c = Math.cos(g), l = Math.hypot(C.mx, C.mz), v = Math.hypot(jog.vx, jog.vz); let dx = -s, dz = -c;
+    if (!forca && l > .2) { dx = (-c * C.mx + s * C.mz) / l; dz = (s * C.mx + c * C.mz) / l; } else if (v > .8) { dx = jog.vx / v; dz = jog.vz / v; }
+    jog.rolo = { t: 0, dur: forca ? .8 : .58, dx, dz, v: forca ? Math.max(5, v * .85) : 7.6 * jog.M.vel }; jog.golpe = jog.uso = null; jog.preso = 0; jog.invencivel = Math.max(jog.invencivel, forca ? .2 : .42); if (!forca) { jog.folego = Math.max(0, jog.folego - 15 * jog.M.gasto); jog.esperaFolego = .7; } Som.toca('rola', { v: .9 }); Zumbis.barulho(jog.x, jog.z, 8 * jog.M.ruido); if (!jog.dentro && Ceu.est.chuva < .3) Efeitos.poeira(jog.x, jog.y, jog.z, 4, 0xb89a74, 1); return true;
+  }
+  /* agarra por trás quem ainda não viu você e derruba sem barulho */
+  function finaliza(z) { if (jog.golpe || jog.carro || z.morto) return; jog.uso = null; jog.golpe = { tipo: 'agarra', t: 0, dur: .85, feito: false, A: { agarra: z } }; z.agarrado = 1; jog.giro = Math.atan2(z.x - jog.x, z.z - jog.z); Som.toca('pano'); }
+  function terminaAgarra(z) { if (z.morto) return; z.agarrado = 0; const A = arma(), faca = A.corta && A.tipo === 'corpo', l = Math.hypot(z.x - jog.x, z.z - jog.z) || 1; Zumbis.fere(z, 9999, { dx: (jog.x - z.x) / l * .3, dz: (jog.z - z.z) / l * .3, emp: .2, arma: 'agarra', y: z.y + 1.45 * z.esc, corta: faca, leve: !faca, quieto: true }); Som.toca(faca ? 'corte' : 'pescoco', { v: .7 }); UI.pequeno('Sem barulho'); Metas.fez('furtivo'); Prog.ganha(4); if (faca && A.dur && Bolsa.gastaArma(jog.mao, .5)) quebrou(A); }
 
   function recarrega() {
     const A = arma(), e = Bolsa.armas[jog.mao]; if (A.tipo !== 'fogo' || !e || jog.recarga > 0 || e.carga >= A.pente || jog.uso) return; if (!Bolsa.tem(A.muni)) { if (jog.semMuni !== jog.mao || Math.random() < .3) UI.aviso('Sem ' + ITENS[A.muni].nome.toLowerCase() + '.'); jog.semMuni = jog.mao; return; }
@@ -105,27 +117,27 @@ const Jogador = (() => {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU, q = Math.sqrt(Math.random()) * sp, sx = Math.cos(a) * q, sy = Math.sin(a) * q; let dx = D.x + rx * sx + ux * sy, dy = D.y + uy * sy, dz = D.z + rz * sx + uz * sy; const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l;
       const w = Mundo.raio(ox, oy, oz, dx, dy, dz, 150, 0); let fim = w.d; const col = w.col, chao = w.chao, H = Zumbis.raio(ox, oy, oz, dx, dy, dz, fim, A.fura || 1);
-      for (const h of H) { const queda = A.balins ? suave(26, 6, h.d) * .85 + .15 : 1, k = acertos.get(h.z) || { d: 0, cab: false, x: 0, y: 0, zz: 0 }; k.d += A.dano * queda * M.fogo * (h.cabeca ? (A.balins ? 1.7 : 2.7) * M.cabeca : 1); k.cab = k.cab || h.cabeca; k.x = ox + dx * h.d; k.y = oy + dy * h.d; k.zz = oz + dz * h.d; k.dx = dx; k.dz = dz; acertos.set(h.z, k); }
-      if (H.length >= (A.fura || 1)) fim = H[H.length - 1].d; else if (col || chao) { const x = ox + dx * fim, y = oy + dy * fim, z = oz + dz * fim; if (chao) Efeitos.poeira(x, y, z, 3, 0xa88a64, .8); else { Efeitos.lasca(x, y, z, -dx, -dz, col.arvore ? 0x9a7448 : col.metal || col.objeto && col.objeto.carro ? 0xc8ccd0 : 0xc8b8a0, A.balins ? 2 : 5); if (i === 0) Som.toca(col.metal || col.objeto && col.objeto.carro ? 'lata' : 'pedra', { x, z, v: .7 }); if (col.metal || col.objeto && col.objeto.carro) Efeitos.faisca(x, y, z, 4); } }
+      for (const h of H) { const queda = A.balins ? suave(26, 6, h.d) * .85 + .15 : 1, k = acertos.get(h.z) || { d: 0, cab: false, x: 0, y: 0, zz: 0 }; k.d += A.dano * queda * M.fogo * (h.cabeca ? (A.balins ? 1.7 : 2.7) * M.cabeca : 1); k.cab = k.cab || h.cabeca; k.parte = h.parte || k.parte; k.n = (k.n || 0) + 1; k.perto = h.d - ini * 0; k.x = ox + dx * h.d; k.y = oy + dy * h.d; k.zz = oz + dz * h.d; k.dx = dx; k.dz = dz; acertos.set(h.z, k); }
+      if (H.length >= (A.fura || 1)) fim = H[H.length - 1].d; else if (col || chao) { const x = ox + dx * fim, y = oy + dy * fim, z = oz + dz * fim; if (chao) Efeitos.poeira(x, y, z, 3, 0xa88a64, .8); else { Efeitos.lasca(x, y, z, -dx, -dz, col.arvore ? 0x9a7448 : col.metal || col.objeto && col.objeto.carro ? 0xc8ccd0 : 0xc8b8a0, A.balins ? 2 : 5); if (i === 0) Som.toca(Math.random() < .25 ? 'ricochete' : col.metal || col.objeto && col.objeto.carro ? 'lata' : 'pedra', { x, z, v: .7 }); if (col.metal || col.objeto && col.objeto.carro) Efeitos.faisca(x, y, z, 4); if (col.veiculo) Frota.fere(col.veiculo, A.dano * .55); else Fisica.pancada(col, A.dano, dx, dz, x, y, z); } }
       if (i < 5) Efeitos.traco(ponta.x, ponta.y, ponta.z, ox + dx * fim, oy + dy * fim, oz + dz * fim);
     }
-    for (const [z, k] of acertos) { const furt = !z.alerta && k.cab, morreu = Zumbis.fere(z, k.d * (furt ? 1.6 : 1), { dx: k.dx, dz: k.dz, emp: A.emp, cabeca: k.cab, arma: A.id, y: k.y, x: k.x, z: k.zz, tiro: true }); UI.acerto(morreu, k.cab); Som.toca(k.cab ? 'osso' : 'carne', { x: z.x, z: z.z, v: .7 }); }
-    EST.conta.tiros++; m4.copy(jog.corpo.itemMalha.matrix); const E = m4.elements; E[12] = ponta.x; E[13] = ponta.y; E[14] = ponta.z; Efeitos.clarao(m4, A.longa ? 1.35 : 1); Efeitos.capsula(ponta.x - D.x * A.comp, ponta.y, ponta.z - D.z * A.comp, rx, rz); Som.toca(A.som, { v: jog.dentro ? 1.1 : 1 }); Zumbis.barulho(jog.x, jog.z, A.ruido * (jog.dentro ? .8 : 1), true);
+    for (const [z, k] of acertos) { const furt = !z.alerta && k.cab, morreu = Zumbis.fere(z, k.d * (furt ? 1.6 : 1), { dx: k.dx, dz: k.dz, emp: A.emp, cabeca: k.cab, arma: A.id, y: k.y, x: k.x, z: k.zz, tiro: true, forca: k.d, parte: k.cab ? null : k.parte, derruba: A.balins && k.n > 3 && z.dist < 9 ? .75 : A.dano > 80 ? .3 : 0, sobe: A.balins && k.n > 4 ? 1.6 : 0 }); if (morreu && (k.cab || A.balins)) Jogo.congela(.045); UI.acerto(morreu, k.cab); Som.toca(k.cab ? 'osso' : 'carne', { x: z.x, z: z.z, v: .7 }); Som.toca(k.cab ? 'acertoCabeca' : 'acerto', { v: morreu ? 1 : .7 }); }
+    EST.conta.tiros++; m4.copy(jog.corpo.itemMalha.matrix); const E = m4.elements; E[12] = ponta.x; E[13] = ponta.y; E[14] = ponta.z; Efeitos.clarao(m4, A.longa ? 1.35 : 1); if (A.id !== 'revolver') { const f = acaso(1.6, 2.6); Fisica.capsula(ponta.x - D.x * A.comp, ponta.y, ponta.z - D.z * A.comp, rx * f + jog.vx * .7 + acaso(-.3, .3), acaso(1.6, 2.6), rz * f + jog.vz * .7 + acaso(-.3, .3), A.muni === 'municao_escopeta'); } Som.toca(A.som, { v: jog.dentro ? 1.1 : 1 }); Zumbis.barulho(jog.x, jog.z, A.ruido * (jog.dentro ? .8 : 1), true);
     Cam.sobe += A.rec * (mir ? .8 : 1.1); Cam.volta += A.rec * .55; Cam.giro += acaso(-.35, .35) * A.rec; Efeitos.treme(A.rec * 5); if (Bolsa.gastaArma(jog.mao, 1)) quebrou(A); else if (e.carga <= 0) jog.cool = Math.max(jog.cool, .25);
   }
 
   /* ---------- cada quadro ---------- */
-  const O = { x: 0, z: 0, ignora: null };
+  const O = { x: 0, z: 0, ignora: null }, PISOS = ['passoMato', 'passo', 'passoTerra', 'passoTerra', 'passoPiso', 'passoAgua'];
   function anda(dt) {
     const M = jog.M, A = arma(), C = Ctl, l = Math.hypot(C.mx, C.mz), m = Math.min(1, l), g = Cam.giro, s = Math.sin(g), c = Math.cos(g); let ix = 0, iz = 0; if (l > .05) { ix = (-c * C.mx + s * C.mz) / l * m; iz = (s * C.mx + c * C.mz) / l * m; }
-    const frente = C.mz > .3 || C.toque; if (jog.vasculha) { ix = iz = 0; }
+    const frente = C.mz > .3 || C.toque; if (jog.vasculha || jog.golpe && jog.golpe.A.agarra) { ix = iz = 0; }
     const querCorrer = C.corre && l > .4 && frente && !jog.abaixado && jog.mirando < .3 && !jog.uso && !jog.golpe && jog.agua < .7; jog.correndo = querCorrer && (jog.correndo ? jog.folego > 0 : jog.folego > 14);
     let v = jog.abaixado ? 1.95 : jog.correndo ? 6.7 : 4.3; if (jog.mirando > .3) v = Math.min(v, 2.3); if (jog.uso || jog.recarga > 0 && !jog.correndo) v *= .68; if (jog.golpe) v *= .55; if (jog.folego < 1 && !jog.correndo) v *= .86; v *= M.vel * (1 - limita(jog.agua, 0, 1) * .5) * (jog.vida < 25 ? .9 : 1) * (Bolsa.peso() > Bolsa.cap() ? .7 : 1) * (jog.preso > 0 ? .4 : 1);
-    const k = jog.noChao ? (l > .05 ? 11 : 13) : 2.2; jog.vx = amortece(jog.vx, ix * v, k, dt); jog.vz = amortece(jog.vz, iz * v, k, dt);
+    const k = jog.noChao ? (l > .05 ? 11 : 13) : 2.2, R = jog.rolo; if (R) { R.t += dt / R.dur; const f = R.v * (1 - suave(.5, 1, R.t) * .7); jog.vx = R.dx * f; jog.vz = R.dz * f; jog.correndo = false; if (R.t >= 1) jog.rolo = null; } else { jog.vx = amortece(jog.vx, ix * v, k, dt); jog.vz = amortece(jog.vz, iz * v, k, dt); }
     /* para onde o corpo olha */
-    const encara = jog.mirando > .1 || jog.golpe || (A.tipo === 'fogo' && jog.fogoT > 0) || jog.uso; const alvo = encara ? g : l > .05 && !jog.vasculha ? Math.atan2(jog.vx, jog.vz) : jog.giro; jog.giro = amorteceAngulo(jog.giro, alvo, encara ? 18 : 10, dt);
+    const encara = !R && (jog.mirando > .1 || jog.golpe && !jog.golpe.A.agarra || (A.tipo === 'fogo' && jog.fogoT > 0) || jog.uso); const alvo = R ? Math.atan2(R.dx, R.dz) : encara ? g : l > .05 && !jog.vasculha ? Math.atan2(jog.vx, jog.vz) : jog.giro; jog.giro = amorteceAngulo(jog.giro, alvo, R ? 40 : encara ? 18 : 10, dt);
     /* pulo e gravidade */
-    if (C.apertou('pula') && jog.noChao && !jog.vasculha && jog.folego > 6) { if (jog.abaixado) jog.abaixado = false; else { jog.vy = 5.5; jog.noChao = false; jog.folego -= 7 * M.gasto; jog.esperaFolego = .6; Som.toca('passo', { v: 1.2 }); } }
+    if (C.apertou('rola') && !R) rola(); else if (C.apertou('pula') && l > .3 && (C.mz < .35 * l || jog.mirando > .3) && !R && jog.noChao) rola(); else if (C.apertou('pula') && jog.noChao && !R && !jog.vasculha && jog.folego > 6) { if (jog.abaixado) jog.abaixado = false; else { jog.vy = 5.5; jog.noChao = false; jog.folego -= 7 * M.gasto; jog.esperaFolego = .6; Som.toca('passo', { v: 1.2 }); } }
     const ax = jog.x, az = jog.z, d = Math.hypot(jog.vx, jog.vz) * dt, n = Math.max(1, Math.ceil(d / .22)); let piso = jog.y;
     for (let i = 0; i < n; i++) {
       const px = jog.x, pz = jog.z; O.x = jog.x + jog.vx * dt / n; O.z = jog.z + jog.vz * dt / n; piso = Mundo.resolve(O, .34, jog.y, jog.abaixado ? 1.1 : 1.7);
@@ -137,7 +149,7 @@ const Jogador = (() => {
     jog.andado += d; EST.conta.metros += Math.hypot(jog.x - ax, jog.z - az); jog.agua = Math.max(0, Math.min(1.6, Mundo.nivelAgua - jog.y)); if (Mundo.profundidade(jog.x, jog.z) < -.1) jog.agua = 0;
     /* passos: um som e um barulho a cada pisada */
     const f = Math.floor(jog.corpo.fase / Math.PI), vel = Math.hypot(jog.vx, jog.vz); jog.ruidoAtual = amortece(jog.ruidoAtual, vel < .4 ? 0 : jog.abaixado ? 2.2 : jog.correndo ? 17 : jog.mirando > .3 ? 5 : 9.5, 6, dt);
-    if (f !== passo) { passo = f; if (jog.noChao && vel > .6) { const r = (jog.abaixado ? 2 : jog.correndo ? 17 : jog.mirando > .3 ? 4.5 : 9.5) * M.ruido; Som.toca(jog.agua > .08 ? 'passoAgua' : jog.dentro || Mundo.distEstrada(jog.x, jog.z) < 0 ? 'passoPiso' : 'passo', { v: jog.abaixado ? .3 : jog.correndo ? 1.4 : .8 }); Zumbis.barulho(jog.x, jog.z, r, false, true); if (jog.agua > .08) Efeitos.respingo(jog.x, Mundo.nivelAgua, jog.z, 5); else if (jog.correndo && !jog.dentro && Ceu.est.chuva < .3) Efeitos.poeira(jog.x, jog.y, jog.z, 1, 0xb89a74, .7); } }
+    if (f !== passo) { passo = f; if (jog.noChao && vel > .6) { const r = (jog.abaixado ? 2 : jog.correndo ? 17 : jog.mirando > .3 ? 4.5 : 9.5) * M.ruido; Som.toca(jog.agua > .08 ? 'passoAgua' : jog.dentro ? 'passoPiso' : PISOS[Mundo.superficie(jog.x, jog.z, jog.y)], { v: jog.abaixado ? .3 : jog.correndo ? 1.4 : .8 }); Zumbis.barulho(jog.x, jog.z, r, false, true); if (jog.agua > .08) Efeitos.respingo(jog.x, Mundo.nivelAgua, jog.z, 5); else if (jog.correndo && !jog.dentro && Ceu.est.chuva < .3) Efeitos.poeira(jog.x, jog.y, jog.z, 1, 0xb89a74, .7); } }
   }
   function corpoVivo(dt) {
     const M = jog.M; jog.fome = Math.max(0, jog.fome - dt * .083 * M.fome * (jog.correndo ? 1.6 : 1)); jog.sede = Math.max(0, jog.sede - dt * .125 * M.fome * (jog.correndo ? 1.7 : 1)); jog.ultimoGolpe += dt; jog.preso = Math.max(0, (jog.preso || 0) - dt);
@@ -156,19 +168,27 @@ const Jogador = (() => {
     const p = Cam.sobe * (1 - Math.exp(-28 * dt)); Cam.sobe -= p; Cam.inc = Math.min(1.05, Cam.inc + p); const q = Cam.volta * (1 - Math.exp(-6 * dt)); if (Cam.sobe < .004) { Cam.volta -= q; Cam.inc -= q; }
     if (jog.mao && !Bolsa.tem(jog.mao)) { const a = jog.antes; jog.mao = null; if (a && Bolsa.tem(a)) jog.mao = a; UI.sujo = true; }
     const A = arma(), b = Mundo.predioEm(jog.x, jog.z); jog.dentro = b; corpoVivo(dt); if (!jog.vivo) return;
-    if (jog.carro) { jog.mirando = 0; Frota.dirige(dt); pose(dt); return; }
+    if (jog.carro) { noCarro(dt, A); return; }
 
     if (C.apertou('abaixa')) { jog.abaixado = !jog.abaixado; Som.toca('pano', { v: .4 }); } if (jog.correndo) jog.abaixado = false; if (C.apertou('lanterna')) lanterna(); if (C.apertou('cura')) curaRapida(); if (C.apertou('prox')) gira(1); if (C.apertou('ant')) gira(-1); for (let i = 0; i < 6; i++) if (C.apertou('at' + (i + 1))) atalho(i);
-    const construindo = Obras.modo, pode = !construindo && !jog.vasculha; const mira = C.mira && pode && !jog.uso && !(jog.golpe && !jog.golpe.A.empurra) && A !== SOCO; jog.mirando = amortece(jog.mirando, mira ? 1 : 0, mira ? 15 : 11, dt); if (jog.mirando < .002) jog.mirando = 0;
+    const construindo = Obras.modo, pode = !construindo && !jog.vasculha && !jog.rolo; const mira = C.mira && pode && !jog.uso && !(jog.golpe && !jog.golpe.A.empurra) && A !== SOCO; jog.mirando = amortece(jog.mirando, mira ? 1 : 0, mira ? 15 : 11, dt); if (jog.mirando < .002) jog.mirando = 0;
     if (pode) {
       if (C.apertou('empurra')) empurra(); if (C.apertou('recarrega')) recarrega();
       if (C.ataca || C.apertou('ataca')) { jog.fogoT = 1.2; if (A.tipo === 'corpo') golpeia(); else if (A.tipo === 'fogo') { if (A.auto || C.apertou('ataca') || C.ataqueToque) dispara(); } else if (A.tipo === 'arremesso' && C.apertou('ataca') && !jog.golpe && jog.cool <= 0) { jog.golpe = { tipo: 'arremessa', t: 0, dur: .52, feito: false, A: { joga: jog.mao } }; Som.toca('vento', { r: .8 }); } }
     }
     if (jog.recarga > 0) { jog.recarga -= dt; if (jog.recarga <= 0) { jog.recarga = 0; fimRecarga(); } }
     if (jog.uso) { jog.uso.t += dt; if (jog.uso.t >= jog.uso.dur) terminaUso(); }
-    if (jog.golpe) { const g = jog.golpe; g.t += dt / g.dur; if (g.t > .4 && !g.feito) { g.feito = true; if (g.A.empurra) acertaEmpurrao(); else if (g.A.joga) Acoes.joga(g.A.joga); else acerta(g); } if (g.t >= 1) jog.golpe = null; }
+    if (jog.golpe) { const g = jog.golpe; g.t += dt / g.dur; if (g.t > .4 && !g.feito) { g.feito = true; if (g.A.empurra) acertaEmpurrao(); else if (g.A.agarra) terminaAgarra(g.A.agarra); else if (g.A.joga) Acoes.joga(g.A.joga); else acerta(g); } if (g.t >= 1) jog.golpe = null; }
     if (C.toque && (C.ataca || jog.mirando > .4) && A.tipo === 'fogo') ajudaMira(dt);
     anda(dt); pose(dt);
+  }
+  /* dirigindo: a mão livre atira com arma curta pela janela */
+  function noCarro(dt, A) {
+    const C = Ctl, curta = A.tipo === 'fogo' && !A.longa, quer = curta && (C.mira || C.ataca) && jog.carro.vida > 0; jog.mirando = amortece(jog.mirando, quer ? 1 : 0, 11, dt); if (jog.mirando < .002) jog.mirando = 0; if (quer) jog.carro.semOlhar = 0;
+    for (let i = 0; i < 6; i++) if (C.apertou('at' + (i + 1))) atalho(i); if (C.apertou('prox')) gira(1); if (C.apertou('ant')) gira(-1); if (C.apertou('cura')) curaRapida();
+    if (curta) { if (C.apertou('recarrega')) recarrega(); if (jog.mirando > .4 && (A.auto && C.ataca || C.apertou('ataca') || C.ataqueToque)) dispara(); if (C.toque && jog.mirando > .4) ajudaMira(dt); }
+    if (jog.recarga > 0) { jog.recarga -= dt; if (jog.recarga <= 0) { jog.recarga = 0; fimRecarga(); } } if (jog.uso) { jog.uso.t += dt; if (jog.uso.t >= jog.uso.dur) terminaUso(); }
+    Frota.dirige(dt); pose(dt);
   }
   /* no toque, a mira desliza sozinha para o zumbi mais perto do centro */
   function ajudaMira(dt) { const D = direcao(), P = Cam.P; let m = null, md = .2; for (const z of Zumbis.lista) { if (z.morto || z.dist > 45) continue; const dx = z.x - P.x, dy = z.y + 1.42 * z.esc - P.y, dz = z.z - P.z, L = Math.hypot(dx, dy, dz), a = Math.acos(limita((dx * D.x + dy * D.y + dz * D.z) / L, -1, 1)) + z.dist * .002; if (a < md && Mundo.visao(jog.x, jog.y + 1.4, jog.z, z.x, z.y + 1.4, z.z)) { md = a; m = [Math.atan2(dx, dz), Math.asin(dy / L)]; } } if (m) { const k = 1 - Math.exp(-9 * dt); Cam.giro += difAngulo(Cam.giro, m[0]) * k; Cam.inc += (m[1] - Cam.inc) * k; } }
@@ -176,7 +196,7 @@ const Jogador = (() => {
   const E = {};
   function pose(dt) {
     const A = arma(), c = jog.carro; E.x = jog.x; E.y = jog.y; E.z = jog.z; E.giro = jog.giro; E.giroMira = Cam.giro; E.inclina = Cam.inc; E.vx = c ? 0 : jog.vx; E.vz = c ? 0 : jog.vz; E.noAr = !jog.noChao; E.mira = jog.mirando > .08 || A.tipo === 'fogo' && jog.fogoT > 0 && !jog.correndo; E.abaixado = jog.abaixado; E.correndo = jog.correndo; E.arma = jog.mao ? A : null; E.golpe = jog.golpe; E.vivo = jog.vivo; E.vasculha = jog.vasculha; E.itemMao = jog.uso ? jog.uso.id : jog.mao;
-    E.uso = jog.uso ? limita(jog.uso.t / jog.uso.dur, .01, .99) : 0; E.usoTipo = jog.uso ? ITENS[jog.uso.id].tipo : ''; E.recarga = jog.recarga > 0 ? jog.recarga / jog.recDur : 0; E.dirigindo = !!c; E.volante = 0; if (c) { const p = Frota.assento(c, v3); E.x = p.x; E.y = p.y; E.z = p.z; E.giro = c.giro; E.giroMira = c.giro + limita(difAngulo(c.giro, Cam.giro), -1, 1); E.inclina = 0; E.volante = c.volante; }
+    E.uso = jog.uso ? limita(jog.uso.t / jog.uso.dur, .01, .99) : 0; E.usoTipo = jog.uso ? ITENS[jog.uso.id].tipo : ''; E.recarga = jog.recarga > 0 ? jog.recarga / jog.recDur : 0; E.dirigindo = !!c; E.rolo = jog.rolo ? limita(jog.rolo.t, .001, .999) : 0; E.incX = E.incZ = 0; if (c) { const p = Frota.assento(c, v3), m = jog.mirando > .1; E.x = p.x; E.y = p.y; E.z = p.z; E.giro = c.giro; E.giroMira = m ? Cam.giro : c.giro + limita(difAngulo(c.giro, Cam.giro), -1, 1); if (!m) E.inclina = 0; E.incX = c.incX; E.incZ = c.incZ; E.moto = !!c.V.duas; E.maos = Frota.maos(c); E.mira = m; E.correndo = false; }
     if (dt > 0) jog.corpo.atualiza(dt, E); jog.corpo.grupo.visible = Cam.dist > .62 && Cam.luneta < .5;
     /* luz da lanterna sai do ombro e acompanha o olhar */
     const L = Efeitos.lanterna, on = jog.lanterna && jog.vivo && !c; L.intensity = on ? mistura(7, 26, Ceu.est.escuro) * (jog.dentro ? .55 : 1) : 0; if (on) { const d = direcao(); L.position.set(jog.x - Math.cos(Cam.giro) * .22 + d.x * .35, jog.y + (jog.abaixado ? .95 : 1.42), jog.z + Math.sin(Cam.giro) * .22 + d.z * .35); L.target.position.set(L.position.x + d.x * 8, L.position.y + d.y * 8, L.position.z + d.z * 8); }
@@ -185,19 +205,21 @@ const Jogador = (() => {
   /* ---------- câmera ---------- */
   function camera(dt) {
     const c = Cam.obj, m = jog.mirando, A = arma(), car = jog.carro, ret = c.aspect < .9, lun = A.zoom && m > .8 && !jog.recarga; Cam.luneta = amortece(Cam.luneta, lun ? 1 : 0, 26, dt); const L = Cam.luneta > .5;
-    let D = car ? 7.6 : mistura(jog.dentro ? 2.5 : 3.5, jog.dentro ? 1.3 : 1.65, m), lado = car ? 0 : mistura(ret ? .34 : .48, .56, m), al = car ? 2 : mistura(1.56, 1.06, jog.corpo.ab) + m * .06; if (!jog.vivo) { D = 4.6; lado = 0; al = .9; Cam.inc = amortece(Cam.inc, -.62, 1.4, dt); Cam.giro += dt * .12; }
+    /* no carro a câmera recua conforme o tamanho e fica um pouco para trás quando ele arranca */
+    let D = mistura(jog.dentro ? 2.5 : 3.5, jog.dentro ? 1.3 : 1.65, m), lado = mistura(ret ? .34 : .48, .56, m), al = mistura(1.56, 1.06, jog.corpo.ab) + m * .06 - jog.corpo.rolo * .5;
+    if (car) { const V = car.V, vel = Math.hypot(car.vx, car.vz), ac = dt > 0 ? limita((vel - (Cam.velA || 0)) / dt, -14, 9) : 0; Cam.velA = vel; Cam.puxa = amortece(Cam.puxa || 0, ac * .07, 2.6, dt); D = (V.d * .92 + 3.7 + vel * .035 + Cam.puxa) * (1 - m * .38) * (ret ? 1.12 : 1); lado = m * V.w * .42; al = V.h * .5 + 1.2 + m * .25; } if (!jog.vivo) { D = 4.6; lado = 0; al = .9; Cam.inc = amortece(Cam.inc, -.62, 1.4, dt); Cam.giro += dt * .12; }
     Cam.y = Math.abs(Cam.y - jog.y) > 3 ? jog.y : amortece(Cam.y, jog.y, 15, dt); const g = Cam.giro, i = limita(Cam.inc, -1.2, 1.1), ci = Math.cos(i), dx = Math.sin(g) * ci, dy = Math.sin(i), dz = Math.cos(g) * ci, rx = -Math.cos(g), rz = Math.sin(g), px = jog.x, py = Cam.y + al, pz = jog.z;
     if (L) { Cam.dist = .01; Cam.P.set(px + dx * .1 + rx * .1, py + .02, pz + dz * .1 + rz * .1); }
     else {
       let l = lado; if (l > .02) { const r = Mundo.raio(px, py, pz, rx, 0, rz, l + .3, 1); l = limita(r.d - .26, 0, l); } const ox = px + rx * l, oz = pz + rz * l; let livre = D; for (const [a, b] of [[0, 0], [.16, 0], [-.16, 0], [0, .14]]) { const r = Mundo.raio(ox + rx * a, py + b, oz + rz * a, -dx, -dy, -dz, D + .3, 1); livre = Math.min(livre, Math.max(.3, r.d - .24)); }
       Cam.dist = livre < Cam.dist ? amortece(Cam.dist, livre, 40, dt) : amortece(Cam.dist, livre, car ? 4 : 7, dt); if (Cam.dist > livre + .25) Cam.dist = livre + .1; Cam.P.set(ox - dx * Cam.dist, py - dy * Cam.dist, oz - dz * Cam.dist); const h = Mundo.altura(Cam.P.x, Cam.P.z) + .22; if (Cam.P.y < h) Cam.P.y = h;
     }
-    let fov = ret ? 74 : 62; if (car) fov += limita(Math.abs(car.v) * .55, 0, 13); else if (L) fov = A.zoom; else fov = mistura(fov + jog.corpo.and * (jog.correndo ? 5 : 0), ret ? 58 : 47, m); Cam.fov = amortece(Cam.fov, fov, L ? 40 : 10, dt); c.fov = Cam.fov;
-    const t = Efeitos.tremor, a = U.uTempo.value, s = t * t * .05 + t * .006; c.position.copy(Cam.P); Cam.D.set(dx, dy, dz); c.lookAt(Cam.P.x + dx, Cam.P.y + dy, Cam.P.z + dz); if (t > .001) { c.rotateX(Math.sin(a * 71) * s); c.rotateY(Math.sin(a * 83 + 1) * s); c.rotateZ(Math.sin(a * 59 + 2) * s * .8); } c.updateProjectionMatrix(); c.updateMatrixWorld();
+    let fov = ret ? 74 : 62; if (car) fov += limita(Math.abs(car.v) * .5, 0, 15) - m * 12; else if (L) fov = A.zoom; else fov = mistura(fov + jog.corpo.and * (jog.correndo ? 5 : 0), ret ? 58 : 47, m); Cam.fov = amortece(Cam.fov, fov, L ? 40 : 10, dt); c.fov = Cam.fov;
+    const t = Efeitos.tremor, a = U.uTempo.value, s = t * t * .05 + t * .006; c.position.copy(Cam.P); Cam.D.set(dx, dy, dz); c.lookAt(Cam.P.x + dx, Cam.P.y + dy, Cam.P.z + dz); if (t > .001) { c.rotateX(Math.sin(a * 71) * s); c.rotateY(Math.sin(a * 83 + 1) * s); c.rotateZ(Math.sin(a * 59 + 2) * s * .8); } Cam.tomba = amortece(Cam.tomba || 0, car ? (car.V.duas ? car.incZ * .3 : car.incZ * .12) : 0, 7, dt); if (Math.abs(Cam.tomba) > .001) c.rotateZ(Cam.tomba); if (car) { const t2 = suave(24, 44, Math.abs(car.v)) * .0016 + (car.sup !== 1 ? Math.min(1, Math.abs(car.v) / 20) * .0022 : 0); if (t2 > 0 && Ajustes.tremor) { c.rotateX(Math.sin(a * 47) * t2); c.rotateY(Math.sin(a * 38 + 1) * t2 * .6); } } c.updateProjectionMatrix(); c.updateMatrixWorld();
     const claro = 1 - Ceu.est.escuro; Cam.expo = amortece(Cam.expo, jog.dentro ? mistura(1.28, 1.6, claro) : mistura(1.2, 1, claro), 1.8, dt);
   }
   /* o que está no centro da tela, para a cor da mira */
   function noAlvo() { const D = direcao(), P = Cam.P, A = arma(); if (A.tipo !== 'fogo') return false; const r = Mundo.raio(P.x, P.y, P.z, D.x, D.y, D.z, 90, 0); return Zumbis.raio(P.x, P.y, P.z, D.x, D.y, D.z, r.d, 1).length > 0; }
 
-  return { monta, recalcula, arma, direcao, empunha, atalho, usa, curaRapida, lanterna, fere, recarrega, atualiza, camera, pose, noAlvo };
+  return { monta, recalcula, arma, direcao, empunha, atalho, usa, curaRapida, lanterna, fere, recarrega, atualiza, camera, pose, noAlvo, rola, finaliza };
 })();
