@@ -109,7 +109,7 @@ const Zumbis = (() => {
   const olhos = z => z.rasteja || z.caido ? .4 : z.tipo === 'cao' ? .6 : 1.55 * z.esc;
   function percebe(z, dt) {
     if (!jog.vivo) { z.alerta = false; if (z.estado === 'persegue') z.estado = 'vaga'; z.ve = false; return; } const dx = jog.x - z.x, dz = jog.z - z.z, d = z.dist, an = Math.abs(difAngulo(z.giro, Math.atan2(dx, dz))), E = Ceu.est; let a = mistura(27, 14, E.escuro) * (E.vis < .5 ? .7 : 1);
-    if (jog.abaixado) a *= .48; if (jog.correndo) a *= 1.25; if (jog.lanterna && E.escuro > .4) a += 9; if (jog.carro) a *= 1.7; if (z.tipo === 'cao') a *= 1.3; if (z.come) a *= .5; if (an > 1.2) a *= .22; if (z.alerta) a = Math.max(32, a * 1.6);
+    if (jog.abaixado) a *= .48; if (jog.correndo) a *= 1.25; if (jog.lanterna && E.escuro > .4) a += 9; if (jog.carro) a *= 1.7; if (z.tipo === 'cao') a *= 1.3; if (z.come) a *= .5; if (an > 1.2) a *= jog.abaixado ? .06 : .22; if (z.alerta) a = Math.max(32, a * 1.6);
     z.ve = d < a && Mundo.visao(z.x, z.y + olhos(z), z.z, jog.x, jog.y + (jog.abaixado ? .8 : 1.35), jog.z);
     if (z.alerta) { if (z.ve || d < 3) { z.perde = 0; z.ux = jog.x; z.uz = jog.z; } else { z.perde += dt; if (z.perde > (z.horda || z.T.chefe ? 60 : 9)) { z.alerta = false; z.aten = .4; z.estado = 'investiga'; z.ax = z.ux; z.az = z.uz; z.tempo = 0; } } }
     else if (z.ve) { z.aten += dt * (d < 4 ? 5 : d < 9 ? 2.1 : .85) * (an < .6 ? 1.4 : 1); if (z.aten >= 1) alerta(z); } else z.aten = Math.max(0, z.aten - dt * .25);

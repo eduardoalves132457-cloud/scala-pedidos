@@ -135,7 +135,7 @@ const Frota = (() => {
     if (f > 5.5 && c.V.duas) { cai(c, f); return; } if (f > 8) Jogador.fere((f - 7) * 4.2, 'batida'); if (quem && quem.alvo) { if (Mundo.danoPorta(quem.alvo, f * 34)) { c.vx *= .8; c.vz *= .8; } Nav.sujar(); } if (quem && quem.obra) Obras.fere(quem.obra, f * 30);
   }
   /* tombo de moto: a pessoa voa por cima do guidão */
-  function cai(c, f) { const vx = c.vx, vz = c.vz; sai(true); jog.vx = -BAT.nx * 2 + vx * .5; jog.vz = -BAT.nz * 2 + vz * .5; jog.vy = 4.5; jog.noChao = false; Jogador.fere((f - 4) * 5, 'batida'); if (jog.vivo) UI.aviso('Você caiu da moto.', 'ruim'); }
+  function cai(c, f) { const vx = c.vx, vz = c.vz; sai(true); jog.vx = -BAT.nx * 2 + vx * .5; jog.vz = -BAT.nz * 2 + vz * .5; jog.vy = 4.5; jog.noChao = false; Jogador.fere(Math.min(88, (f - 4) * 3.8), 'batida'); if (jog.vivo) UI.aviso('Você caiu da moto.', 'ruim'); }
 
   /* empurra os vértices da lataria perto da pancada; guarda a lista para o amassado ficar no jogo salvo */
   function amassa(c, lx, ly, lz, dx, dy, dz, prof, raio, carregando) {

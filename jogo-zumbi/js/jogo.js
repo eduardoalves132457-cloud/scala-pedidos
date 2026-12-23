@@ -50,11 +50,11 @@ const Jogo = (() => {
 
   /* ---------- qualidade ---------- */
   const ORDEM = ['batata', 'leve', 'media', 'alta', 'ultra']; let nivelQ = 'media';
-  function escolheQ() { const n = navigator.hardwareConcurrency || 4, m = navigator.deviceMemory || 4; return Ajustes.qualidade !== 'auto' ? Ajustes.qualidade : TOQUE ? (n >= 6 && m >= 4 ? 'media' : 'leve') : n >= 8 && m >= 8 ? 'alta' : 'media'; }
+  function escolheQ() { const n = navigator.hardwareConcurrency || 4, m = navigator.deviceMemory || 4; const g = Guarda.le('auto'); return Ajustes.qualidade !== 'auto' ? Ajustes.qualidade : g && QUALIDADES[g.q] && Date.now() - g.t < 2.6e8 ? g.q : TOQUE ? (n >= 6 && m >= 4 ? 'media' : 'leve') : n >= 8 && m >= 8 ? 'alta' : 'media'; }
   function qualidade(n) { nivelQ = n || escolheQ(); Q = QUALIDADES[nivelQ]; escala = 1; Ceu.aplicaQualidade(Q); Efeitos.aplicaQualidade(Q); Relva.aplicaQualidade(Q); for (const m of MATERIAIS) m.needsUpdate = true; tamanho(); }
   function tamanho() { if (!R) return; const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, Q.dpr, Math.sqrt(Q.mp * 1e6 / (w * h))) * escala; R.setPixelRatio(d); R.setSize(w, h, false); if (Cam.obj) { Cam.obj.aspect = w / h; Cam.obj.updateProjectionMatrix(); } }
   function mede(real) {   // baixa a resolução, e só depois a qualidade, se o aparelho não acompanha
-    medeT += real; medeN++; if (medeT < 2) return; fps = Math.round(medeN / medeT); medeT = medeN = 0; if (Ajustes.qualidade !== 'auto' || estado !== 'jogando' || UI.aberto || document.hidden) return; if (fps < 36) { bons = 0; if (++ruins >= 2) { ruins = 0; if (escala > .72) { escala -= .14; tamanho(); } else if (nivelQ !== 'batata') qualidade(ORDEM[ORDEM.indexOf(nivelQ) - 1]); } } else { ruins = 0; if (fps > 56 && escala < 1 && ++bons > 6) { bons = 0; escala = Math.min(1, escala + .14); tamanho(); } }
+    medeT += real; medeN++; if (medeT < 2) return; fps = Math.round(medeN / medeT); medeT = medeN = 0; if (Ajustes.qualidade !== 'auto' || estado !== 'jogando' || UI.aberto || document.hidden) return; if (fps < 36) { bons = 0; if ((ruins += fps < 22 ? 2 : 1) >= 2) { ruins = 0; if (escala > .72) { escala -= .14; tamanho(); } else if (nivelQ !== 'batata') { qualidade(ORDEM[ORDEM.indexOf(nivelQ) - 1]); Guarda.grava('auto', { q: nivelQ, t: Date.now() }); } } } else { ruins = 0; if (fps > 56 && escala < 1 && ++bons > 6) { bons = 0; escala = Math.min(1, escala + .14); tamanho(); } }
   }
 
   /* ---------- salvar ---------- */

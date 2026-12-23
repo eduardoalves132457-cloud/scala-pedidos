@@ -15,7 +15,9 @@ Depois abra `http://localhost:8000`.
 
 ## Como se joga
 
-De dia, procure comida, água, armas e material. Antes das 19h, escolha uma casa e reforce as portas. À noite eles vêm em ondas, cada noite com mais zumbis, e a cada cinco noites tem lua de sangue. Não há final: o que conta é o recorde de dias. Quem morre começa de novo.
+De dia, procure comida, água, armas e material. Antes das 19h, escolha uma casa e reforce as portas. À noite eles vêm em ondas, cada noite com mais zumbis, e a cada cinco noites tem lua de sangue. Na lua de sangue vem o colosso. Não há final: o que conta é o recorde de dias. Quem morre começa de novo.
+
+No mapa também acontece coisa sem você pedir: ninhos (pontos rosados) que soltam zumbi até serem queimados ou explodidos, manadas que passam de dia, caixas que caem de avião e um helicóptero do exército que cai a cada três dias mais ou menos.
 
 | Computador | O que faz |
 | --- | --- |
@@ -26,7 +28,10 @@ De dia, procure comida, água, armas e material. Antes das 19h, escolha uma casa
 | R, Q, H, F | recarregar, empurrar, curar, lanterna |
 | I, B, M, P | mochila, construir, mapa, melhorias |
 | B perto de uma porta | pôr tábuas (1 madeira e 2 pregos) |
+| V | rolar para escapar de um golpe |
+| Agachar e chegar por trás, depois E | derrubar um zumbi sem barulho |
 | T | chamar o cachorro |
+| No carro: W A S D, espaço, Q, F | dirigir, freio de mão, buzina, farol. Pistola e submetralhadora atiram da janela |
 
 No celular, o lado esquerdo da tela anda, o direito olha e os botões fazem o resto.
 
@@ -42,10 +47,13 @@ No celular, o lado esquerdo da tela anda, o direito olha e os botões fazem o re
 | `js/acoes.js` | vasculhar, construir, arremessar, fogo |
 | `js/veiculos.js`, `js/carros.js` | modelos dos veículos; suspensão, pneus, câmbio, batidas |
 | `js/fisica.js` | corpos que caem, pedaços, objetos soltos, barris |
-| `js/companhia.js` | cachorro e caixas do avião |
+| `js/companhia.js`, `js/eventos.js` | cachorro e caixas do avião; ninhos, manadas e helicóptero |
 | `js/ceu.js`, `js/efeitos.js`, `js/som.js` | dia e noite, clima, partículas, sons sintetizados |
+| `js/relva.js`, `js/pos.js` | capim em volta do jogador; brilho, sombra nos cantos, raios de sol e cor final da imagem |
 | `js/interface.js`, `css/estilo.css` | painéis, mapa, botões |
 | `js/jogo.js` | melhorias, metas, salvamento, qualidade automática, laço principal |
+
+Há cinco qualidades nos Ajustes, de Batata (PC ou celular fraco) a Ultra (placa de vídeo boa). No automático o jogo baixa sozinho quando o aparelho não acompanha, e lembra disso por três dias. `QUALIDADES`, em `js/base.js`, diz o que cada uma liga.
 
 A partida fica salva no próprio navegador. Na versão publicada no Claude ela também fica guardada na conta de quem joga.
 

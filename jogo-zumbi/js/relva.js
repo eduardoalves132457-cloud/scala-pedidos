@@ -3,7 +3,7 @@
    a placa de vídeo decide a posição de cada uma e lê a altura e a cor do chão numa textura que é atualizada aos poucos. */
 const Relva = (() => {
   const N = 64, CEL = .8, dados = new Float32Array(N * N * 4), PISAM = 7;
-  let malha = null, cena, tex, ci = 1e9, cj = 1e9, raio = 0, limpo = true;
+  let malha = null, material = null, cena, tex, ci = 1e9, cj = 1e9, raio = 0, limpo = true;
   const uni = { uChao: { value: null }, uCentro: { value: new THREE.Vector2() }, uLado: { value: 40 }, uRaio: { value: 20 }, uPisa: { value: Array.from({ length: PISAM }, () => new THREE.Vector3(0, 0, 0)) } };
 
   const VERT = `
@@ -32,7 +32,7 @@ const Relva = (() => {
       for (let k = 0; k < K; k++) { const a = k / K * TAU + s() * .8, d = .05 + s() * .2, x = Math.cos(a) * d, z = Math.sin(a) * d, h = s.entre(.24, .56), b = a + 1.3, w = .03, cx = Math.cos(a) * .1, cz = Math.sin(a) * .1; m.tri(x - Math.cos(b) * w, -.04, z - Math.sin(b) * w, x + Math.cos(b) * w, -.04, z + Math.sin(b) * w, x + cx, h, z + cz, 0xffffff, .62, .62, 1); m.tri(x + Math.cos(b) * w, -.04, z + Math.sin(b) * w, x - Math.cos(b) * w, -.04, z - Math.sin(b) * w, x + cx, h, z + cz, 0xffffff, .58, .58, .94); }
       for (let i = 0; i < m.n; i++) { m.nor[i * 4] = 0; m.nor[i * 4 + 1] = 127; m.nor[i * 4 + 2] = 0; }
     })), g = new THREE.InstancedBufferGeometry(); for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.setAttribute('moita', new THREE.InstancedBufferAttribute(it, 4)); g.instanceCount = n;
-    malha = new THREE.Mesh(g, criaMaterial({ relva: { vert: VERT, posicao: POSICAO, uniforms: uni } })); malha.frustumCulled = false; malha.receiveShadow = true; malha.matrixAutoUpdate = false; malha.visible = false; cena.add(malha); uni.uLado.value = lado; uni.uRaio.value = raio; ci = 1e9;
+    malha = new THREE.Mesh(g, material || (material = criaMaterial({ relva: { vert: VERT, posicao: POSICAO, uniforms: uni } }))); malha.frustumCulled = false; malha.receiveShadow = true; malha.matrixAutoUpdate = false; malha.visible = false; cena.add(malha); uni.uLado.value = lado; uni.uRaio.value = raio; ci = 1e9;
   }
 
   /* o que nasce em cada pedacinho de chão */
