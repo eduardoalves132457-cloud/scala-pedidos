@@ -25,7 +25,7 @@ const Frota = (() => {
     /* feixe dos faróis: dois cones de luz no ar */
     const g = new THREE.BufferGeometry(), p = [], a = [], n = 14; for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const t0 = i / n * TAU, t1 = (i + 1) / n * TAU, L = 9, R = 1.7, x = s; p.push(x, 0, 0, x + Math.cos(t0) * R, Math.sin(t0) * R * .7 - .35, L, x + Math.cos(t1) * R, Math.sin(t1) * R * .7 - .35, L); a.push(1, 0, 0); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('a', new THREE.Float32BufferAttribute(a, 1));
-    feixe = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uF: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uF; varying float vA; void main(){ gl_FragColor = vec4(vec3(1.0, 0.86, 0.62) * uF * vA * vA * vA, 1.0); }' })); feixe.visible = false; feixe.renderOrder = 4; feixe.frustumCulled = false; cena.add(feixe);
+    feixe = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uF: { value: 0 }, uHdr: U.uHdr }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uF, uHdr; varying float vA; void main(){ gl_FragColor = vec4(vec3(1.0, 0.86, 0.62) * uF * vA * vA * vA * mix(1.0, 0.42, uHdr), 1.0); }' })); feixe.visible = false; feixe.renderOrder = 4; feixe.frustumCulled = false; cena.add(feixe);
     montaRastro();
   }
   function cria(d) {

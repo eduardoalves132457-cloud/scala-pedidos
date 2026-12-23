@@ -5,19 +5,19 @@ const Ceu = (() => {
   const C = h => new THREE.Color(h);
   /* hora, topo do céu, horizonte, luz direta, força dela, luz do céu, luz do chão, força delas, visibilidade em metros */
   const QUADROS = [
-    [0, 0x0b1626, 0x1c2f3d, 0x9fbce8, 1.15, 0x4f7098, 0x2a3836, 1.5, 210],
-    [4.6, 0x0c1829, 0x20323f, 0x9fbce8, 1.05, 0x4f7098, 0x2a3836, 1.45, 200],
-    [5.4, 0x2a3a5c, 0xa8685c, 0xe08a6a, .35, 0x6a7898, 0x3a3230, 1.15, 230],
-    [6.2, 0x4d7099, 0xf0a878, 0xffb47c, 1.5, 0x93a5bd, 0x6a5444, 1.35, 330],
-    [7.6, 0x4a86bd, 0xf3d3a8, 0xffdcae, 2.7, 0xaec6da, 0x7c6a50, 1.5, 460],
-    [10, 0x3a7cc0, 0xcfdfdf, 0xfff1da, 3.3, 0xb6d2ea, 0x85765a, 1.6, 520],
-    [14, 0x3578bd, 0xccdcd9, 0xfff4e0, 3.4, 0xb6d2ea, 0x85765a, 1.6, 520],
-    [16.4, 0x4a7fb2, 0xf1d2a2, 0xffe0b0, 3.0, 0xb0c4d6, 0x86704e, 1.5, 480],
-    [17.7, 0x46648f, 0xf3a765, 0xffa65c, 2.5, 0xa29fae, 0x7a5a42, 1.3, 400],
-    [18.6, 0x2c3a60, 0xd0694a, 0xff7440, 1.1, 0x7c7694, 0x51403a, 1.15, 310],
-    [19.15, 0x17223c, 0x5e4452, 0xc08090, .3, 0x55607e, 0x30323a, 1.3, 240],
-    [20.1, 0x0b1626, 0x1c2f3d, 0x9fbce8, 1.1, 0x4f7098, 0x2a3836, 1.45, 210],
-    [24, 0x0b1626, 0x1c2f3d, 0x9fbce8, 1.15, 0x4f7098, 0x2a3836, 1.5, 210],
+    [0, 0x0b1626, 0x1c2f3d, 0x9fbce8, 1.15, 0x55789f, 0x34474a, 1.75, 210],
+    [4.6, 0x0c1829, 0x20323f, 0x9fbce8, 1.05, 0x55789f, 0x34474a, 1.7, 200],
+    [5.4, 0x2a3a5c, 0xa8685c, 0xe08a6a, .35, 0x7484a4, 0x5c4e4a, 1.4, 230],
+    [6.2, 0x4d7099, 0xf0a878, 0xffb47c, 1.5, 0x9bb0ca, 0x9a8068, 1.65, 330],
+    [7.6, 0x4a86bd, 0xf3d3a8, 0xffdcae, 2.7, 0xb2cce2, 0xb39c78, 1.85, 460],
+    [10, 0x3a7cc0, 0xcfdfdf, 0xfff1da, 3.3, 0xbcd8f0, 0xc2ad84, 1.95, 520],
+    [14, 0x3578bd, 0xccdcd9, 0xfff4e0, 3.4, 0xbcd8f0, 0xc2ad84, 1.95, 520],
+    [16.4, 0x4a7fb2, 0xf1d2a2, 0xffe0b0, 3.0, 0xb6ccdf, 0xbf9f70, 1.85, 480],
+    [17.7, 0x46648f, 0xf3a765, 0xffa65c, 2.5, 0xaeb0c4, 0xb08260, 1.75, 400],
+    [18.6, 0x2c3a60, 0xd0694a, 0xff7440, 1.1, 0x8a86a8, 0x80605a, 1.6, 310],
+    [19.15, 0x17223c, 0x5e4452, 0xc08090, .3, 0x5f6c8c, 0x43474f, 1.55, 240],
+    [20.1, 0x0b1626, 0x1c2f3d, 0x9fbce8, 1.1, 0x55789f, 0x34474a, 1.7, 210],
+    [24, 0x0b1626, 0x1c2f3d, 0x9fbce8, 1.15, 0x55789f, 0x34474a, 1.75, 210],
   ].map(q => ({ h: q[0], topo: C(q[1]), hor: C(q[2]), luz: C(q[3]), i: q[4], hc: C(q[5]), hg: C(q[6]), hi: q[7], vis: q[8] }));
 
   const NASCER = 5.5, POR = 18.95;
@@ -40,11 +40,12 @@ const Ceu = (() => {
   function monta(cena) {
     const g = new THREE.SphereGeometry(800, 24, 16);
     cupula = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: uni, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+      defines: { OITAVAS: 4 }, uniforms: uni, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
       vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
       fragmentShader: `varying vec3 vD; uniform float uTempo, uEstrelas, uNuvens, uRelampago, uLua; uniform vec3 uAstro, uAstroCor;` + GLSL_CEU + `
         float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float val(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+        float nuvem(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < OITAVAS; i++) { s += a * val(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 1.7; a *= 0.5; } return s / (1.0 - a * 2.0); }
         void main(){
           vec3 d = normalize(vD);
           vec3 c = corDoCeu(vec3(d.x, max(d.y, 0.0), d.z));
@@ -60,12 +61,13 @@ const Ceu = (() => {
             float manchas = mix(1.0, 0.72 + 0.28 * val(d.xy * 60.0 + d.zz * 31.0), uLua);
             c = mix(c, uAstroCor * manchas, disco);
             c += uAstroCor * 0.10 * pow(max(ang, 0.0), 220.0);
-            vec2 p = d.xz / (d.y + 0.14) * 1.15 + uTempo * vec2(0.006, 0.0022);
-            float n = val(p) * 0.52 + val(p * 2.3 + 5.2) * 0.29 + val(p * 5.1 - 3.7) * 0.19;
-            float cob = smoothstep(0.98 - uNuvens * 0.72, 1.22 - uNuvens * 0.62, n + 0.12);
-            float luzN = val(p + uSolDir.xz * 0.22) * 0.6 + 0.4;
-            vec3 cn = mix(uCeuHor * 1.02 + uSolCor * 0.22, uCeuTopo * 0.7 + uCeuHor * 0.32, luzN * (0.35 + uNuvens * 0.5));
-            c = mix(c, cn, cob * smoothstep(0.02, 0.3, d.y) * 0.88);
+            /* nuvens: massa com borda desfiada, lado do sol claro e barriga escura */
+            vec2 p = d.xz / (d.y + 0.16) * 1.25 + uTempo * vec2(0.0055, 0.002); p += 0.45 * vec2(val(p * 0.8 + 3.0), val(p * 0.8 - 9.0));
+            float lim = mix(0.63, 0.26, uNuvens), n = nuvem(p), cob = smoothstep(lim, lim + 0.13 + uNuvens * 0.1, n);
+            if (cob > 0.003) {
+              float som = clamp((nuvem(p + normalize(uSolDir.xz + 0.001) * 0.2) - lim) * 3.2 + (n - lim) * 1.6, 0.0, 1.0); vec3 cl = uCeuHor * 1.02 + uSolCor * mix(0.42, 0.10, uNuvens), es = mix(uCeuTopo, uCeuHor, 0.62) * mix(0.84, 0.62, uNuvens);
+              vec3 cn = mix(cl, es, som) + uSolCor * pow(max(ang, 0.0), 9.0) * (1.0 - cob) * 0.8; c = mix(c, cn, cob * smoothstep(0.015, 0.17, d.y) * 0.96);
+            }
           }
           c += vec3(0.7, 0.78, 1.0) * uRelampago * (0.4 + 0.6 * smoothstep(-0.1, 0.5, d.y));
           gl_FragColor = vec4(c, 1.0);
@@ -121,6 +123,7 @@ const Ceu = (() => {
   }
 
   function aplicaQualidade(q) {
+    const oi = [3, 4, 6][q.detalhe]; if (cupula.material.defines.OITAVAS !== oi) { cupula.material.defines.OITAVAS = oi; cupula.material.needsUpdate = true; }
     sol.castShadow = q.sombra > 0;
     if (q.sombra > 0) {
       if (sol.shadow.mapSize.x !== q.sombra) { sol.shadow.mapSize.set(q.sombra, q.sombra); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }

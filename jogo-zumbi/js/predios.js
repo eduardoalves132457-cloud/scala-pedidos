@@ -240,7 +240,7 @@ function fazTelhado(M, w, d, y, alt, tipo, cor, corOitao, beiral = .55) {
 function constroiPredio(b, M, S) {
   const P = Planta.de(b), c = Math.cos(b.giro), s = Math.sin(b.giro), H = b.h, mundo = (x, z) => [b.x + x * c + z * s, b.z - x * s + z * c];
   const col = (x, z, w, d, y0, y1, o) => { const [X, Z] = mundo(x, z); S.colisor(Object.assign({ x: X, z: Z, hw: w / 2, hd: d / 2, c, s, y0: b.y + y0, y1: b.y + y1 }, o)); };
-  M.empurra().mover(b.x, b.y, b.z).girarY(b.giro);
+  M.empurra().mover(b.x, b.y, b.z).girarY(b.giro); M.extra = 3;
   const fora = b.fora, barra = b.barra, dentro = corClara(b.dentro, LUZ_DENTRO), BA = .95, W = b.w / 2, D = b.d / 2;
   for (const q of P.paredes) {
     const esp = q.ext ? .2 : .13, emX = q.eixo === 'x', A = q.ext && !emX ? q.a + .1 : q.a, B = q.ext && !emX ? q.b - .1 : q.b;
@@ -297,7 +297,7 @@ function constroiPredio(b, M, S) {
     const [X, Z] = mundo(m.x, m.z), g = b.giro + m.giro; S.colisor({ x: X, z: Z, hw: F.w / 2 - .03, hd: F.d / 2 - .03, c: Math.cos(g), s: Math.sin(g), y0: b.y + (m.n === 'lousa' ? .8 : 0), y1: b.y + PISO_ALT + F.h, movel: true });
     if (F.guarda) S.interativos.push({ tipo: 'saque', id: b.id + ':r' + nr++, x: X, y: b.y + Math.min(F.h, 1.1), z: Z, tabela: F.guarda, nome: NOME_MOVEL[m.n] || NOME_MOVEL_EXTRA[m.n] || 'Móvel', fx: Math.sin(g), fz: Math.cos(g), prof: F.d / 2, nivel: b.nivel || 1 });
   }
-  M.luz = 1; M.solta();
+  M.luz = 1; M.extra = 0; M.solta();
   for (const z of P.zumbis) { const [X, Z] = mundo(z[0], z[1]); S.moradores.push([X, Z, b]); }
 }
 const NOME_MOVEL = {

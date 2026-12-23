@@ -234,7 +234,7 @@ const Jogador = (() => {
     }
     let fov = ret ? 74 : 62; if (car) fov += limita(Math.abs(car.v) * .5, 0, 15) - m * 12; else if (L) fov = A.zoom; else fov = mistura(fov + jog.corpo.and * (jog.correndo ? 5 : 0), ret ? 58 : 47, m); Cam.fov = amortece(Cam.fov, fov, L ? 40 : 10, dt); c.fov = Cam.fov;
     const t = Efeitos.tremor, a = U.uTempo.value, s = t * t * .05 + t * .006; c.position.copy(Cam.P); Cam.D.set(dx, dy, dz); c.lookAt(Cam.P.x + dx, Cam.P.y + dy, Cam.P.z + dz); if (t > .001) { c.rotateX(Math.sin(a * 71) * s); c.rotateY(Math.sin(a * 83 + 1) * s); c.rotateZ(Math.sin(a * 59 + 2) * s * .8); } Cam.tomba = amortece(Cam.tomba || 0, car ? (car.V.duas ? car.incZ * .3 : car.incZ * .12) : 0, 7, dt); if (Math.abs(Cam.tomba) > .001) c.rotateZ(Cam.tomba); if (car) { const t2 = suave(24, 44, Math.abs(car.v)) * .0016 + (car.sup !== 1 ? Math.min(1, Math.abs(car.v) / 20) * .0022 : 0); if (t2 > 0 && Ajustes.tremor) { c.rotateX(Math.sin(a * 47) * t2); c.rotateY(Math.sin(a * 38 + 1) * t2 * .6); } } c.updateProjectionMatrix(); c.updateMatrixWorld();
-    const claro = 1 - Ceu.est.escuro; Cam.expo = amortece(Cam.expo, jog.dentro ? mistura(1.28, 1.6, claro) : mistura(1.2, 1, claro), 1.8, dt);
+    const claro = 1 - Ceu.est.escuro; Cam.expo = amortece(Cam.expo, jog.dentro ? mistura(1.34, 1.6, claro) : mistura(1.3, 1, claro) + claro * .42 * Math.max(suave(16.4, 18, Ceu.est.hora), suave(8, 6, Ceu.est.hora)), 1.8, dt);
   }
   /* o que está no centro da tela, para a cor da mira */
   function noAlvo() { const D = direcao(), P = Cam.P, A = arma(); if (A.tipo !== 'fogo') return false; const r = Mundo.raio(P.x, P.y, P.z, D.x, D.y, D.z, 90, 0); return Zumbis.raio(P.x, P.y, P.z, D.x, D.y, D.z, r.d, 1).length > 0; }

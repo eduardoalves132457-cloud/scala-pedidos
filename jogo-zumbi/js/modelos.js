@@ -4,7 +4,7 @@
 const TINTA = {
   terra: 0x9a5535, poeira: 0xb07a4e, asfalto: 0x55545a, calcada: 0xa8a196, meiofio: 0xcfc9ba, faixa: 0xe8dfc8, faixaAmarela: 0xd9a92e,
   capim: 0x7f8f45, capimSeco: 0xa79a52, capimVivo: 0x628240, mata: 0x55683a, areia: 0xc9b387,
-  tronco: 0x6b4f3a, troncoClaro: 0x9c8468, folha: 0x4f7a3a, folhaEscura: 0x3b6236, folhaClara: 0x7d9a45, amarelo: 0xf0b91c, roxo: 0xb45aa6, seco: 0x7b6a58,
+  tronco: 0x6b4f3a, troncoClaro: 0x9c8468, folha: 0x4f7a3a, folhaEscura: 0x477340, folhaClara: 0x7d9a45, amarelo: 0xf0b91c, roxo: 0xb45aa6, seco: 0x7b6a58,
   telha: 0xb8573a, telhaVelha: 0x8f4a36, concreto: 0x9c978c, ferro: 0x5d6266, ferrugem: 0x8a4b2e, madeira: 0x8d6540, madeiraEscura: 0x5e4129, madeiraClara: 0xb58b58,
   vidro: 0x2c3f47, pneu: 0x26262a, preto: 0x1c1c20, branco: 0xe9e4d6, osso: 0xe8dcc0, sangue: 0x7a1712,
 };
@@ -36,7 +36,7 @@ function folha(m, a, b, c, cor, fa, fb, fc, va, vb, vc) {
     }
   });
   MODELOS.arvores = [arvore(11, 5.6, 1.9, TINTA.folha, TINTA.tronco), arvore(12, 6.8, 2.2, TINTA.folhaEscura, TINTA.tronco, { bolhas: 5 }), arvore(13, 4.8, 1.7, TINTA.folhaClara, TINTA.troncoClaro), arvore(14, 7.6, 2.5, 0x4a6e38, TINTA.tronco, { bolhas: 5, esp: .27 })];
-  MODELOS.mangueira = arvore(15, 7.4, 3.2, 0x37592f, 0x5a4333, { bolhas: 6, esp: .4, alto: .5 });
+  MODELOS.mangueira = arvore(15, 7.4, 3.2, 0x456f38, 0x5a4333, { bolhas: 6, esp: .4, alto: .5 });
   MODELOS.ipes = [arvore(21, 6.4, 1.95, TINTA.amarelo, 0x5f4a3b, { bolhas: 5 }), arvore(22, 6.8, 2.0, TINTA.roxo, 0x5f4a3b, { bolhas: 5 })];
   MODELOS.eucalipto = [31, 32].map(s => modela(m => {
     const r = criaSorteio(s); m.r = r; const h = r.entre(11, 14), tx = r.entre(-.5, .5);

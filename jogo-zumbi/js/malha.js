@@ -14,6 +14,7 @@ const U = {
   uBrilho: { value: .4 },
   uMolhado: { value: 0 },
   uSombraNuvem: { value: 0 },   // quanto a sombra das nuvens escurece o chão
+  uHdr: { value: 0 },           // 1 quando pos.js cuida do acabamento da imagem
 };
 
 const GLSL_CEU = `
@@ -40,22 +41,22 @@ vec3 ruidoD(vec2 x) {
    verniz: reflexo do céu (lataria). borda: contorno de luz (gente). */
 const MATERIAIS = [];
 function criaMaterial(opcoes = {}) {
-  const { comTextura, verniz, borda, ...resto } = opcoes;
+  const { comTextura, verniz, borda, relva, ...resto } = opcoes;
   const m = new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true, shadowSide: THREE.DoubleSide }, resto));
   m.onBeforeCompile = sh => {
-    const D = Q.detalhe; for (const k in U) sh.uniforms[k] = U[k];
+    const D = Q.detalhe; for (const k in U) sh.uniforms[k] = U[k]; if (relva) Object.assign(sh.uniforms, relva.uniforms);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform float uTempo; uniform vec3 uVento; varying float vEmis, vFeito, vFolha; varying vec3 vDirM;`)
+        uniform float uTempo; uniform vec3 uVento; varying float vEmis, vFeito, vFolha; varying vec3 vDirM;` + (relva ? relva.vert : ''))
       .replace('#include <color_vertex>', `
         vColor = vec4(pow(color.rgb, vec3(2.2)), 1.0);
         #ifdef USE_INSTANCING_COLOR
           vColor.rgb *= instanceColor.rgb;
         #endif
         vEmis = max(color.a * 2.0 - 1.0, 0.0); vFeito = color.a < 0.034 ? color.a * 255.0 : 0.0;`)
-      .replace('#include <begin_vertex>', `
+      .replace('#include <begin_vertex>', relva ? relva.posicao + 'vColor.rgb *= vRelva; vFolha = 1.0;' : `
         vec3 transformed = position;
-        float balanca = color.a < 0.5 && color.a > 0.034 ? color.a * 2.0 : 0.0; vFolha = balanca > 0.0 ? 1.0 : 0.0;
+        float balanca = color.a < 0.5 && color.a > 0.034 ? color.a * 2.0 : 0.0; vFolha = balanca > 0.0 ? 1.0 : 0.0; if (abs(balanca - 0.6118) < 0.004 || abs(balanca - 0.7843) < 0.004) vFolha = 2.0;   /* 2 = copa de árvore */
         if (balanca > 0.001) {
           vec3 pm = (modelMatrix * vec4(position, 1.0)).xyz;
           float onda = sin(uTempo * 1.6 + pm.x * 0.31 + pm.z * 0.23) + 0.45 * sin(uTempo * 4.1 + pm.x * 1.1 + pm.z * 0.9);
@@ -73,7 +74,9 @@ function criaMaterial(opcoes = {}) {
           float perto = 1.0 - smoothstep(18.0, 70.0, dmP), bem = 1.0 - smoothstep(5.0, 20.0, dmP);
           if (feito < 1.5) {          /* terra e mato */
             vec3 g = ruidoD(pM.xz * 1.7); diffuseColor.rgb *= 1.0 + (g.x - 0.5) * 0.42 * perto; bN = vec3(g.y, 0.0, g.z) * 0.20 * perto;
-            ` + (D > 1 ? `vec3 h = ruidoD(pM.xz * 9.0 + 7.3); diffuseColor.rgb *= 1.0 + (h.x - 0.5) * 0.46 * bem; bN += vec3(h.y, 0.0, h.z) * 0.20 * bem; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 0.98, 0.80), smoothstep(0.55, 0.9, g.x) * 0.5 * perto);` : '') + `
+            ` + (D > 1 ? `vec3 h = ruidoD(pM.xz * 9.0 + 7.3); diffuseColor.rgb *= 1.0 + (h.x - 0.5) * 0.46 * bem; bN += vec3(h.y, 0.0, h.z) * 0.20 * bem; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 0.98, 0.80), smoothstep(0.55, 0.9, g.x) * 0.5 * perto);
+              if (dmP < 15.0) { float mp = 1.0 - smoothstep(4.0, 15.0, dmP), vd = smoothstep(-0.012, 0.03, vColor.g - vColor.r * 0.92); vec2 a = vec2(pM.x * 0.8 + pM.z * 0.6, pM.z * 0.8 - pM.x * 0.6);
+                float fio = mix(ruidoD(a * vec2(36.0, 13.0)).x, ruidoD(a.yx * vec2(38.0, 12.0) + 4.0).x, smoothstep(0.42, 0.58, g.x)), pe = ruidoD(pM.xz * 34.0).x; diffuseColor.rgb *= 1.0 + (mix(pe, fio, vd) - 0.5) * 0.5 * mp; }` : '') + `
           } else if (feito < 2.5) {   /* asfalto: brita, remendo e rachadura */
             vec3 g = ruidoD(pM.xz * 0.9 + 3.1); diffuseColor.rgb *= 1.0 + (g.x - 0.5) * 0.34 * perto;
             ` + (D > 1 ? `float gr = hash12(floor(pM.xz * 46.0)); diffuseColor.rgb *= 1.0 + (gr - 0.5) * 0.42 * bem; bN = vec3(gr - 0.5, 0.0, hash12(floor(pM.zx * 46.0)) - 0.5) * 0.34 * bem;
@@ -85,14 +88,19 @@ function criaMaterial(opcoes = {}) {
             float v = hash12(floor(vec2((pM.x + pM.z) * 26.0, pM.y * 1.3))); diffuseColor.rgb *= 1.0 + (v - 0.5) * 0.22 * bem;
           }
           if (uMolhado > 0.05 && feito < 3.5) { vec3 w = ruidoD(pM.xz * 0.42 + 21.0); poca = smoothstep(0.66 - uMolhado * 0.24, 0.74 - uMolhado * 0.2, w.x + (feito > 1.5 ? 0.06 : -0.05)) * uMolhado; bN *= 1.0 - poca; }
-        }` : ''))
+        }
+        ` + (relva ? '' : `if (vFolha > 0.5 && dmP < 120.0) {   /* folhagem: tufos claros e escuros, e a borda da copa picotada */
+          float pf = 1.0 - smoothstep(40.0, 120.0, dmP); vec3 nF = abs(normalize(vNormal) * mat3(viewMatrix)); vec2 qf = (vFolha < 1.5 || nF.y > 0.62 ? pM.xz : nF.x > nF.z ? pM.zy : pM.xy) * 1.7 + 3.1; vec3 g = ruidoD(qf), h = ruidoD(qf * 3.4 + 3.0); diffuseColor.rgb *= 1.0 + (g.x * 0.5 + h.x * 0.5 - 0.5) * 1.05 * pf;
+          if (vFolha > 1.5) { bN = vec3(g.y + h.y * 0.8, (h.y - g.z) * 0.35, g.z + h.z * 0.8) * 0.34 * pf; ` + (D > 1 ? `float nv0 = abs(dot(normalize(vNormal) * mat3(viewMatrix), vDirM / max(dmP, 1e-4))); if (dmP < 70.0 && ruidoD(qf * 3.1 + 1.7).x > 0.46 + nv0 * 1.7) discard;` : '') + ` }
+        }`) : ''))
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ` + (D > 0 ? `if (feito > 0.5 && dot(bN, bN) > 0.0) normal = normalize(normal - mat3(viewMatrix) * bN);` : ''))
+        ` + (D > 0 ? `if (dot(bN, bN) > 0.0) normal = normalize(normal - mat3(viewMatrix) * bN);` : ''))
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += vColor.rgb * vEmis * uBrilho;`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         {
           vec3 dn = vDirM / max(dmP, 1e-4), nW = normal * mat3(viewMatrix);
-          gl_FragColor.rgb *= 1.0 - uMolhado * (feito > 0.5 ? 0.36 : 0.2) * (1.0 - vEmis);
+          gl_FragColor.rgb *= (1.0 - uMolhado * (feito > 0.5 ? 0.36 : 0.2) * (1.0 - vEmis)) * (1.0 + 0.10 * nW.x - 0.06 * nW.z);   /* os lados à sombra não ficam todos iguais */
+          gl_FragColor.rgb += (vColor.rgb * 0.85 + 0.012) * mix(uCeuHor, uCeuTopo, 0.4) * (vFolha > 1.5 ? 0.42 : 0.24) * max(-nW.y + (vFolha > 1.5 ? 0.25 : 0.0), 0.0) * (1.0 - vEmis);   /* luz que volta do chão por baixo de copas e telhados */
           ` + (D > 1 ? `float nv = ruidoD(pM.xz * 0.0068 - uVento.xy * uTempo * 0.012).x; gl_FragColor.rgb *= 1.0 - uSombraNuvem * smoothstep(0.42, 0.68, nv);` : '') + `
           ` + (D > 0 ? `if (vFolha > 0.5) { float tr = pow(max(dot(dn, uSolDir), 0.0), 3.0); gl_FragColor.rgb += vColor.rgb * uSolCor * tr * 0.9; }
           if (uMolhado > 0.05 && nW.y > 0.45) {
@@ -101,13 +109,13 @@ function criaMaterial(opcoes = {}) {
           }` : '') + `
           ` + (verniz ? `{ vec3 rf = reflect(dn, nW); float claro = smoothstep(0.004, 0.05, dot(vColor.rgb, vec3(0.333))), fr = 0.055 + 0.62 * pow(1.0 - max(dot(-dn, nW), 0.0), 3.6); vec3 cr = corDoCeu(vec3(rf.x, abs(rf.y), rf.z)) * (rf.y > -0.02 ? 1.0 : 0.34);
             cr += uSolCor * 5.0 * pow(max(dot(rf, uSolDir), 0.0), 120.0); gl_FragColor.rgb += cr * fr * ${verniz.toFixed(2)} * mix(0.25, 1.0, claro); }` : '') + `
-          ` + (borda ? `{ float bo = pow(1.0 - max(dot(-dn, nW), 0.0), 3.0); gl_FragColor.rgb += mix(uCeuHor, uCeuTopo, 0.4) * bo * ${borda.toFixed(2)} * (0.35 + 0.65 * max(nW.y, 0.0)); }` : '') + `
+          ` + (borda ? `gl_FragColor.rgb += vColor.rgb * mix(uCeuHor, uCeuTopo, 0.35) * 0.20 * (0.75 + 0.25 * nW.y); { float bo = pow(1.0 - max(dot(-dn, nW), 0.0), 3.0); gl_FragColor.rgb += mix(uCeuHor, uCeuTopo, 0.4) * bo * ${borda.toFixed(2)} * (0.35 + 0.65 * max(nW.y, 0.0)); }` : '') + `
           float fn = 1.0 - exp(-pow(dmP * uNevoa.x, uNevoa.y));
           gl_FragColor.rgb = mix(gl_FragColor.rgb, corDoCeu(vec3(dn.x, max(dn.y, 0.0) * 0.35, dn.z)), clamp(fn, 0.0, 1.0));
         }`)
       .replace('#include <fog_fragment>', '');
   };
-  m.customProgramCacheKey = () => ['mundo', comTextura ? 1 : 0, verniz || 0, borda || 0, Q.detalhe].join(); MATERIAIS.push(m);
+  m.customProgramCacheKey = () => ['mundo', comTextura ? 1 : 0, verniz || 0, borda || 0, relva ? 1 : 0, Q.detalhe].join(); MATERIAIS.push(m);
   return m;
 }
 
