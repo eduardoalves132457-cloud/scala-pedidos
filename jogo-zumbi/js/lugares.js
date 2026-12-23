@@ -257,7 +257,7 @@ const MAPA = (() => {
     for (let i = 0; i < 26; i++) { const v = vias[r.inteiro(2, 12)], k = r.inteiro(4, v.s.length - 5), p = noLado(v, k, r.um([-1, 1]) * r.entre(1.4, 5)); if (!longeDosLugares(p.x, p.z, .8)) continue; const t = r(); if (t < .45) sucata(p.x, p.z, p.ao + r.entre(-.7, .7)); else if (t < .75) corpo(p.x, p.z); else if (W.distEstrada(p.x, p.z) > .6) poe({ md: MODELOS.cruz, x: p.x, z: p.z, giro: p.giro, cr: .1, ch: 1 }); }
     MAPA.casasDaRoca = feitas;
     /* versão 2: mais o que dirigir. Fica no fim para os carros das partidas antigas manterem o número deles */
-    vaga(74, 239, 2.2, 'moto', 0xc8402c, 5); vaga(-428, -258, .6, 'moto', 0x3f78a0, 6); vaga(640, 100, -1.2, 'jipe', 0x5c6340, 26); vaga(-598, 146, 1.7, 'caminhao', 0x3f6f80, 40); vaga(520, -522, .3, 'caminhao', 0xd2a63a, 34); { const q = cid(-34, 58); vaga(q[0], q[1], 1.1, 'moto', 0x2f3236, 4); }
+    vaga(81.5, 236.6, 2.09, 'moto', 0xc8402c, 5); vaga(-431.6, -264.4, .78, 'moto', 0x3f78a0, 6); vaga(641.7, 121.8, 0, 'jipe', 0x5c6340, 26); vaga(-600.9, 163.2, .25, 'caminhao', 0x3f6f80, 40); vaga(520.2, -483.1, .19, 'caminhao', 0xd2a63a, 34); vaga(-45.4, 16.8, 4.66, 'moto', 0x2f3236, 4);
   }
 
   /* carros e peças do cenário mudam de lugar? não: só o que está em "vagas" anda */

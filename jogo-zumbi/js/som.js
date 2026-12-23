@@ -136,8 +136,11 @@ const Som = (() => {
   const espera = []; let correndo = false; function prepara(L) { for (const n of L) if (!buf.has(n) && !espera.includes(n)) espera.push(n); if (correndo || !ctx) return; correndo = true; const passo = () => { const n = espera.shift(); if (!n) { correndo = false; return; } if (ctx) pega(n); setTimeout(passo, 45); }; setTimeout(passo, 30); }
 
   /* ---------- ligar e tocar ---------- */
-  function respostaDoLugar(dur, k, corte, golpes) { const n = Math.floor(dur * SR), B = ctx.createBuffer(2, n, SR); for (let c = 0; c < 2; c++) { const F = new Filtro(.9), a = B.getChannelData(c), g = golpes.map(([t, v]) => [Math.floor((t + acaso(-.008, .008)) * SR), v]); for (let i = 0; i < n; i++) { const t = i / SR; a[i] = F.p(rd(), corte * exp(-t * 1.4) + 300).b * exp(-t * k) * Math.min(1, t * 60) * .5; } for (const [i0, v] of g) for (let i = 0; i < 500 && i0 + i < n; i++) a[i0 + i] += rd() * exp(-i * .011) * v; } return B; }
-  function liga() {
+  /* o eco precisa ter a mesma taxa do aparelho (44100, 48000...), diferente da dos sons */
+  function respostaDoLugar(dur, k, corte, golpes) { const T = ctx.sampleRate, e = SR / T, n = Math.floor(dur * T), B = ctx.createBuffer(2, n, T); for (let c = 0; c < 2; c++) { const F = new Filtro(.9), a = B.getChannelData(c), g = golpes.map(([t, v]) => [Math.floor((t + acaso(-.008, .008)) * T), v]); for (let i = 0; i < n; i++) { const t = i / T; a[i] = F.p(rd(), (corte * exp(-t * 1.4) + 300) * e).b * exp(-t * k) * Math.min(1, t * 60) * .5; } for (const [i0, v] of g) for (let i = 0; i < 500 && i0 + i < n; i++) a[i0 + i] += rd() * exp(-i * .011) * v; } return B; }
+  /* se o som falhar por qualquer motivo, o jogo segue mudo em vez de travar */
+  function liga() { try { ligaTudo(); } catch (e) { ligado = false; console.warn('sem som: ' + e.message); } }
+  function ligaTudo() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => { }); return; }
     try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C(); } catch (e) { return; }
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 3; lim.ratio.value = 18; lim.attack.value = .002; lim.release.value = .12; lim.connect(ctx.destination); const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .006; comp.release.value = .22; comp.connect(lim);

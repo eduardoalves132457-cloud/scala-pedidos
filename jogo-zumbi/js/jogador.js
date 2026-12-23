@@ -122,7 +122,7 @@ const Jogador = (() => {
 
   function recarrega() {
     const A = arma(), e = Bolsa.armas[jog.mao]; if (A.serra && e) { if (e.dur > A.dur * .85) return; if (!Bolsa.tira('gasolina')) return UI.aviso('Sem galão de gasolina.'); e.dur = A.dur; Som.toca('bebe', { r: .6 }); UI.aviso('Motosserra abastecida.'); UI.sujo = true; return; } if (A.tipo !== 'fogo' || !e || jog.recarga > 0 || e.carga >= A.pente || jog.uso) return; if (!Bolsa.tem(A.muni)) { if (jog.semMuni !== jog.mao || Math.random() < .3) UI.aviso('Sem ' + ITENS[A.muni].nome.toLowerCase() + '.'); jog.semMuni = jog.mao; return; }
-    jog.recarga = jog.recDur = A.recarga * jog.M.rapido; Som.toca('pente', { em: jog.recDur * .25 }); Som.toca('ferrolho', { em: jog.recDur * .78 });
+    jog.recarga = jog.recDur = A.recarga * jog.M.rapido; if (A.muni === 'municao_escopeta') { const n = Math.min(A.pente - e.carga, Bolsa.conta(A.muni), 5); for (let i = 0; i < n; i++) Som.toca('cartucho', { em: jog.recDur * (.14 + i * .6 / n), r: acaso(.95, 1.06) }); } else Som.toca('pente', { em: jog.recDur * .25 }); Som.toca('ferrolho', { em: jog.recDur * .78 });
   }
   function fimRecarga() { const A = arma(), e = Bolsa.armas[jog.mao]; if (!e) return; const n = Math.min(A.pente - e.carga, Bolsa.conta(A.muni)); if (n > 0) { Bolsa.tira(A.muni, n); e.carga += n; } UI.sujo = true; }
   function dispara() {

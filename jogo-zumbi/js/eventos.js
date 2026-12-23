@@ -37,12 +37,14 @@ const Eventos = (() => {
   }
   const TN = () => { const r = Math.random(), d = Ceu.est.dia; return r < .22 ? 'corredor' : r < .4 ? 'rastejante' : r < .47 && d > 2 ? 'saltador' : r < .53 && d > 3 ? 'cuspidor' : 'errante'; };
   function cuidaNinhos(dt) {
+    let mosca = 0;
     for (const n of ninhos) {
       const d = dist(n.x, n.z, jog.x, jog.z); if (d > 190) { esconde(n); continue; } if (!n.m) mostra(n); if (!n.vivo) { if (vivo(n)) { esconde(n); mostra(n); } continue; }
       n.t += dt; n.dor = Math.max(0, n.dor - dt * 4); const k = 1 + Math.sin(n.t * 2.3) * .035 + n.dor * .07; n.m.scale.set(1 + (k - 1) * .5, k, 1 + (k - 1) * .5); n.luz.forca = .7 + Math.sin(n.t * 2.3) * .35;
       const f = Acoes.fogoEm(n.x, n.z, 2.1); if (f) { fereNinho(n, dt * 150, n.x + acaso(-1, 1), n.y + acaso(.4, 1.6), n.z + acaso(-1, 1)); if (!n.vivo) continue; if (Math.random() < dt * 20) Efeitos.fogo(n.x + acaso(-1.2, 1.2), n.y + acaso(.4, 1.7), n.z + acaso(-1.2, 1.2), .3, 1); }
-      if (d < LON && jog.vivo) { if (!n.avisou) { n.avisou = true; UI.aviso('Tem um ninho aqui perto. Fogo resolve rápido.', 'ruim'); } n.solta -= dt * (d < 22 ? 1.6 : 1); if (n.solta <= 0) { n.solta = acaso(3.4, 5.4); let q = 0; for (const z of Zumbis.lista) if (z.ninho === n && !z.morto) q++; if (q < 5 + Math.min(6, Ceu.est.dia * .6) && Zumbis.vivos < Q.zumbis) { const a = Math.random() * TAU, z = Zumbis.cria(TN(), n.x + Math.sin(a) * 2, n.z + Math.cos(a) * 2, {}); z.ninho = n; z.giro = a; Som.toca('mastiga', { x: n.x, z: n.z, r: .6 }); Efeitos.sangue(z.x, n.y + .6, z.z, 0, 0, 8, 1, n.y); if (d < 26) Zumbis.alerta(z, true); } } if (Math.random() < dt * .4) Som.toca('mastiga', { x: n.x, z: n.z, v: .35, r: .5 }); }
+      if (d < LON && jog.vivo) { if (!n.avisou) { n.avisou = true; UI.aviso('Tem um ninho aqui perto. Fogo resolve rápido.', 'ruim'); } n.solta -= dt * (d < 22 ? 1.6 : 1); if (n.solta <= 0) { n.solta = acaso(3.4, 5.4); let q = 0; for (const z of Zumbis.lista) if (z.ninho === n && !z.morto) q++; if (q < 5 + Math.min(6, Ceu.est.dia * .6) && Zumbis.vivos < Q.zumbis) { const a = Math.random() * TAU, z = Zumbis.cria(TN(), n.x + Math.sin(a) * 2, n.z + Math.cos(a) * 2, {}); z.ninho = n; z.giro = a; Som.toca('mastiga', { x: n.x, z: n.z, r: .6 }); Efeitos.sangue(z.x, n.y + .6, z.z, 0, 0, 8, 1, n.y); if (d < 26) Zumbis.alerta(z, true); } } if (Math.random() < dt * .4) Som.toca('mastiga', { x: n.x, z: n.z, v: .35, r: .5 }); mosca = Math.max(mosca, .8 * suave(24, 3, d)); }
     }
+    Som.laco('moscas', mosca);
   }
 
   /* ---------- manada ---------- */

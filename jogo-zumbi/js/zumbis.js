@@ -59,17 +59,17 @@ const Nav = (() => {
 })();
 
 const TIPOS_Z = {
-  errante: { nome: 'Um errante', vida: 60, anda: .8, corre: [2, 3], dano: 9, xp: 6, porta: 5 },
-  corredor: { nome: 'Um corredor', vida: 44, anda: 1.1, corre: [4.8, 5.6], dano: 8, xp: 10, porta: 4, magro: true },
+  errante: { nome: 'Um errante', vida: 60, anda: .8, corre: [2, 3], dano: 9, xp: 6, porta: 4 },
+  corredor: { nome: 'Um corredor', vida: 44, anda: 1.1, corre: [4.8, 5.6], dano: 8, xp: 10, porta: 3, magro: true },
   rastejante: { nome: 'Um rastejante', vida: 38, anda: .45, corre: [1.5, 2.1], dano: 7, xp: 7, porta: 2 },
   cao: { nome: 'Um cão infectado', vida: 30, anda: 1.5, corre: [6.2, 7.2], dano: 7, xp: 9, porta: 1 },
-  gritador: { nome: 'Um gritador', vida: 55, anda: .9, corre: [2.6, 3], dano: 7, xp: 18, porta: 4 },
-  saltador: { nome: 'Um saltador', vida: 56, anda: 1, corre: [4, 4.7], dano: 13, xp: 20, porta: 4, magro: true },
+  gritador: { nome: 'Um gritador', vida: 55, anda: .9, corre: [2.6, 3], dano: 7, xp: 18, porta: 3 },
+  saltador: { nome: 'Um saltador', vida: 56, anda: 1, corre: [4, 4.7], dano: 13, xp: 20, porta: 3, magro: true },
   cuspidor: { nome: 'Um cuspidor', vida: 58, anda: .8, corre: [2.6, 3.2], dano: 9, xp: 20, porta: 3 },
-  soldado: { nome: 'Um soldado', vida: 95, anda: .8, corre: [2.4, 3.1], dano: 12, xp: 16, porta: 7, capacete: true },
-  inchado: { nome: 'Um inchado', vida: 120, anda: .6, corre: [1.7, 2], dano: 12, xp: 24, porta: 8, gordo: 1.5, esc: 1.08 },
-  bruto: { nome: 'Um brutamontes', vida: 440, anda: .8, corre: [2.2, 2.5], dano: 27, xp: 70, porta: 34, gordo: 1.24, esc: 1.38, grande: true, especial: true },
-  colosso: { nome: 'O colosso', vida: 1350, anda: .8, corre: [2.5, 2.8], dano: 38, xp: 340, porta: 90, gordo: 1.42, esc: 2.05, grande: true, especial: true, chefe: true },
+  soldado: { nome: 'Um soldado', vida: 95, anda: .8, corre: [2.4, 3.1], dano: 12, xp: 16, porta: 5, capacete: true },
+  inchado: { nome: 'Um inchado', vida: 120, anda: .6, corre: [1.7, 2], dano: 12, xp: 24, porta: 6, gordo: 1.5, esc: 1.08 },
+  bruto: { nome: 'Um brutamontes', vida: 440, anda: .8, corre: [2.2, 2.5], dano: 27, xp: 70, porta: 26, gordo: 1.24, esc: 1.38, grande: true, especial: true },
+  colosso: { nome: 'O colosso', vida: 1350, anda: .8, corre: [2.5, 2.8], dano: 38, xp: 340, porta: 70, gordo: 1.42, esc: 2.05, grande: true, especial: true, chefe: true },
 };
 
 const Zumbis = (() => {
