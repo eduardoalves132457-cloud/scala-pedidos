@@ -80,11 +80,13 @@ const Zumbis = (() => {
   let id = 1, ordem = 0, somT = 0, atkT = 0, perigo = 0, perto = 0, nuvens = [], iscas = [], bolas; const tiros = [], pocas = [], cT = new THREE.Color(), dir = { x: 0, z: 0 }, O = { x: 0, z: 0, ignora: null };
 
   function monta(cena) {
-    for (const [n, k] of PARTES) { const m = M[n] = new THREE.InstancedMesh(geometriaDe(CORPO[n]), Mundo.material, CAP * k + 34 | 0); m.setColorAt(0, cT.setHex(0xffffff)); m.castShadow = !/cabelo/.test(n); m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.dono = []; cena.add(m); }
+    /* o cão infectado usa o mesmo corpo do Caramelo, com o pelo sujo, falhas e feridas */
+    const doente = g => { const c = g.attributes.color.array.slice(), r = criaSorteio(31); for (let i = 0; i + 11 < c.length; i += 12) { const f = r(), q = f < .13 ? [92, 18, 14] : f < .3 ? [58, 50, 44] : null; for (let v = 0; v < 3; v++) { const o = i + v * 4, l = c[o] * .42 + c[o + 1] * .42 + c[o + 2] * .16; if (q) { c[o] = q[0]; c[o + 1] = q[1]; c[o + 2] = q[2]; } else { c[o] = l * .92; c[o + 1] = l * .9; c[o + 2] = l * .74; } } } g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); return g; };
+    for (const [n, k] of PARTES) { const m = M[n] = new THREE.InstancedMesh(/^cao/.test(n) ? doente(geometriaDe(CORPO[n])) : geometriaDe(CORPO[n]), Mundo.material, CAP * k + 34 | 0); m.setColorAt(0, cT.setHex(0xffffff)); m.castShadow = !/cabelo/.test(n); m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.dono = []; cena.add(m); }
     bolas = new THREE.InstancedMesh(geometriaDe(modela(m => { m.r = criaSorteio(9); m.bolha(0, 0, 0, 1, 1, 1, 0xffffff, { seg: 7, an: 5, irr: .12 }); })), Mundo.material, 20); bolas.setColorAt(0, cT.setHex(0xffffff)); bolas.frustumCulled = false; bolas.count = 0; bolas.castShadow = true; cena.add(bolas);
   }
 
-  const COR_TIPO = { soldado: [0, 0x5c6340, 0x545a3a], cuspidor: [0x9ab048, 0x4a4a34, 0], saltador: [0xa87c70, 0xa87c70, 0x2e2a2c], colosso: [0x7a6a5e, 0x6e5c50, 0x35322e], inchado: [0x9a9c80, 0, 0], cao: [0x8a8f84, 0, 0] };
+  const COR_TIPO = { soldado: [0, 0x5c6340, 0x545a3a], cuspidor: [0x9ab048, 0x4a4a34, 0], saltador: [0xa87c70, 0xa87c70, 0x2e2a2c], colosso: [0x7a6a5e, 0x6e5c50, 0x35322e], inchado: [0x9a9c80, 0, 0], cao: [0xd8dcd0, 0, 0] };
   function cria(tipo, x, z, o = {}) {
     const T = TIPOS_Z[tipo], r = Math.random, dia = Ceu.est.dia, X = COR_TIPO[tipo] || [0, 0, 0], tinta = (a, L) => cT.setHex(a || umDe(L)).clone(), pele = tinta(X[0], PELE), cao = tipo === 'cao', nu = !X[1] && r() < .07;
     const z0 = { id: id++, tipo, T, nome: T.nome, x, z, y: Mundo.piso(x, z, Mundo.altura(x, z) + .35), vx: 0, vz: 0, giro: r() * TAU, vidaMax: T.vida * (1 + Math.min(1.1, (dia - 1) * .055)), esc: (T.esc || 1) * acaso(.92, 1.07), raio: T.chefe ? .72 : T.grande ? .5 : T.gordo ? .4 : cao ? .27 : .31, grande: T.grande, especial: T.especial, vel: acaso(...T.corre), alerta: false, aten: 0, perde: 0, ve: false, tp: r() * .3, estado: 'vaga', ax: x, az: z, espera: r() * 5, atk: null, cool: 0, cool2: acaso(1, 3), camb: 0, morto: 0, queda: 1, fase: r() * 6, sem: r() * 100, P: new Float32Array(24), S: new Float32Array(176), dist: 99, al: 0, som: acaso(2, 12), preso: 0, desvio: 0, nasce: 0, fogo: 0, batido: 0,
@@ -209,7 +211,7 @@ const Zumbis = (() => {
       if (pd) { Som.toca('batidaForte', { x: p.x, z: p.z, v: .8 }); Efeitos.treme(.6, p.x, p.z); Efeitos.poeira(p.x, y, p.z, 10, 0xa89a88, 2); for (let k = 0; k < 7; k++) Fisica.caco(p.x, p.y, p.z, acaso(-4, 4), acaso(1, 5), acaso(-4, 4), 0x8a8278, [acaso(.06, .14), acaso(.06, .12), acaso(.06, .14)], 1); if (r.col) { if (r.col.obra) Obras.fere(r.col.obra, 170); else if (r.col.alvo) estraga(r.col, 150); else Fisica.pancada(r.col, 180, p.vx / l, p.vz / l, p.x, p.y, p.z); } }
       else { Som.toca('acido', { x: p.x, z: p.z }); if (pocas.length > 7) pocas.shift(); pocas.push({ x: p.x, y, z: p.z, r: 1.5, t: 5.5 }); Efeitos.marca(p.x, y, p.z, 1.5, 0x7a9a28); if (r.col && r.col.obra) Obras.fere(r.col.obra, 25); }
     }
-    for (let i = pocas.length - 1; i >= 0; i--) { const q = pocas[i]; q.t -= dt; if (Math.random() < dt * 9) Efeitos.gas(q.x, q.y, q.z, q.r * .6); if (jog.vivo && !jog.carro && jog.noChao && dist(q.x, q.z, jog.x, jog.z) < q.r && Math.abs(q.y - jog.y) < 1) Jogador.fere(dt * 9, 'acido'); if (q.t <= 0) pocas.splice(i, 1); }
+    let pisou = false; for (let i = pocas.length - 1; i >= 0; i--) { const q = pocas[i]; q.t -= dt; if (Math.random() < dt * 9) Efeitos.gas(q.x, q.y, q.z, q.r * .6); if (!pisou && jog.vivo && !jog.carro && jog.noChao && dist(q.x, q.z, jog.x, jog.z) < q.r && Math.abs(q.y - jog.y) < 1) { pisou = true; Jogador.fere(dt * 7, 'acido'); } if (q.t <= 0) pocas.splice(i, 1); }
   }
 
   /* ---------- ferir, arrancar pedaço e matar ---------- */
@@ -243,7 +245,7 @@ const Zumbis = (() => {
     EST.conta.zumbis++; EST.conta[o.arma === 'fogo' || o.arma === 'explosao' ? 'fogo' : o.tiro ? 'tiro' : 'mao']++; if (o.cabeca) EST.conta.cabeca++; Prog.ganha(z.T.xp); Metas.fez('matou', z.tipo); if (EST.melhorias.friza) jog.folego = Math.min(jog.M.folegoMax, jog.folego + 14);
     if (z.pedaco !== null) { const p = z.pedaco; EST.povo[p] = Math.max(0, (EST.povo[p] === undefined ? 1 : EST.povo[p]) - 1 / Math.max(1, popDe(p))); } if (z.aoMorrer) z.aoMorrer(z);
     if (z.tipo === 'inchado') { nuvens.push({ x: z.x, y: z.y, z: z.z, r: 3.3, t: 7 }); Som.toca('estouro', { x: z.x, z: z.z }); Efeitos.sangue(z.x, z.y + 1, z.z, 0, 0, 30, 1.6, z.y); if (!z.sumiu) for (const q of ['bracoE', 'bracoD']) if (Math.random() < .6) tiraMembro(z, q, acaso(-3, 3), 4, acaso(-3, 3)); }
-    if (z.T.chefe) { UI.faixa('O colosso caiu', 'Veja o que ele carregava.'); Efeitos.treme(.9); for (const [t, n] of [['caixa', 3], ['armas', 3]]) { const s = sorteiaSaque(t, n); let i = 0; for (const k in s) if (i++ < 6) Acoes.larga(k, s[k], z.x + acaso(-1.6, 1.6), z.y, z.z + acaso(-1.6, 1.6)); } return; }
+    if (z.T.chefe) { Metas.fez('colosso'); UI.faixa('O colosso caiu', 'Veja o que ele carregava.'); Efeitos.treme(.9); for (const [t, n] of [['caixa', 3], ['armas', 3]]) { const s = sorteiaSaque(t, n); let i = 0; for (const k in s) if (i++ < 6) Acoes.larga(k, s[k], z.x + acaso(-1.6, 1.6), z.y, z.z + acaso(-1.6, 1.6)); } return; }
     const ch = z.grande ? 1 : z.tipo === 'cao' ? 0 : z.tipo === 'soldado' ? .5 : z.horda ? .13 : .19; if (Math.random() < ch) { const s = z.grande ? sorteiaSaque('armas', 2) : z.tipo === 'soldado' ? { municao_rifle: acasoInt(4, 10) } : sorteiaSaque('corpo', 1); for (const k in s) { Acoes.larga(k, s[k], z.x + acaso(-.5, .5), z.y, z.z + acaso(-.5, .5)); if (!z.grande) break; } }
   }
   /* empurrão: quem já está tonto ou vem correndo vai para o chão */

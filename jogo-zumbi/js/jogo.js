@@ -34,6 +34,9 @@ const METAS = [
   ['construiu', 2, 'Construa sua base', () => Ctl.toque ? 'Mochila, depois Construir.' : 'Aperte B longe de portas.', 25],
   ['caixa', 1, 'Abra uma caixa de suprimentos', () => 'O avião passa a cada dois dias. Siga a fumaça laranja.', 40],
   ['radio', 1, 'Chame um avião na Torre de Rádio', () => 'Fica no alto de um morro. O ponto aparece no mapa ao chegar perto.', 50],
+  ['ninho', 1, 'Destrua um ninho', () => 'Os pontos rosados do mapa. Fogo e explosão resolvem rápido.', 60],
+  ['heli', 1, 'Vasculhe o helicóptero que caiu', () => 'Ele cai de dia, a cada três dias mais ou menos. Siga a fumaça preta.', 50],
+  ['colosso', 1, 'Derrube o colosso', () => 'Ele vem na lua de sangue, a cada cinco noites.', 120],
 ];
 const Metas = {
   atual() { const m = METAS[EST.meta]; if (m) return { id: m[0], n: m[1], txt: m[2], dica: m[3](), xp: m[4] }; const n = EST.noites + 1; return { id: 'noite', n, txt: `Sobreviva à noite ${n}`, dica: n % 5 === 0 ? 'Hoje tem lua de sangue: eles vêm em dobro.' : 'Reforce a base e junte munição.', xp: 30 }; },
@@ -72,14 +75,14 @@ const Jogo = (() => {
   }
 
   /* ---------- começar, continuar, terminar ---------- */
-  function limpaTudo() { Zumbis.limpa(); Hordas.limpa(); Acoes.limpa(); Obras.limpa(); Frota.limpa(); Fisica.limpa(); Caixas.limpa(); Efeitos.limpa(); Nav.zera(); Ctl.zera(); Ctl.miraToque = false; cong = 0; sono = null; }
+  function limpaTudo() { Zumbis.limpa(); Hordas.limpa(); Acoes.limpa(); Obras.limpa(); Frota.limpa(); Fisica.limpa(); Caixas.limpa(); Eventos.limpa(); Efeitos.limpa(); Nav.zera(); Ctl.zera(); Ctl.miraToque = false; cong = 0; sono = null; }
   async function arma(s, quem) {
     limpaTudo(); EST = s ? Object.assign(novoEst(s.quem), s.est) : novoEst(quem); if (!s) EST.antigo = recorde().dias; if (typeof EST.visto === 'string') EST.visto = Uint8Array.from(EST.visto, Number); Mundo.soltaTudo(); Mundo.estado.portas = s ? s.portas || {} : {}; Mundo.estado.fora = {}; for (const k of s && s.fora || []) Mundo.estado.fora[k] = 1;
     Bolsa.zera(); Object.assign(jog, { x: MAPA.inicio.x, z: MAPA.inicio.z, y: 0, giro: 0, vx: 0, vy: 0, vz: 0, noChao: true, abaixado: false, correndo: false, mirando: 0, lanterna: false, vida: 100, fome: 82, sede: 76, folego: 100, infec: 0, sangra: 0, vivo: true, causa: '', mao: null, antes: null, golpe: null, combo: 0, cool: 0, recarga: 0, uso: null, quente: 0, empurrao: 0, invencivel: 0, ultimoGolpe: 9, dentro: null, carro: null, vasculha: false, calma: 99, preso: 0, agua: 0, andado: 0, fogoT: 0, rolo: null });
     if (s) { Object.assign(jog, s.jog); Bolsa.q = s.bolsa.q; Bolsa.armas = s.bolsa.armas; Bolsa.atalhos = s.bolsa.atalhos; Bolsa.colete = s.bolsa.colete || 0; } else { Bolsa.poe('lanterna'); Bolsa.poe('agua'); Bolsa.poe('barra'); Bolsa.poe('biscoito'); if (quem === 'rosa') Bolsa.poe('bandagem', 3); }
     const E = Ceu.est; E.dia = s ? s.ceu.dia : 1; E.hora = s ? s.ceu.hora : 8; E.sangue = 0; E.correndo = true; Ceu.mudaClima(s ? s.ceu.clima : 'limpo'); Object.assign(E, { chuva: 0, nuvens: .28, vis: 1 }); eraNoite = Ceu.noite(); jog.corpo.veste(EST.quem); jog.corpo.giroQ = jog.giro; Object.assign(Cam, { giro: jog.giro, inc: -.12, sobe: 0, volta: 0, luneta: 0, dist: 3 });
     Mundo.atualiza(jog.x, jog.z, 'tudo'); let n = 0; for (const p of Mundo.faltaLonge()) { Mundo.fazLonge(p); if (++n % 6 === 0) await quadroLivre(); } if (!s) jog.y = Mundo.piso(jog.x, jog.z, Mundo.altura(jog.x, jog.z) + .4); Cam.y = jog.y;
-    if (s) for (const o of s.obras || []) Obras.poe(o); Frota.inicia(s && s.carros); Caramelo.inicia(s && s.cao); Caixas.inicia(s && s.caixas); Jogador.recalcula(); Nav.jaTudo(); UI.sujo = true;
+    if (s) for (const o of s.obras || []) Obras.poe(o); Frota.inicia(s && s.carros); Caramelo.inicia(s && s.cao); Caixas.inicia(s && s.caixas); Eventos.inicia(); Jogador.recalcula(); Nav.jaTudo(); UI.sujo = true;
   }
   async function entra(s, quem) {
     if (estado === 'abrindo') return; estado = 'abrindo'; $('escuro').classList.add('on'); await espera(420); UI.some(); await arma(s, quem); $('hud').hidden = false; modo(); salvaT = 0; estado = 'jogando'; Cam.fov = 62; $('escuro').classList.remove('on'); Ctl.prende();
@@ -125,7 +128,7 @@ const Jogo = (() => {
 
   /* ---------- laço ---------- */
   function simula(dt) {
-    EST.tempo += dt; Jogador.atualiza(dt); Nav.atualiza(dt); Zumbis.atualiza(dt); if (jog.vivo) Hordas.atualiza(dt); Obras.atualiza(dt); Acoes.atualiza(dt); Frota.atualiza(dt); Fisica.atualiza(dt); Caramelo.atualiza(dt); Caixas.atualiza(dt); if (Ctl.apertou('assobia') && !jog.carro) Caramelo.chama(); Ctl.fimDoQuadro();
+    EST.tempo += dt; Jogador.atualiza(dt); Nav.atualiza(dt); Zumbis.atualiza(dt); if (jog.vivo) Hordas.atualiza(dt); Obras.atualiza(dt); Acoes.atualiza(dt); Frota.atualiza(dt); Fisica.atualiza(dt); Caramelo.atualiza(dt); Caixas.atualiza(dt); Eventos.atualiza(dt); if (Ctl.apertou('assobia') && !jog.carro) Caramelo.chama(); Ctl.fimDoQuadro();
   }
   function passo(real) {
     if (estado === 'pausa' || estado === 'abrindo') { Som.atualiza(real, { x: jog.x, z: jog.z, giro: Cam.giro, noite: Ceu.noite(), escuro: Ceu.est.escuro, chuva: 0, dentro: false, perigo: 0, pausado: true, fogo: 0 }); return; } if (estado === 'titulo') return passoTitulo(real); if (estado === 'dormindo') { dormindo(real); UI.atualiza(real); return; }
@@ -154,7 +157,7 @@ const Jogo = (() => {
       await P(.05); try { await Promise.race([Promise.all(['900 40px "Londrina Solid"', '400 40px "Londrina Solid"', '700 20px "Barlow Semi Condensed"', '500 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f, 'Aç'))), espera(2500)]); } catch (e) { }
       try { R = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('carga').querySelector('.barra').hidden = true; $('cargaT').textContent = 'Este aparelho não conseguiu abrir gráficos 3D. Tente em outro navegador ou atualize o atual.'; return; }
       R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; cena = new THREE.Scene(); nivelQ = escolheQ(); Q = QUALIDADES[nivelQ]; await P(.12, 'Abrindo as estradas');
-      Ceu.monta(cena); Mundo.monta(cena); await P(.3, 'Levantando as casas'); Efeitos.monta(cena); Jogador.monta(cena); Zumbis.monta(cena); Obras.monta(cena); Acoes.monta(cena); Fisica.monta(cena); Frota.monta(cena); Caramelo.monta(cena); Caixas.monta(cena); qualidade(); Mundo.aoCarregar = p => { Zumbis.habita(p); Nav.sujar(); }; Mundo.aoSoltar = p => { for (const d of p.perto.portas) if (d.aberta || d.quebrada || d.barr || d.hp < d.hpMax) Mundo.estado.portas[d.id] = { hp: Math.round(d.hp), hpMax: d.hpMax, barr: d.barr, quebrada: d.quebrada, aberta: d.aberta, lado: d.lado }; Fisica.soltaPedaco(p); p.hab = null; }; await P(.45, 'Guardando comida nos armários');
+      Ceu.monta(cena); Mundo.monta(cena); await P(.3, 'Levantando as casas'); Efeitos.monta(cena); Jogador.monta(cena); Zumbis.monta(cena); Obras.monta(cena); Acoes.monta(cena); Fisica.monta(cena); Frota.monta(cena); Caramelo.monta(cena); Caixas.monta(cena); Eventos.monta(cena); qualidade(); Mundo.aoCarregar = p => { Zumbis.habita(p); Nav.sujar(); }; Mundo.aoSoltar = p => { for (const d of p.perto.portas) if (d.aberta || d.quebrada || d.barr || d.hp < d.hpMax) Mundo.estado.portas[d.id] = { hp: Math.round(d.hp), hpMax: d.hpMax, barr: d.barr, quebrada: d.quebrada, aberta: d.aberta, lado: d.lado }; Fisica.soltaPedaco(p); p.hab = null; }; await P(.45, 'Guardando comida nos armários');
       UI.monta(); UI.fazIcones(R); await P(.6, 'Desenhando o mapa'); UI.desenhaBase(); await P(.7, 'Acordando os mortos');
       Ctl.monta($('tela')); Ctl.ativo = () => estado === 'jogando' && !UI.aberto; Ctl.aoSoltarMouse = () => { if (estado === 'jogando' && !UI.aberto) pausa(); }; Ctl.aoUsarTeclado = () => { if (document.body.classList.contains('toque')) modo(); }; Ctl.aoTeclar = teclar; Ceu.est.aoRelampejar = () => Som.toca('trovao', { em: acaso(.3, 1.8) });
       addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !document.body.classList.contains('toque')) { Ctl.toque = true; modo(); } }, true); addEventListener('resize', tamanho); addEventListener('orientationchange', () => setTimeout(tamanho, 250)); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (estado === 'jogando') pausa(); else salva(true); Som.suspende(true); } else Som.suspende(false); }); addEventListener('pagehide', () => salva(true)); addEventListener('contextmenu', e => e.preventDefault()); try { const h = window.claude && window.claude.hot; if (h && h.snapshot) h.snapshot(() => { salva(true); return {}; }); } catch (e) { }

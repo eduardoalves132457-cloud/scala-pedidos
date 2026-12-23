@@ -12,15 +12,22 @@ const ITENS = {
   machado: { nome: 'Machado', tipo: 'corpo', dano: 68, alc: 1.95, arco: .7, tempo: .84, folego: 13, dur: 190, emp: 2, duas: true, descanso: 'ombro', golpes: ['cima', 'direita'], corta: true, lenha: true, peso: 2.4, txt: 'Pesado e forte. Também tira madeira das árvores.' },
   lanca: { nome: 'Lança', tipo: 'corpo', dano: 46, alc: 2.75, arco: .34, tempo: .6, folego: 8, dur: 90, emp: 1.8, duas: true, descanso: 'lanca', golpes: ['estoca'], furtivo: true, corta: true, peso: 1.7, txt: 'Mantém os zumbis à distância.' },
 
+  marreta: { nome: 'Marreta', tipo: 'corpo', dano: 96, alc: 1.95, arco: .85, tempo: 1.02, folego: 17, dur: 340, emp: 4.6, duas: true, descanso: 'ombro', golpes: ['cima', 'direita'], derruba: .9, peso: 4, txt: 'Lenta. Quem leva uma voa longe ou não levanta.' },
+  motosserra: { nome: 'Motosserra', tipo: 'corpo', dano: 21, alc: 1.7, arco: .6, tempo: .5, folego: 2, dur: 420, emp: .2, duas: true, descanso: 'serra', golpes: ['estoca'], serra: true, corta: true, lenha: true, peso: 5, txt: 'Segure para cortar. Bebe gasolina e acorda a vizinhança. Recarregar usa um galão.' },
+
   pistola: { nome: 'Pistola', tipo: 'fogo', dano: 34, cad: .19, pente: 12, recarga: 1.3, disp: .011, dispQ: .04, rec: .02, muni: 'municao_pistola', som: 'pistola', ruido: 48, comp: .22, dur: 400, emp: .8, peso: 1, txt: 'Leve e certeira. O tiro chama atenção.' },
   revolver: { nome: 'Revólver', tipo: 'fogo', dano: 64, cad: .44, pente: 6, recarga: 1.9, disp: .009, dispQ: .036, rec: .045, muni: 'municao_pistola', som: 'revolver', ruido: 56, comp: .24, dur: 500, emp: 1.8, peso: 1.2, txt: 'Seis tiros fortes com munição de pistola.' },
   escopeta: { nome: 'Escopeta', tipo: 'fogo', longa: true, dano: 19, balins: 9, cad: .82, pente: 6, recarga: 2.3, disp: .055, dispQ: .072, rec: .07, muni: 'municao_escopeta', som: 'escopeta', ruido: 66, comp: .66, dur: 320, emp: 3.4, peso: 3.2, txt: 'De perto, limpa o corredor.' },
   rifle: { nome: 'Rifle de caça', tipo: 'fogo', longa: true, dano: 135, cad: 1.1, pente: 5, recarga: 2.2, disp: .0015, dispQ: .05, rec: .06, zoom: 20, fura: 2, muni: 'municao_rifle', som: 'rifle', ruido: 80, comp: .8, dur: 300, emp: 2.5, peso: 3.4, txt: 'Um tiro, um zumbi. Às vezes dois.' },
   fuzil: { nome: 'Fuzil', tipo: 'fogo', longa: true, dano: 38, cad: .1, auto: true, pente: 30, recarga: 2.1, disp: .017, dispQ: .046, rec: .014, muni: 'municao_rifle', som: 'fuzil', ruido: 68, comp: .68, dur: 700, emp: .9, peso: 3.6, txt: 'Do exército. Segura o gatilho e come munição.' },
 
+  submetralhadora: { nome: 'Submetralhadora', tipo: 'fogo', dano: 25, cad: .078, auto: true, pente: 32, recarga: 1.7, disp: .02, dispQ: .044, rec: .011, muni: 'municao_pistola', som: 'metralha', ruido: 52, comp: .36, dur: 700, emp: .55, peso: 2.3, txt: 'Curta o bastante para usar pela janela do carro.' },
+  besta: { nome: 'Besta', tipo: 'fogo', longa: true, dano: 135, cad: .5, pente: 1, recarga: 1.25, disp: .003, dispQ: .03, rec: .012, muni: 'flecha', som: 'besta', ruido: 6, comp: .5, dur: 260, emp: 2.4, quieta: true, peso: 2.6, txt: 'Quase muda. Dá para catar a flecha de volta.' },
+
   molotov: { nome: 'Molotov', tipo: 'arremesso', raio: 3.4, peso: .6, txt: 'Põe fogo no chão por dez segundos.' },
   granada: { nome: 'Granada', tipo: 'arremesso', raio: 7, dano: 260, peso: .5, txt: 'Explode três segundos depois.' },
   sinalizador: { nome: 'Sinalizador', tipo: 'arremesso', peso: .2, txt: 'Luz e chiado: os zumbis vão até ele e esquecem você.' },
+  despertador: { nome: 'Bomba despertador', tipo: 'arremesso', raio: 6.5, dano: 250, peso: .7, txt: 'Toca, junta os zumbis em volta e explode.' },
   garrafa: { nome: 'Garrafa vazia', tipo: 'arremesso', peso: .2, txt: 'O barulho do vidro distrai. Também vira molotov.' },
 
   enlatado: { nome: 'Carne enlatada', tipo: 'comida', fome: 34, peso: .4 },
@@ -48,12 +55,14 @@ const ITENS = {
   municao_pistola: { nome: 'Munição de pistola', tipo: 'municao', peso: .012 },
   municao_escopeta: { nome: 'Cartuchos', tipo: 'municao', peso: .04 },
   municao_rifle: { nome: 'Munição de rifle', tipo: 'municao', peso: .02 },
+  flecha: { nome: 'Flecha', tipo: 'municao', peso: .05 },
 
   madeira: { nome: 'Madeira', tipo: 'material', peso: .8 }, metal: { nome: 'Metal', tipo: 'material', peso: .7 }, pregos: { nome: 'Pregos', tipo: 'material', peso: .01 }, pano: { nome: 'Pano', tipo: 'material', peso: .1 },
   fita: { nome: 'Fita adesiva', tipo: 'material', peso: .1, txt: 'Conserta a arma que está na mão.', usa: 'conserta' }, gasolina: { nome: 'Galão de gasolina', tipo: 'material', peso: 3.6, txt: 'Dez litros. Serve no carro e no molotov.' }, polvora: { nome: 'Pólvora', tipo: 'material', peso: .2 }, sementes: { nome: 'Sementes', tipo: 'material', peso: .05, txt: 'Plante num canteiro.' },
   ferramentas: { nome: 'Caixa de ferramentas', tipo: 'material', peso: 2.2, txt: 'Conserta carros e deixa qualquer arma como nova.', usa: 'conserta' },
 
   lanterna: { nome: 'Lanterna', tipo: 'equip', peso: .3, txt: 'Acende e apaga com a tecla F.' },
+  silenciador: { nome: 'Silenciador', tipo: 'equip', peso: .3, dur: 160, txt: 'Abafa a pistola e a submetralhadora enquanto durar.' },
   mochila: { nome: 'Mochila escolar', tipo: 'equip', carga: 10, peso: 0, txt: 'Cabem mais 10 kg.' },
   mochila_grande: { nome: 'Mochila de trilha', tipo: 'equip', carga: 22, peso: 0, txt: 'Cabem mais 22 kg.' },
   colete: { nome: 'Colete', tipo: 'equip', peso: 2.5, dur: 220, txt: 'Segura um terço do dano até gastar.' },
@@ -73,20 +82,20 @@ for (const [k, n, lista] of [
   ['balcao', '1-3', 'barra*6 refrigerante*5 agua*5 fita*3 municao_pistola*2*4-10 pistola*.35 taco*1.2 biscoito*4 bandagem*2 sinalizador*1 analgesico*2'],
   ['farmacia', '2-3', 'bandagem*9*1-3 antibiotico*5 analgesico*8 kit_medico*2.4 agua*2 pano*3*1-2'],
   ['escritorio', '1-2', 'fita*5 pano*2 barra*3 agua*3 garrafa*2 municao_pistola*2*4-10 analgesico*2 pistola*.4@2 revolver*.4@2 sinalizador*1'],
-  ['aco', '1-3', 'municao_pistola*5*6-16 pistola*1.2 pano*3 fita*2 bandagem*3 lanterna*1 colete*.6 taco*1.5 barra*2 municao_escopeta*1.4*3-7 facao*1'],
-  ['armas', '2-3', 'municao_pistola*9*10-24 municao_escopeta*7*5-12 municao_rifle*4*5-12 pistola*3 revolver*2.6 escopeta*2.4 rifle*1.4 colete*1.8 granada*.8 facao*2 polvora*3*1-2 fuzil*.35@3'],
-  ['ferramentas', '1-3', 'pregos*9*8-20 fita*5 metal*7*1-3 pe_de_cabra*2 machado*1.8 ferramentas*2.4 madeira*5*1-3 gasolina*2 lanterna*1 polvora*1.4 facao*1.3'],
-  ['deposito', '2-3', 'madeira*7*2-4 metal*7*1-3 pregos*6*6-16 gasolina*3 fita*3 pano*4*1-3 garrafa*3*1-3 racao*1.5 enlatado*3 ferramentas*1 machado*.7'],
-  ['fazenda', '1-3', 'sementes*6 pregos*5*5-14 madeira*6*1-3 facao*2.4 machado*1.4 gasolina*2.6 fruta*4*1-3 legume*4*1-3 racao*2 polvora*1.6 escopeta*.6 municao_escopeta*2.4*3-7'],
-  ['militar', '2-4', 'municao_rifle*9*12-28 municao_pistola*5*10-20 fuzil*1.6 granada*3.4*1-2 colete*2.6 kit_medico*3 enlatado*4*1-2 agua*4 mochila_grande*1.2 sinalizador*3 rifle*.8 polvora*2'],
+  ['aco', '1-3', 'municao_pistola*5*6-16 pistola*1.2 pano*3 fita*2 bandagem*3 lanterna*1 colete*.6 taco*1.5 barra*2 municao_escopeta*1.4*3-7 facao*1 silenciador*.5@2 submetralhadora*.35@2'],
+  ['armas', '2-3', 'municao_pistola*9*10-24 municao_escopeta*7*5-12 municao_rifle*4*5-12 pistola*3 revolver*2.6 escopeta*2.4 rifle*1.4 colete*1.8 granada*.8 facao*2 polvora*3*1-2 fuzil*.35@3 submetralhadora*1.3@2 besta*.9 flecha*2.6*4-8 silenciador*1.2'],
+  ['ferramentas', '1-3', 'pregos*9*8-20 fita*5 metal*7*1-3 pe_de_cabra*2 machado*1.8 ferramentas*2.4 madeira*5*1-3 gasolina*2 lanterna*1 polvora*1.4 facao*1.3 marreta*1.3 motosserra*.6'],
+  ['deposito', '2-3', 'madeira*7*2-4 metal*7*1-3 pregos*6*6-16 gasolina*3 fita*3 pano*4*1-3 garrafa*3*1-3 racao*1.5 enlatado*3 ferramentas*1 machado*.7 marreta*.8'],
+  ['fazenda', '1-3', 'sementes*6 pregos*5*5-14 madeira*6*1-3 facao*2.4 machado*1.4 gasolina*2.6 fruta*4*1-3 legume*4*1-3 racao*2 polvora*1.6 escopeta*.6 municao_escopeta*2.4*3-7 besta*.6 flecha*1.4*3-6 motosserra*.5'],
+  ['militar', '2-4', 'municao_rifle*9*12-28 municao_pistola*5*10-20 fuzil*1.6 granada*3.4*1-2 colete*2.6 kit_medico*3 enlatado*4*1-2 agua*4 mochila_grande*1.2 sinalizador*3 rifle*.8 polvora*2 submetralhadora*.9 silenciador*1'],
   ['veiculo', '1-2', 'gasolina*4 fita*3 pano*3 agua*4 refrigerante*3 barra*3 metal*5*1-2 taco*1 pe_de_cabra*1.2 ferramentas*1 municao_pistola*1.5*3-8 bandagem*2 mochila*.8 sinalizador*1.6'],
   ['lixo', '1-2', 'garrafa*8*1-2 pano*6 metal*5 agua_suja*3 biscoito*1.4 fita*1.4 pregos*2*3-7 racao*.8'],
   ['corpo', '1-2', 'pano*5 municao_pistola*3*3-9 bandagem*2.4 barra*2.4 faca*1.4 agua*2 fita*1.4 pistola*.35 antibiotico*.8 analgesico*1.6 lanterna*.6'],
-  ['barraca', '1-3', 'enlatado*4 agua*5 pano*5*1-2 mochila*1.4 mochila_grande*.7 lanterna*1.2 facao*1.2 fita*2 sinalizador*1.6 barra*4 bandagem*3 municao_rifle*1.4*3-7'],
+  ['barraca', '1-3', 'enlatado*4 agua*5 pano*5*1-2 mochila*1.4 mochila_grande*.7 lanterna*1.2 facao*1.2 fita*2 sinalizador*1.6 barra*4 bandagem*3 municao_rifle*1.4*3-7 besta*.8 flecha*1.8*3-6'],
   ['pesca', '1-2', 'sardinha*8*1-2 carne_crua*6 pano*2 garrafa*3 faca*1.6 fita*1.6 agua_suja*2 lanca*.8'],
-  ['lenha', '1-2', 'madeira*10*3-5 pregos*1*4-8 machado*.5'],
+  ['lenha', '1-2', 'madeira*10*3-5 pregos*1*4-8 machado*.5 motosserra*.45'],
   ['horta', '1-2', 'legume*10*2-4 sementes*5 fruta*3*1-2'],
-  ['caixa', '6-7', 'municao_rifle*8*18-36 municao_pistola*8*16-32 municao_escopeta*7*8-16 kit_medico*6 antibiotico*5 granada*5*2-3 fuzil*3 rifle*2.4 escopeta*2.4 colete*4 enlatado*4*2-3 agua*4*2-3 mochila_grande*2 ferramentas*3 sinalizador*3*1-2 polvora*3*2-3'],
+  ['caixa', '6-7', 'municao_rifle*8*18-36 municao_pistola*8*16-32 municao_escopeta*7*8-16 kit_medico*6 antibiotico*5 granada*5*2-3 fuzil*3 rifle*2.4 escopeta*2.4 colete*4 enlatado*4*2-3 agua*4*2-3 mochila_grande*2 ferramentas*3 sinalizador*3*1-2 polvora*3*2-3 submetralhadora*2.4 besta*1.2 flecha*2*8-14 motosserra*1 despertador*3*1-2 silenciador*1.6'],
 ]) { const [a, b] = n.split('-').map(Number); SAQUE[k] = { a, b, l: lista.split(' ').map(t => { const [r, nv] = t.split('@'), [id, p, q] = r.split('*'), [q0, q1] = (q || '1').split('-').map(Number); if (!ITENS[id]) throw Error('item ' + id); return { id, p: +p, q0, q1: q1 || q0, nv: +nv || 1 }; }) }; }
 
 function sorteiaSaque(tabela, nivel, sorte = 0) {
@@ -108,6 +117,11 @@ const RECEITAS = [
   { d: 'municao_escopeta', n: 6, c: { polvora: 1, metal: 1 } },
   { d: 'municao_rifle', n: 8, c: { polvora: 1, metal: 2 } },
   { d: 'granada', n: 1, c: { polvora: 2, metal: 1, fita: 1 } },
+  { d: 'despertador', n: 1, c: { polvora: 1, pregos: 10, metal: 1, fita: 1 } },
+  { d: 'flecha', n: 5, c: { madeira: 1, metal: 1 } },
+  { d: 'besta', n: 1, c: { madeira: 3, metal: 3, pano: 2, fita: 2 } },
+  { d: 'marreta', n: 1, c: { madeira: 2, metal: 5, fita: 1 } },
+  { d: 'silenciador', n: 1, c: { metal: 3, pano: 2, fita: 2 } },
   { d: 'kit_medico', n: 1, c: { bandagem: 2, analgesico: 1, fita: 1 } },
   { d: 'pregos', n: 10, c: { metal: 1 } },
   { d: 'mochila', n: 1, c: { pano: 6, fita: 2 } },
@@ -144,7 +158,7 @@ const Bolsa = {
   poe(id, n = 1, dur) {
     const I = ITENS[id];
     if (EH_ARMA(id)) { const a = this.armas[id]; if (a) { a.dur = Math.min(I.dur, a.dur + I.dur * .6); if (I.tipo === 'fogo') this.poe(I.muni, acasoInt(2, 6)); this.mudou = true; return 1; } if (!this.cabem(id)) return 0; this.q[id] = 1; this.armas[id] = { dur: dur || Math.round(I.dur * acaso(.65, 1)), carga: I.tipo === 'fogo' ? acasoInt(Math.ceil(I.pente * .4), I.pente) : 0 }; this.atalho(id); this.mudou = true; return 1; }
-    if (I.tipo === 'equip') { if (id === 'colete') { this.colete = Math.max(this.colete, I.dur); if (this.q[id]) return 1; } if (this.q[id]) return id === 'lanterna' || I.carga ? 1 : 0; this.q[id] = 1; this.mudou = true; return 1; }
+    if (I.tipo === 'equip') { if (id === 'colete') { this.colete = Math.max(this.colete, I.dur); if (this.q[id]) return 1; } if (id === 'silenciador') { this.armas[id] = { dur: I.dur, carga: 0 }; if (this.q[id]) return 1; } if (this.q[id]) return id === 'lanterna' || I.carga ? 1 : 0; this.q[id] = 1; this.mudou = true; return 1; }
     n = Math.min(n, this.cabem(id)); if (n <= 0) return 0; this.q[id] = (this.q[id] || 0) + n; if (I.tipo === 'arremesso' && id !== 'garrafa' || I.tipo === 'cura' && id !== 'analgesico') this.atalho(id); this.mudou = true; return n;
   },
   tira(id, n = 1) {
@@ -159,6 +173,6 @@ const Bolsa = {
   poeAtalho(id, i) { const A = this.atalhos, j = A.indexOf(id); if (j >= 0) A[j] = A[i]; A[i] = id; this.mudou = true; },
   pode(custo) { for (const k in custo) if (!this.tem(k, custo[k])) return false; return true; },
   gasta(custo) { if (!this.pode(custo)) return false; for (const k in custo) this.tira(k, custo[k]); return true; },
-  gastaArma(id, v) { const a = this.armas[id]; if (!a) return false; a.dur -= v; if (a.dur > 0) return false; const c = a.carga, m = ITENS[id].muni; this.tira(id); if (c && m) this.poe(m, c); return true; },
+  gastaArma(id, v) { const a = this.armas[id]; if (!a || ITENS[id].serra) return false; a.dur -= v; if (a.dur > 0) return false; const c = a.carga, m = ITENS[id].muni; this.tira(id); if (c && m) this.poe(m, c); return true; },
   mudou: true,
 };

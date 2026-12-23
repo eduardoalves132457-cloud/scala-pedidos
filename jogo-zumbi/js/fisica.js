@@ -158,6 +158,7 @@ const Fisica = (() => {
   function deita(p) { p.dorme = true; p.vx = p.vy = p.vz = p.wx = p.wy = p.wz = 0; giraR(p.q); const g = Math.atan2(R9[2], R9[8]), c = Math.cos(g), s = Math.sin(g), [hx, hy, hz] = p.h; let w = 0, h = 0, d = 0; for (const [i, v] of [[0, hx], [1, hy], [2, hz]]) { const x = R9[i], y = R9[3 + i], z = R9[6 + i]; w += Math.abs(x * c - z * s) * v; h += Math.abs(y) * v; d += Math.abs(x * s + z * c) * v; } if (h > .16) p.col = Mundo.poeColisor({ x: p.x, z: p.z, hw: w, hd: d, c, s, y0: p.y - h, y1: p.y + h, prop: p, objeto: p.o, solto: true, baixo: true, metal: p.W.som === 'lata' }); }
   /* bala, facada ou pancada num objeto. Devolve true se ele reagiu */
   function pancada(q, v, dx, dz, x, y, z) {
+    if (q.ninho) { Eventos.fere(q.ninho, v, x, y, z); return true; }
     const W = peso(q); if (!W) return false; const o = q.objeto, perigosa = W.tambor && ((q.prop ? q.prop.tinta : o.tinta) === VERMELHO || o && o.md === MODELOS.bombaCombustivel); if (perigosa) { const t = q.prop || q; t.furo = (t.furo || 0) + v; Efeitos.faisca(x, y, z, 5); if (t.furo > 40) { if (q.prop) estoura(q.prop, .05); else { const c = q; tiraDoPedaco(c, true); bombas.push({ t: .05, x: o.x, y: Mundo.altura(o.x, o.z), z: o.z }); } } return true; }
     if (W.quebra || W.tela || v * 7 < W.f * .35) return false; const f = Math.min(5, v * 2.2 / W.m); arranca(q, dx * f, dz * f, f * 1.5, W, 1 + f * .3); return true;
   }
