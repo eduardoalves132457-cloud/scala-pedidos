@@ -9,13 +9,17 @@ class Cena {
     this.k = canvas; this.c = canvas.getContext('2d', { alpha: false }); this.l = luta; this.som = op.som || null; this.fx = new Efeitos(); this.fx.calmo = !!op.calmo;
     this.at = luta.f.map(f => new Ator(f)); this.arena = arena; if (arena && arena.po) this.fx.chaoE = elem(arena.po);
     this.t = 0; this.cam = { x: 0, w: 1200, y: 0 }; this.V = { x0: 0, x1: 0, y0: 0, y1: 0, w: 0, h: 0 }; this.sup = 0; this.G = null; this.retrato = [null, null]; this.portais = []; this.fantasmas = []; this.aposta = 0; this.escuro = 0; this.placar = op.placar || null;
-    this.medeTela(); this.camera(1);
+    this.medeTela(); this.camera(1); this.montaTelao();
   }
   medeTela() { this.W = this.k.width; this.H = this.k.height; this.retratoTela = this.W < this.H * 1.15; }
-  troca(lado) { this.at[lado] = new Ator(this.l.f[lado]); this.retrato[lado] = null; }
+  troca(lado) { this.at[lado] = new Ator(this.l.f[lado]); this.retrato[lado] = null; this.montaTelao(); }
+  montaTelao() { // telão da Arena Olímpica com os dois rostos
+    if (!this.arena || this.arena.id !== 'olimpica') return; const k = tela(948, 330), c = k.getContext('2d'); this.l.f.forEach((f, i) => { const M = MUNDOS[f.def.mundo], x = i * 474; c.save(); c.beginPath(); if (i) { c.moveTo(510, 0); c.lineTo(948, 0); c.lineTo(948, 330); c.lineTo(438, 330); } else { c.moveTo(0, 0); c.lineTo(510, 0); c.lineTo(438, 330); c.lineTo(0, 330); } c.closePath(); c.clip(); c.fillStyle = i ? M.cor2 : M.cor; c.fillRect(0, 0, 948, 330); const r = tela(420, 330); desenhaRetrato(r.getContext('2d'), f.def, 420, 330, { zoom: 1.02, cx: .5, cy: .47, trocado: f.trocado }); if (i) { c.translate(948, 0); c.scale(-1, 1); } c.drawImage(r, 10, 0); c.restore(); });
+    c.font = `56px ${FONTE_T}`; c.textAlign = 'center'; c.textBaseline = 'middle'; this.l.f.forEach((f, i) => { c.save(); c.translate(i ? 730 : 218, 292); const w = c.measureText(f.def.nome).width; c.scale(Math.min(1, 380 / w), 1); c.lineWidth = 13; c.lineJoin = 'round'; c.strokeStyle = '#120c28'; c.strokeText(f.def.nome, 0, 0); c.fillStyle = '#ffffff'; c.fillText(f.def.nome, 0, 0); c.restore(); }); this.arena.telao = k;
+  }
   ator(f) { return this.at[f.lado]; }
   bustoDe(lado) { // retrato grande para a faixa do supremo, feito uma vez só
-    const f = this.l.f[lado]; if (!this.retrato[lado]) { const k = this.retrato[lado] = tela(620, 560); desenhaRetrato(k.getContext('2d'), f.def, 620, 560, { zoom: .8, cx: .5, cy: .4, trocado: f.trocado, pose: { t: 8, n: [40, 30], f: [54, 6] } }); } return this.retrato[lado];
+    const f = this.l.f[lado]; if (!this.retrato[lado]) { const k = this.retrato[lado] = tela(620, 560); desenhaRetrato(k.getContext('2d'), f.def, 620, 560, { zoom: .8, cx: .5, cy: .45, trocado: f.trocado, pose: { t: 8, n: [40, 30], f: [54, 6] } }); } return this.retrato[lado];
   }
 
   // ---------- um passo do motor já aconteceu: reagir ----------
@@ -134,6 +138,6 @@ const REAGE = {
   escudo(s, d, fx) { fx.anel(d.x, d.y, 10, 70, '#ffe0b0', 12, 6); }, buffFim(s, d, fx) { fx.anel(d.f.x, d.f.y - 110, 80, 130, '#ffffff', 16, 3); },
   supremo(s, d, fx) { fx.limpa(); fx.pisca('#ffffff', .8); }, supremoVai(s, d, fx) { fx.limpa(); fx.pisca('#ffffff', .7); fx.poeira(d.c.f.x, 9, 0, 1.6); },
   supremoRes(s, d, fx) { const c = d.c; if (c.res === 'defendeu') { fx.texto(c.o.x, -300, 'DEFENDEU!', '#9ad8ff', { tam: 44, d: 60 }); } else if (c.res === 'errou') fx.texto(c.o.x, c.o.y - 280, 'ESCAPOU!', '#9ff0ff', { tam: 44, d: 60 }); }, supremoFim(s, d, fx) { fx.pisca('#ffffff', .45); fx.treme(12); }, disparo(s, d, fx) { fx.pisca('#ffffff', .5); fx.treme(16); }, corteCinema(s, d, fx) { fx.pisca('#ffffff', .35); }, nova(s, d, fx) { fx.pisca('#ffffff', 1); },
-  ko(s, d, fx) { fx.pisca('#ffffff', .9); fx.treme(24); const v = d.v; fx.choque(v.x, v.y - 110, 3, ELEM.impacto, d.a.dir, { esc: 2 }); fx.anel(v.x, v.y - 110, 30, 520, '#ffffff', 34, 20); fx.zoom = .1; }
+  ko(s, d, fx) { if (s.arena && s.arena.festa != null) s.arena.festa = 260; fx.pisca('#ffffff', .9); fx.treme(24); const v = d.v; fx.choque(v.x, v.y - 110, 3, ELEM.impacto, d.a.dir, { esc: 2 }); fx.anel(v.x, v.y - 110, 30, 520, '#ffffff', 34, 20); fx.zoom = .1; }
 };
 function some_(fx, x, y, E, f) { const h = f.alt; for (let i = 0; i < 10; i++) fx.solta(i % 2 ? 'fumo' : 'risco', x + (Math.random() - .5) * 60, y - Math.random() * h, (Math.random() - .5) * 4, -Math.random() * 3, 24, 26, E.c[1], { E, luz: i % 2 ? 0 : 1 }); fx.jorro(E, x, y - h * .5, 8, { v: 6 }); fx.anel(x, y - h * .5, 90, 14, E.c[1], 12, 5); }

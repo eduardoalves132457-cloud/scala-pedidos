@@ -2,6 +2,7 @@
 // Ator: transforma o que o motor diz (estado, tempo, golpe) em pose, rastro de golpe e vultos.
 
 const _alvo = {}, _mov = {};
+const _polar = (p, o) => [Math.atan2(p[1] - o[1], p[0] - o[0]), Math.hypot(p[0] - o[0], p[1] - o[1])], _volta = a => a - TAU * Math.round(a / TAU);
 class Ator {
   constructor(f) {
     this.f = f; const d = f.def, tr = f.trocado; this.b = new Boneco(tr ? trocaCores(d.ap) : d.ap, d.arma, tr ? trocaCores(d.corArma || []) : d.corArma, d.arma2);
@@ -82,7 +83,7 @@ class Ator {
     if (M && M.bate && f.oculto <= 0) {
       const t = f.estado === 'cinema' ? f.cg.t - f.cg.I : G ? G.t - G.I : -9, aberto = this.gira || (t >= -3 && t <= (G && !G.esp ? G.A : 5) + 1) || (G && G.g && G.g.k === 'rajada' && t > -2 && t < G.A);
       if (aberto) marca = M.bate === 'a' ? this.b.pontasArma('N') : M.bate === 'a2' ? this.b.pontasArma('F') : (() => { const q = { n: ['EN', 'MN'], f: ['EF', 'MF'], p: ['KN', 'AN'], q: ['KF', 'AF'] }[M.bate], a = this.b.junta(q[0]), b = this.b.junta(q[1]); const k = .45, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; return [[mist(a[0], b[0], k), mist(a[1], b[1], k)], [b[0] + dx / d * 12, b[1] + dy / d * 12]]; })();
-      if (aberto && this.gira) { this.rastro2 = this.rastro2 || []; }
+      if (marca) marca.push(this.b.junta({ a: 'SN', a2: 'SF', n: 'SN', f: 'SF', p: 'QN', q: 'QF' }[M.bate] || 'SN'));
     }
     this.rastro.push(marca); if (this.rastro.length > 9) this.rastro.shift();
     // vultos em movimentos rápidos
@@ -101,10 +102,13 @@ class Ator {
     const l = (p, w) => { c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.lineWidth = w; c.stroke(); };
     l([S.QF, S.KF, S.AF], K.gp[1] * 1.9); l([S.QN, S.KN, S.AN], K.gp[1] * 1.9); l([S.N, S.W, S.H], K.lp * 1.7); l([S.SF, S.EF, S.MF], K.gb[1] * 1.9); l([S.SN, S.EN, S.MN], K.gb[1] * 1.9); bola(c, S.C[0], S.C[1], K.R * 1.12); c.fill(); c.restore();
   }
+  // meia-lua que acompanha a arma, o punho ou o pé: une as marcas de cada quadro por arcos em volta do ombro ou do quadril
   desenhaRastro(c) {
-    const R = this.rastro, n = R.length; let i0 = -1; const E = this.f.golpe && this.f.golpe.esp ? elem(this.f.golpe.g.el) : this.f.tem && (this.f.tem('forca') || this.f.tem('proximo')) ? this.E : null, cor = E ? E.c[1] : '#ffffff', cor2 = E ? E.c[0] : '#ffffff';
-    for (const [corte, q, a] of [[0, cor, .5], [.38, cor2, .85]]) {
-      let ant = null, ka = 0; for (let i = 0; i < n; i++) { const m = R[i], k = (i + 1) / n; if (m && ant) { c.beginPath(); const b0 = [mist(ant[0][0], ant[1][0], mist(1, corte, ka)), mist(ant[0][1], ant[1][1], mist(1, corte, ka))], b1 = [mist(m[0][0], m[1][0], mist(1, corte, k)), mist(m[0][1], m[1][1], mist(1, corte, k))]; c.moveTo(ant[1][0], ant[1][1]); c.lineTo(m[1][0], m[1][1]); c.lineTo(b1[0], b1[1]); c.lineTo(b0[0], b0[1]); c.closePath(); c.fillStyle = alfa(q, a * k); c.fill(); } ant = m; ka = k; }
+    const R = this.rastro, n = R.length, E = this.f.golpe && this.f.golpe.esp ? elem(this.f.golpe.g.el) : this.f.tem && (this.f.tem('forca') || this.f.tem('proximo')) ? this.E : null, cor = E ? E.c[1] : '#ffffff', cor2 = E ? E.c[0] : '#ffffff';
+    for (let i = 0; i < n; i++) {
+      if (!R[i]) continue; let f = i; while (f + 1 < n && R[f + 1]) f++; if (f === i) continue; const P = [];
+      for (let q = i; q < f; q++) { const A = R[q], B = R[q + 1], pa = _polar(A[1], A[2]), pb = _polar(B[1], B[2]), ba = _polar(A[0], A[2]), bb = _polar(B[0], B[2]), d1 = _volta(pb[0] - pa[0]), d2 = _volta(bb[0] - ba[0]); for (let s = q === i ? 0 : 1; s <= 12; s++) { const k = s / 12, ox = mist(A[2][0], B[2][0], k), oy = mist(A[2][1], B[2][1], k), g = pa[0] + d1 * k, r = mist(pa[1], pb[1], k), h = ba[0] + d2 * k, w = mist(ba[1], bb[1], k); P.push([ox + Math.cos(g) * r, oy + Math.sin(g) * r, ox + Math.cos(h) * w, oy + Math.sin(h) * w]); } }
+      const fim = (f + 1) / n, m = P.length - 1; for (const [q, larg, a] of [[cor, 1, .5], [cor2, .56, .92]]) { c.beginPath(); c.moveTo(P[0][0], P[0][1]); for (let s = 1; s <= m; s++) c.lineTo(P[s][0], P[s][1]); for (let s = m; s >= 0; s--) { const k = larg * Math.pow(s / m, .8) * fim; c.lineTo(mist(P[s][0], P[s][2], k), mist(P[s][1], P[s][3], k)); } c.closePath(); c.fillStyle = alfa(q, a * Math.min(1, fim * 1.3 - .2)); c.fill(); } i = f;
     }
   }
   desenha(c, l) {

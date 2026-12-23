@@ -122,16 +122,21 @@ class Efeitos {
   }
   umChoque(c, h) {
     const k = h.t / h.d, E = h.E; c.save(); c.translate(h.x, h.y);
-    if (h.bum) { // explosão
-      const r = h.r * saiRapido(Math.min(1, k * 1.7)), n = 11, s = 1 - Math.max(0, k - .35) / .65;
-      const camada = (cor, q, m) => { if (q <= 0) return; const p = []; for (let i = 0; i < n; i++) { const a = h.a + i / n * TAU, b = r * q * (.86 + .22 * Math.sin(i * 2.4 + h.a * 3)); p.push([Math.cos(a) * b, Math.sin(a) * b]); } curvaFechada(c, p); c.fillStyle = cor; c.fill(); };
-      if (E.luz) luzEm(c, 0, 0, r * 1.8, E.c[1], .7 * s); c.globalAlpha = Math.min(1, s * 1.6); camada(E.k, s * 1.03 + .03); camada(E.c[2], s); camada(E.c[1], s * .84); camada(E.c[0], s * .6 - k * .1); if (k < .4) camada('#ffffff', .5 - k); c.restore(); return;
-    }
+    if (h.bum) { this.estouro(c, h, k, E); c.restore(); return; }
     if (h.escudo) { const e = 1 - k; c.scale(-h.dir, 1); c.globalCompositeOperation = 'lighter'; for (const [r, w, cor] of [[1, 7, '#7ac4ff'], [.86, 3, '#ffffff']]) { c.beginPath(); c.arc(-h.r * .5, 0, h.r * r * (1 + k * .5), -1.05, 1.05); c.strokeStyle = cor; c.lineWidth = w * e; c.stroke(); } luzEm(c, 0, 0, h.r * 1.3 * e, '#9ad4ff', .8); c.restore(); return; }
     // estrela de impacto: pontas compridas na direção do golpe
     const e = k < .25 ? .6 + k * 1.6 : 1 - (k - .25) / .75, n = h.f > 2 ? 9 : 7; luzEm(c, 0, 0, h.r * 2.1 * e, E.c[1], .85); c.rotate(h.dir > 0 ? 0 : Math.PI);
     for (const [cor, q] of [[E.c[1], 1.12], ['#ffffff', .82]]) { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + .2, frente = Math.max(0, Math.cos(a)), r = i % 2 ? h.r * .26 : h.r * (.62 + .5 * frente + .28 * Math.sin(i * 5.3 + h.a * 4)); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * q * e, Math.sin(a) * r * q * e); } c.closePath(); c.fillStyle = cor; c.fill(); }
     c.restore();
+  }
+  // explosão: gomos de fogo e fumaça que se abrem, ou estrela de energia de pontas longas
+  estouro(c, h, k, E) {
+    const s = 1 - Math.max(0, k - .3) / .7, abre = saiRapido(Math.min(1, k * 1.5)), z = i => { const q = Math.sin((i + h.a) * 127.1) * 43758.5; return q - Math.floor(q); }; if (E.luz) luzEm(c, 0, 0, h.r * 1.9, E.c[1], .75 * s);
+    if (MASSA[E.p]) {
+      const n = 13, R = h.r * (.3 + .52 * abre), g = h.r * .4 * Math.pow(s, .7); for (const [cor, m, o, de] of [[E.k, 1, 0, 6], [E.c[2], 1, 0, 0], [E.c[1], .78, .16, 0], [E.c[0], .5, .24, 0]]) { c.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * TAU + h.a, d = R * (.5 + .72 * z(i)), q = Math.max(0, g * (.5 + .95 * z(i + 40)) * m - (m < 1 ? h.r * (k * .16 + .05 * z(i + 80)) : 0) + de * s), x = Math.cos(a) * d - o * g * .5, y = Math.sin(a) * d * .92 - o * g - k * k * h.r * .3; if (q < 1) continue; c.moveTo(x + q, y); c.arc(x, y, q, 0, TAU); } if (k < .5) { const q = h.r * (.86 - k * 1.3) * (m < 1 ? m * .9 : 1) + de, y = -o * h.r * .5; if (q > 1) { c.moveTo(q, y); c.arc(0, y, q, 0, TAU); } } c.fillStyle = cor; c.fill(); }
+    } else {
+      const n = 15; for (const [cor, q, de] of [[E.k, 1.04, 7], [E.c[2], 1, 0], [E.c[1], .82, 0], [E.c[0], .6, 0], ['#ffffff', .4, 0]]) { const e = q - k * (1.1 - q) * 1.5; if (e <= 0) continue; c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI + h.a, ponta = i % 2 === 0, r = ponta ? h.r * e * (.72 + .62 * z(i)) * (.45 + .65 * abre) + de : h.r * e * .56 * s * (.6 + .4 * abre) + de * .6; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fillStyle = cor; c.globalAlpha = Math.min(1, s * 2.4); c.fill(); } c.globalAlpha = 1;
+    }
   }
   escreve(c, fonte) { // textos soltos
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
