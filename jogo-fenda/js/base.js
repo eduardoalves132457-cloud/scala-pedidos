@@ -88,7 +88,7 @@ function bola(c, x, y, r) { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); 
 function elipse(c, x, y, a, b, g = 0) { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), g, 0, TAU); }
 function caixa(c, x, y, w, h, r = 0) {
   c.beginPath();
-  if (r) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
+  if (!r) c.rect(x, y, w, h); else if (c.roundRect) c.roundRect(x, y, w, h, r); else { const q = Math.min(Array.isArray(r) ? r[0] : r, Math.abs(w) / 2, Math.abs(h) / 2); c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.closePath(); } // navegadores antigos não têm roundRect
 }
 function estrela(c, x, y, r1, r2, n, g = 0) {
   c.beginPath();
