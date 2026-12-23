@@ -258,8 +258,11 @@ const MAPA = (() => {
     MAPA.casasDaRoca = feitas;
     /* versão 2: mais o que dirigir. Fica no fim para os carros das partidas antigas manterem o número deles */
     vaga(81.5, 236.6, 2.09, 'moto', 0xc8402c, 5); vaga(-431.6, -264.4, .78, 'moto', 0x3f78a0, 6); vaga(641.7, 121.8, 0, 'jipe', 0x5c6340, 26); vaga(-600.9, 163.2, .25, 'caminhao', 0x3f6f80, 40); vaga(520.2, -483.1, .19, 'caminhao', 0xd2a63a, 34); vaga(-45.4, 16.8, 4.66, 'moto', 0x2f3236, 4);
+    bairrosNovos({ W, r, poe, placa, predio, T, cid, muroC, cerca, sucata, vaga, luz, arvore, cx, corpo, sacos, fio, poste, noLado, pertoDe, local, quadraBase, casaLote, fundos, rural, horta, poco });
   }
+  /* ninhos: os nove primeiros são os das partidas antigas, e o número de cada um fica salvo */
+  const ninhos = [[343.88, -85.53], [-605.28, 435.84], [-251.78, -192.89], [543.06, 242.36], [77.1, 540.31], [-552.57, -260.3], [499.49, -512.61], [-609.15, -621.18], [93.13, -359.52], cid(168, 188.3), cid(33.5, -138), [-372, 238], [352, 146]];
 
   /* carros e peças do cenário mudam de lugar? não: só o que está em "vagas" anda */
-  return { cidade, cid, vias, lugares, morros, lago, campos, pontos, vagas, luzes, povoa, inicio: { x: 66, z: 221, giro: 0 }, casasDaRoca: [] };
+  return { cidade, cid, vias, lugares, morros, lago, campos, pontos, vagas, luzes, ninhos, povoa, inicio: { x: 66, z: 221, giro: 0 }, casasDaRoca: [] };
 })();

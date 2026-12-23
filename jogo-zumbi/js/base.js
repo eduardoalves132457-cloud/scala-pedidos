@@ -66,11 +66,11 @@ const Ruido = (() => {
 /* Três níveis de qualidade. O jogo escolhe um ao abrir e o jogador pode trocar nos ajustes. */
 /* mp: milhões de pontos na tela; perto/longe: pedaços de 64 m; detalhe: textura do chão e das paredes; pos: brilho e cor na imagem pronta; corpos: quantos caem com física ao mesmo tempo */
 const QUALIDADES = {
-  batata: { nome: 'Batata (PC ou celular fraco)', dpr: 1, mp: .42, sombra: 0, sombraRaio: 30, perto: 1.1, longe: 3, nevoa: 1.95, zumbis: 32, grama: .12, luzes: 1, chuva: 130, lanternaSombra: false, detalhe: 0, pos: 0, corpos: 5, relva: 0 },
-  leve: { nome: 'Leve', dpr: 1.5, mp: 1.15, sombra: 0, sombraRaio: 34, perto: 1.45, longe: 4.2, nevoa: 1.45, zumbis: 48, grama: .4, luzes: 1, chuva: 260, lanternaSombra: false, detalhe: 1, pos: 0, corpos: 8, relva: 0 },
-  media: { nome: 'Média', dpr: 1.75, mp: 1.9, sombra: 1024, sombraRaio: 40, perto: 1.8, longe: 6, nevoa: 1.1, zumbis: 72, grama: .75, luzes: 2, chuva: 480, lanternaSombra: false, detalhe: 1, pos: 1, corpos: 13, relva: 13, relvaD: 6 },
-  alta: { nome: 'Alta', dpr: 2, mp: 3.4, sombra: 2048, sombraRaio: 56, perto: 2.4, longe: 8, nevoa: .9, zumbis: 104, grama: 1, luzes: 3, chuva: 800, lanternaSombra: true, detalhe: 2, pos: 2, corpos: 22, relva: 20, relvaD: 9 },
-  ultra: { nome: 'Ultra (placa de vídeo boa)', dpr: 2, mp: 5.4, sombra: 4096, sombraRaio: 74, perto: 2.9, longe: 11, nevoa: .74, zumbis: 140, grama: 1.5, luzes: 4, chuva: 1100, lanternaSombra: true, detalhe: 2, pos: 3, corpos: 32, relva: 25, relvaD: 11 },
+  batata: { nome: 'Batata (PC ou celular fraco)', dpr: 1, mp: .42, sombra: 0, sombraRaio: 30, perto: 1.1, longe: 3, nevoa: 1.95, zumbis: 46, grama: .12, luzes: 1, chuva: 130, lanternaSombra: false, detalhe: 0, pos: 0, corpos: 5, relva: 0 },
+  leve: { nome: 'Leve', dpr: 1.5, mp: 1.15, sombra: 0, sombraRaio: 34, perto: 1.45, longe: 4.2, nevoa: 1.45, zumbis: 70, grama: .4, luzes: 1, chuva: 260, lanternaSombra: false, detalhe: 1, pos: 0, corpos: 8, relva: 0 },
+  media: { nome: 'Média', dpr: 1.75, mp: 1.9, sombra: 1024, sombraRaio: 40, perto: 1.8, longe: 6, nevoa: 1.1, zumbis: 110, grama: .75, luzes: 2, chuva: 480, lanternaSombra: false, detalhe: 1, pos: 1, corpos: 13, relva: 13, relvaD: 6 },
+  alta: { nome: 'Alta', dpr: 2, mp: 3.4, sombra: 2048, sombraRaio: 56, perto: 2.4, longe: 8, nevoa: .9, zumbis: 160, grama: 1, luzes: 3, chuva: 800, lanternaSombra: true, detalhe: 2, pos: 2, corpos: 22, relva: 20, relvaD: 9 },
+  ultra: { nome: 'Ultra (placa de vídeo boa)', dpr: 2, mp: 5.4, sombra: 4096, sombraRaio: 74, perto: 2.9, longe: 11, nevoa: .74, zumbis: 220, grama: 1.5, luzes: 4, chuva: 1100, lanternaSombra: true, detalhe: 2, pos: 3, corpos: 32, relva: 25, relvaD: 11 },
 };
 
 let Q = QUALIDADES.media;   // a qualidade em uso; jogo.js troca

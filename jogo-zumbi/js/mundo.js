@@ -7,7 +7,7 @@ const Mundo = (() => {
   const alt = new Float32Array(NG * NG), estr = new Float32Array(NG * NG).fill(90);
   const pedacos = [], grade = new Array(NC * NC), portas = new Map();
   let cena, matMundo, matPlacas, matAgua, aguaMalha, nivelAgua = -99, folhas, folhasRolo, tabuasPorta, portasSujas = true;
-  const RASC = new Malha(60000);
+  const RASC = new Malha(60000), RASC_DENTRO = new Malha(20000), VE_DENTRO = 38;   // móveis: só aparecem a menos disto do pedaço
 
   for (let j = 0; j < NP; j++) for (let i = 0; i < NP; i++) pedacos.push({ i, j, id: j * NP + i, x0: -MEIO + i * PED, z0: -MEIO + j * PED, cx: -MEIO + (i + .5) * PED, cz: -MEIO + (j + .5) * PED, predios: [], objetos: [], vias: [], placas: [], perto: null, longe: null, fila: 0 });
   const pedacoEm = (x, z) => { const i = Math.floor((x + MEIO) / PED), j = Math.floor((z + MEIO) / PED); return i < 0 || j < 0 || i >= NP || j >= NP ? null : pedacos[j * NP + i]; };
@@ -17,7 +17,7 @@ const Mundo = (() => {
     const fx = limita((x + MEIO) / PASSO, 0, NG - 1.001), fz = limita((z + MEIO) / PASSO, 0, NG - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * NG + i, b = A[k + 1], c = A[k + NG];
     return u + v < 1 ? A[k] + (b - A[k]) * u + (c - A[k]) * v : A[k + NG + 1] + (c - A[k + NG + 1]) * (1 - u) + (b - A[k + NG + 1]) * (1 - v);
   }
-  const altura = (x, z) => interpola(alt, x, z);
+  const altura = (x, z) => interpola(alt, x, z); let velha = null; const alturaVelha = (x, z) => interpola(velha || alt, x, z);   // velha: o chão de antes dos bairros novos, para acertar partidas antigas
   const distEstrada = (x, z) => interpola(estr, x, z);
   const baixa = (x, z) => { let h = Ruido.camadas(x / 560 + 3, z / 560 - 7, 2) * 17; for (const m of MAPA.morros) h += m.a * Math.exp(-dist2(x, z, m.x, m.z) / (2 * m.s * m.s)); return h; };
   const alta = (x, z) => Math.max(0, Ruido.camadas(x / 150 + 31, z / 150 + 12, 4) + .22) * 24 + Ruido.em(x / 38, z / 38) * 1.5;
@@ -34,16 +34,15 @@ const Mundo = (() => {
     for (let i = 0; i < s.length; i++) { const a = s[Math.max(0, i - 1)], b = s[Math.min(s.length - 1, i + 1)], L = dist(a[0], a[1], b[0], b[1]) || 1; s[i][2] = (b[0] - a[0]) / L; s[i][3] = (b[1] - a[1]) / L; }
     return s;
   }
-  function preparaVias() {
-    for (const v of MAPA.vias) {
-      v.s = amostra(v.p); const meia = v.w / 2;
-      for (let k = 0; k < v.s.length; k++) {
-        const [x, z] = v.s[k], R = 72, i0 = Math.max(0, Math.ceil((x - R + MEIO) / PASSO)), i1 = Math.min(NG - 1, Math.floor((x + R + MEIO) / PASSO)), j0 = Math.max(0, Math.ceil((z - R + MEIO) / PASSO)), j1 = Math.min(NG - 1, Math.floor((z + R + MEIO) / PASSO));
-        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = dist(i * PASSO - MEIO, j * PASSO - MEIO, x, z) - meia, q = j * NG + i; if (d < estr[q]) estr[q] = d; }
-        if (k < v.s.length - 1) { const n = v.s[k + 1], p = pedacoEm((x + n[0]) / 2, (z + n[1]) / 2); if (p) p.vias.push([v, k]); }
-      }
+  function traca(v) {
+    v.s = amostra(v.p); const meia = v.w / 2;
+    for (let k = 0; k < v.s.length; k++) {
+      const [x, z] = v.s[k], R = 72, i0 = Math.max(0, Math.ceil((x - R + MEIO) / PASSO)), i1 = Math.min(NG - 1, Math.floor((x + R + MEIO) / PASSO)), j0 = Math.max(0, Math.ceil((z - R + MEIO) / PASSO)), j1 = Math.min(NG - 1, Math.floor((z + R + MEIO) / PASSO));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = dist(i * PASSO - MEIO, j * PASSO - MEIO, x, z) - meia, q = j * NG + i; if (d < estr[q]) estr[q] = d; }
+      if (k < v.s.length - 1) { const n = v.s[k + 1], p = pedacoEm((x + n[0]) / 2, (z + n[1]) / 2); if (p) p.vias.push([v, k]); }
     }
   }
+  const preparaVias = () => MAPA.vias.forEach(traca);
   function preparaRelevo() {
     const L = MAPA.lago; for (const s of MAPA.lugares) s.h = baixa(s.x, s.z); const hl = baixa(L.x, L.z) - 1; nivelAgua = hl - .9;
     for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) {
@@ -59,13 +58,35 @@ const Mundo = (() => {
     const h = altura(x, z), i0 = Math.max(0, Math.floor((x - r1 + MEIO) / PASSO)), i1 = Math.min(NG - 1, Math.ceil((x + r1 + MEIO) / PASSO)), j0 = Math.max(0, Math.floor((z - r1 + MEIO) / PASSO)), j1 = Math.min(NG - 1, Math.ceil((z + r1 + MEIO) / PASSO));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * NG + i; alt[k] = mistura(alt[k], h, 1 - suave(r0, r1, dist(i * PASSO - MEIO, j * PASSO - MEIO, x, z))); }
   }
+  /* Bairros que entraram depois, cada um um retângulo {x, z, w, d, giro, h, e}: ganham rua, chão plano e pouca mata.
+     O que já existia fica na mesma altura: a obra perde força perto dos lugares e das casas antigas. */
+  const bairros = [];
+  const foraDe = (q, x, z) => { const dx = x - q.x, dz = z - q.z, k = Math.cos(q.giro), s = Math.sin(q.giro), a = Math.max(Math.abs(dx * k - dz * s) - q.w / 2, 0), b = Math.max(Math.abs(dx * s + dz * k) - q.d / 2, 0); return Math.sqrt(a * a + b * b); };
+  const foraDosBairros = (x, z) => { let m = 99; for (const q of bairros) if (Math.abs(x - q.x) < q.R + 40 && Math.abs(z - q.z) < q.R + 40) m = Math.min(m, foraDe(q, x, z)); return m; };
+  const naCidade = (x, z) => dist2(x, z, MAPA.cidade.x, MAPA.cidade.z) < 22500 || foraDosBairros(x, z) < 3;
+  function amplia(ruas, quadras) {
+    velha = alt.slice(); const antigos = MAPA.lugares.slice(1), velhos = pedacos.flatMap(p => p.predios);
+    for (const v of ruas) { v.id = MAPA.vias.length; MAPA.vias.push(v); traca(v); }
+    for (const q of quadras) {
+      if (q.h === undefined) q.h = altura(q.x, q.z); q.R = Math.hypot(q.w, q.d) / 2; const e = q.e || 56, R = q.R + e, n = c => limita(Math.round((c + MEIO) / PASSO), 0, NG - 1), B = velhos.filter(b => Math.abs(b.y - q.h) > .04 && dist(b.x, b.z, q.x, q.z) < R + 26), L = antigos.filter(s => dist(s.x, s.z, q.x, q.z) < R + s.r0 + 28);
+      for (let j = n(q.z - R); j <= n(q.z + R); j++) for (let i = n(q.x - R); i <= n(q.x + R); i++) {
+        const x = i * PASSO - MEIO, z = j * PASSO - MEIO, d = foraDe(q, x, z); if (d >= e) continue; let w = 1 - suave(5, e, d); for (const s of L) w *= suave(s.r0, s.r0 + 28, dist(x, z, s.x, s.z)); for (const b of B) w *= suave(9, 26, dist(x, z, b.x, b.z)); const k = j * NG + i; alt[k] = mistura(alt[k], q.h, w);
+      }
+      bairros.push(q);
+    }
+    for (const b of velhos) b.y = altura(b.x, b.z);
+  }
+  /* prédio neste ponto, com folga m. Vale para o mapa todo, mesmo onde o pedaço não está carregado */
+  function predioNo(x, z, m = 0) {
+    const p = pedacoEm(x, z); if (!p) return null; for (let j = Math.max(0, p.j - 1); j <= Math.min(NP - 1, p.j + 1); j++) for (let i = Math.max(0, p.i - 1); i <= Math.min(NP - 1, p.i + 1); i++) for (const b of pedacos[j * NP + i].predios) { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.giro), s = Math.sin(b.giro); if (Math.abs(dx * c - dz * s) < b.w / 2 + m && Math.abs(dx * s + dz * c) < b.d / 2 + m) return b; } return null;
+  }
   const profundidade = (x, z) => dist2(x, z, MAPA.lago.x, MAPA.lago.z) < 40000 ? nivelAgua - altura(x, z) : -9;
 
   /* ---------- cores do chão e mata ---------- */
   function mata(x, z) {
     let d = suave(-.16, .3, Ruido.camadas(x / 230 + 90, z / 230 - 60, 3)) * .9 + .05; d = Math.max(d, suave(640, 740, Math.max(Math.abs(x), Math.abs(z))) * .8);
     for (const s of MAPA.lugares) { const q = s.limpo || s.r0; if (Math.abs(x - s.x) < q * 1.4 && Math.abs(z - s.z) < q * 1.4) d *= .03 + .97 * suave(q * .85, q * 1.3, dist(x, z, s.x, s.z)); }
-    for (const c of MAPA.campos) if (dentroCampo(c, x, z, 3)) d = 0;
+    for (const c of MAPA.campos) if (dentroCampo(c, x, z, 3)) d = 0; const fb = foraDosBairros(x, z); if (fb < 30) d *= .03 + .97 * suave(2, 30, fb);
     return d;
   }
   const dentroCampo = (c, x, z, f = 0) => { const dx = x - c.x, dz = z - c.z, k = Math.cos(c.giro), s = Math.sin(c.giro); return Math.abs(dx * k - dz * s) < c.w / 2 + f && Math.abs(dx * s + dz * k) < c.d / 2 + f; };
@@ -76,6 +97,7 @@ const Mundo = (() => {
     const terra = Ruido.camadas(x / 23 + 7, z / 23 - 3, 2); if (terra > .24) c = corMista(c, TINTA.poeira, limita((terra - .24) * 3, 0, .7));
     if (de < 4) c = corMista(TINTA.poeira, c, suave(-1, 4.5, de + n2 * 1.4));
     for (const s of MAPA.lugares) if (s.chao) { const d = dist(x, z, s.x, s.z); if (d < s.r0) c = corMista(c, s.chao, (1 - suave(s.r0 * .5, s.r0 * .95, d + n2 * 9)) * (s.forca || .6)); }
+    { const fb = foraDosBairros(x, z); if (fb < 16) c = corMista(c, 0xa08258, .62 * (1 - suave(0, 16, fb + n2 * 6))); }
     for (const f of MAPA.campos) if (dentroCampo(f, x, z)) c = corMista(TINTA.terra, c, .2);
     const p = profundidade(x, z); if (p > -2.2) c = corMista(TINTA.areia, c, suave(.2, 2.2, -p)); if (p > .1) c = corMista(TINTA.areia, 0x4a5a4a, limita(p * .5, 0, .9));
     return corClara(c, 1 + n2 * .09);
@@ -229,7 +251,7 @@ const Mundo = (() => {
     for (let i = 0; i < n; i++) {
       const x = p.x0 + r() * PED, z = p.z0 + r() * PED, t = r(), g = r() * TAU, e = r(); if (distEstrada(x, z) < .5 || profundidade(x, z) > -.35) continue; let fora = true;
       for (const b of casas) { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.giro), s = Math.sin(b.giro); if (Math.abs(dx * c - dz * s) < b.w / 2 + .4 && Math.abs(dx * s + dz * c) < b.d / 2 + .4) { fora = false; break; } } if (!fora) continue;
-      const cid = dist2(x, z, MAPA.cidade.x, MAPA.cidade.z) < 150 * 150; if (acasoDe(i, p.id, 8) > (cid ? .2 : .62 + Ruido.em(x / 17 + 9, z / 17) * 1.1)) continue;
+      const cid = naCidade(x, z); if (acasoDe(i, p.id, 8) > (cid ? .2 : .62 + Ruido.em(x / 17 + 9, z / 17) * 1.1)) continue;
       if (t > .965) M.carimba(MODELOS.flor, x, altura(x, z), z, g, .9 + e * .5, { tinta: [0xf4ecd8, 0xf0c040, 0xc878b0, 0xe8604a][Math.floor(e * 4)] }); else M.carimba(C[Math.floor(t * 4.14) % 4], x, altura(x, z), z, g, .7 + e * .75);
     }
   }
@@ -242,8 +264,8 @@ const Mundo = (() => {
 
   /* ---------- carregar e soltar ---------- */
   function* fazPerto(p) {
-    const M = RASC; M.n = 0; M.m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; M.pilha.length = 0; M.luz = 1; M.extra = 0; M.r = criaSorteio(p.id + 5);
-    const cols = [], copas = [], S = { portas: [], placas: [], interativos: [], moradores: [], colisor(c) { cols.push(c); }, porta(o) { this.portas.push(o); } };
+    const M = RASC, I = RASC_DENTRO; for (const m of [M, I]) { m.n = 0; m.m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; m.pilha.length = 0; m.luz = 1; m.extra = 0; m.r = criaSorteio(p.id + 5); }
+    const cols = [], copas = [], S = { dentro: I, portas: [], placas: [], interativos: [], moradores: [], colisor(c) { cols.push(c); }, porta(o) { this.portas.push(o); } };
     const copa = (md, x, y, z, e) => { const c = Sombras.copaDe(md); if (c) copas.push({ x, y, z, r: c.r * e, h: c.h * e }); };
     terreno(M, p, PASSO, false); vias(M, p, false); yield;
     for (const o of p.objetos) {
@@ -258,17 +280,18 @@ const Mundo = (() => {
     for (const b of p.predios) { constroiPredio(b, M, S); yield; }
     semeia(p, (md, x, z, g, e, r) => { M.carimba(md, x, altura(x, z) - .04, z, g, e); if (r) copa(md, x, altura(x, z), z, e); if (r) cols.push({ x, z, r: r * e, y0: altura(x, z) - 1, y1: altura(x, z) + 3 * e, arvore: true }); }); yield;
     for (const c of MAPA.campos) if (Math.abs(c.x - p.cx) < 110 && Math.abs(c.z - p.cz) < 110) plantacao(M, p, c);
-    capim(M, p); yield;
+    capim(M, p); yield; const gi = I.n ? geometriaDe(I) : null; if (gi) yield;
     const g = geometriaDe(M), ma = new THREE.Mesh(g, matMundo); ma.castShadow = ma.receiveShadow = true; ma.matrixAutoUpdate = false; cena.add(ma);
+    let mi = null; if (gi) { mi = new THREE.Mesh(gi, matMundo); mi.castShadow = mi.receiveShadow = true; mi.matrixAutoUpdate = false; mi.visible = p.dist < VE_DENTRO; cena.add(mi); }
     const L = S.placas.concat(p.placas.map(q => ({ ...q, y: q.y + altura(q.x, q.z) }))); let mp = null; if (L.length) { mp = new THREE.Mesh(Placas.malha(L), matPlacas); mp.receiveShadow = true; mp.matrixAutoUpdate = false; cena.add(mp); }
     for (const c of cols) poeColisor(c);
-    p.perto = { ma, mp, cols, copas, portas: S.portas, interativos: S.interativos, moradores: S.moradores, tris: M.n / 3 };
+    p.perto = { ma, mi, mp, cols, copas, portas: S.portas, interativos: S.interativos, moradores: S.moradores, tris: M.n / 3 };
     for (const d of S.portas) { const e = Mundo.estado.portas[d.id]; Object.assign(d, { hp: d.enrolar || d.ferro ? 520 : 260, hpMax: d.enrolar || d.ferro ? 520 : 260, barr: 0, quebrada: false, abre: 0 }, e || {}); if (d.quebrada) d.aberta = true; d.abre = d.aberta ? 1 : 0; d.pedaco = p; portas.set(d.id, d); colisorPorta(d); }
     portasSujas = true; if (p.longe) p.longe.visible = false; if (Mundo.aoCarregar) Mundo.aoCarregar(p);
   }
   function soltaPerto(p) {
     const q = p.perto; if (!q) return; if (Mundo.aoSoltar) Mundo.aoSoltar(p);
-    cena.remove(q.ma); q.ma.geometry.dispose(); if (q.mp) { cena.remove(q.mp); q.mp.geometry.dispose(); }
+    cena.remove(q.ma); q.ma.geometry.dispose(); if (q.mi) { cena.remove(q.mi); q.mi.geometry.dispose(); } if (q.mp) { cena.remove(q.mp); q.mp.geometry.dispose(); }
     for (const c of q.cols) tiraColisor(c); for (const d of q.portas) { if (d.col) tiraColisor(d.col); portas.delete(d.id); } portasSujas = true; p.perto = null; if (p.longe) p.longe.visible = true;
   }
   function plantacao(M, p, c) {
@@ -280,8 +303,8 @@ const Mundo = (() => {
     terreno(M, p, 8, true); vias(M, p, true);
     for (const o of p.objetos) if (o.longe && Mundo.estado.fora[o.id] !== 1) desenhaObjeto(M, o, o.ya !== undefined ? o.ya : altura(o.x, o.z) + (o.y || 0), true);
     for (const b of p.predios) {
-      M.empurra().mover(b.x, b.y, b.z).girarY(b.giro).caixa(0, -.5, 0, b.w, b.h + .5 + (b.telhado === 'laje' ? .5 : 0), b.d, b.fora, { ao: .8, c: { py: 0x9a958a } });
-      if (b.telhado !== 'laje') { const vira = b.d > b.w, w = (vira ? b.d : b.w) / 2 + .5, d = (vira ? b.w : b.d) / 2 + .5, y = b.h - .1, h = y + b.alt; M.empurra(); if (vira) M.girarY(Math.PI / 2); M.quad(-w, y, d, w, y, d, w, h, 0, -w, h, 0, b.telha, .95); M.quad(w, y, -d, -w, y, -d, -w, h, 0, w, h, 0, b.telha, .95); M.tri(w, y, d, w, y, -d, w, h, 0, b.fora); M.tri(-w, y, -d, -w, y, d, -w, h, 0, b.fora); M.solta(); } M.solta();
+      M.empurra().mover(b.x, b.y, b.z).girarY(b.giro).caixa(0, -.5, 0, b.w, b.h + .5 + (b.telhado === 'laje' && !b.andares ? .5 : 0), b.d, b.fora, { ao: .8, c: { py: 0x9a958a } });
+      if (b.andares) fazAndares(M, b, true); if (b.telhado !== 'laje') { const vira = b.d > b.w, w = (vira ? b.d : b.w) / 2 + .5, d = (vira ? b.w : b.d) / 2 + .5, y = topoDe(b) - .1, h = y + b.alt; M.empurra(); if (vira) M.girarY(Math.PI / 2); M.quad(-w, y, d, w, y, d, w, h, 0, -w, h, 0, b.telha, .95); M.quad(w, y, -d, -w, y, -d, -w, h, 0, w, h, 0, b.telha, .95); M.tri(w, y, d, w, y, -d, w, h, 0, b.fora); M.tri(-w, y, -d, -w, y, d, -w, h, 0, b.fora); M.solta(); } M.solta();
     }
     semeia(p, (md, x, z, g, e, r, lg, cor) => { if (lg) M.carimba(lg, x, altura(x, z), z, g, e, { tinta: cor }); });
     for (const c of MAPA.campos) if (dentroCampo(c, p.cx, p.cz, 60)) for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const x = p.x0 + (i + .5) * 8, z = p.z0 + (j + .5) * 8; if (dentroCampo(c, x, z, 2)) M.caixa(x, altura(x, z), z, 8, 1.7, 8, 0x9a9a4a, { ao: .55 }); }
@@ -296,7 +319,7 @@ const Mundo = (() => {
     const R = Q.perto * PED, L = Q.longe * PED; let melhor = null, md = 1e9, ml = null, mld = 1e9;
     for (const p of pedacos) {
       const dx = Math.max(Math.abs(px - p.cx) - PED / 2, 0), dz = Math.max(Math.abs(pz - p.cz) - PED / 2, 0), d = Math.sqrt(dx * dx + dz * dz); p.dist = d;
-      if (p.perto) { if (d > R + 26) soltaPerto(p); } else if (d < R && p !== alvoG && d < md) { md = d; melhor = p; }
+      if (p.perto) { if (d > R + 26) soltaPerto(p); else if (p.perto.mi) p.perto.mi.visible = d < VE_DENTRO; } else if (d < R && p !== alvoG && d < md) { md = d; melhor = p; }
       if (!p.longe) { if (d < L && d < mld) { mld = d; ml = p; } } else { p.longe.visible = !p.perto && d < L + 40; if (d > L + 260) { cena.remove(p.longe); p.longe.geometry.dispose(); p.longe = null; } }
     }
     if (tudo) {   // na abertura e ao se teletransportar: carrega o necessário de uma vez
@@ -366,7 +389,7 @@ const Mundo = (() => {
   }
 
   return {
-    LADO, MEIO, PED, NP, pedacos, portas, grade, CEL, NC, estado: { portas: {}, fora: {} }, superficie, apagaLonge, monta, atualiza, recarrega, soltaTudo, faltaLonge, fazLonge, altura, aplaina, distEstrada, profundidade, mata, corChao, resolve, toque, piso, raio, visao, poeColisor, tiraColisor, celula, pedacoEm, predioEm, abrePorta, reforcaPorta, danoPorta, colisorPorta, desenhaPortas, dentroCampo, raioLago,
+    LADO, MEIO, PED, NP, pedacos, portas, grade, CEL, NC, estado: { portas: {}, fora: {} }, superficie, apagaLonge, monta, atualiza, recarrega, soltaTudo, faltaLonge, fazLonge, altura, alturaVelha, aplaina, amplia, naCidade, foraDosBairros, predioNo, distEstrada, profundidade, mata, corChao, resolve, toque, piso, raio, visao, poeColisor, tiraColisor, celula, pedacoEm, predioEm, abrePorta, reforcaPorta, danoPorta, colisorPorta, desenhaPortas, dentroCampo, raioLago,
     get nivelAgua() { return nivelAgua; }, get material() { return matMundo; }, sujaPortas() { portasSujas = true; }, aoCarregar: null, aoSoltar: null, get tris() { let t = 0; for (const p of pedacos) if (p.perto) t += p.perto.tris; return t; },
   };
 })();

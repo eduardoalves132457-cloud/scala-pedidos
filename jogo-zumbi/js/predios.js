@@ -22,8 +22,15 @@ const Placas = (() => {
     ['EXÉRCITO: PARE', 0x59613e, 0xf0e6c0], ['REPRESA  →', 0x2f6a4a, 0xf4f4ec], ['SANTA AURORA  ↑', 0x2f6a4a, 0xf4f4ec], ['SEM SAÍDA', 0xd8a82e, 0x241c10],
     ['!MORTOS AÍ DENTRO', 0, 0xb8281c], ['!ELES OUVEM', 0, 0x241f1c], ['!VOLTO LOGO, MÃE', 0, 0x2f4a80], ['!SÓ SAIA DE DIA', 0, 0xb8281c],
     ['!TEM ÁGUA NO POÇO', 0, 0x2f4a80], ['!NÃO ABRA', 0, 0x241f1c], ['!FAÇA SILÊNCIO', 0, 0xb8281c], ['!AINDA ESTAMOS VIVOS', 0, 0x2f6a4a],
+    /* bairros novos: textos entram sempre no fim, porque o número de cada um fica guardado nos prédios */
+    ['EDIFÍCIO AURORA', 0xe8e2d2, 0x3a4a54], ['EDIFÍCIO SÃO JORGE', 0x3a4a54, 0xe8dcb8], ['HOTEL AVENIDA', 0x7a2430, 0xf4e2b0], ['BANCO DO VALE', 0x2a4a7a, 0xf0ecd8],
+    ['SUPERMERCADO', 0xc8402c, 0xf8f0d8], ['ACADEMIA', 0x24282c, 0xe8c030], ['PET SHOP', 0x5fa3a8, 0xf8f4e4], ['MÓVEIS SILVA', 0xb8783a, 0xf8ecd0],
+    ['CELULARES', 0x6a3a8a, 0xf4ecf8], ['SORVETERIA', 0xf0b8c0, 0x7a2a4a], ['RESTAURANTE', 0xa83a28, 0xf8ecc8], ['CLÍNICA', 0xf0f4f0, 0x2f8a7a],
+    ['BLOCO A', 0xe8e0cc, 0x2f5a80], ['BLOCO B', 0xe8e0cc, 0xa83a28], ['BLOCO C', 0xe8e0cc, 0x3f7a4a], ['BLOCO D', 0xe8e0cc, 0x8a5a2a],
+    ['CONJUNTO BOA ESPERANÇA', 0x2f6a4a, 0xf4f0dc], ['BORRACHARIA', 0x2a2c30, 0xf0d060], ['POUSADA', 0x3f6f80, 0xf4ecd0], ['ARMAZÉM', 0x8a4a30, 0xf4e4c0],
+    ['!SOMOS 4 NO BLOCO B', 0, 0x2f4a80], ['!A AVENIDA É DELES', 0, 0xb8281c], ['!NÃO SUBA', 0, 0x241f1c], ['!SOCORRO', 0, 0xb8281c],
   ];
-  const COL = 4, LIN = 9, LC = 512, AC = 112; let textura;
+  const COL = 4, LIN = 15, LC = 512, AC = 112; let textura;
   const hex = c => '#' + c.toString(16).padStart(6, '0');
   function desenha() {
     const c = document.createElement('canvas'); c.width = COL * LC; c.height = LIN * AC; const x = c.getContext('2d');
@@ -236,6 +243,59 @@ function fazTelhado(M, w, d, y, alt, tipo, cor, corOitao, beiral = .55) {
   M.caixa(0, y0 + alt - .06, 0, cx * 2 + .1, .13, .26, corClara(cor, .85), { base: true }); M.solta();
 }
 
+/* ---------- andares de cima: só a fachada, ninguém entra. De longe é a mesma conta com menos peças ---------- */
+const PE_DIR = 2.9, VIDRO = [0x25343c, 0x2f444e, 0x3d5863, 0x1b252a, 0x30434a], PANO = [0xb5ad98, 0xa08a7e, 0x8a9698, 0x8f8672, 0x94a088], CIMENTO = 0x9a958c;
+const soleira = b => b.h + (b.telhado !== 'laje' ? .1 : b.placa !== undefined ? b.platibanda || .55 : .28), topoDe = b => b.andares ? soleira(b) + b.andares * PE_DIR : b.h;
+function fazAndares(M, b, longe) {
+  const n = b.andares, y0 = soleira(b), topo = topoDe(b), W = b.w / 2, D = b.d / 2, F = b.fachada || 'comum', s = b.sem, PI = Math.PI, faixa = corClara(b.fora, .8), e = longe ? .14 : .03, tijolo = F === 'tijolo', guarda = F === 'varanda' ? [0xd8d4c8, b.barra, 0x4a5054][Math.floor(acasoDe(s, 41) * 3)] : 0xd8d4c8, det = Q.perto < 1.6 ? 1 : 4;   // det: até que andar vão os detalhes pequenos
+  M.extra = 3;
+  if (F === 'obra') {   // prédio que parou no esqueleto
+    for (let k = 0; k <= n; k++) { const y = y0 + k * PE_DIR; M.caixa(0, y - .2, 0, b.w, .22, b.d, CIMENTO, { base: true }); if (k === n) { for (const x of [-W + .3, 0, W - .3]) for (const z of [-D + .3, D - .3]) for (const q of [-.1, .1]) M.caixa(x + q, y, z + q, .03, 1.1, .03, 0x8a4a30, { sem: 'C' }); break; }
+      for (const x of [-W + .25, -W / 3, W / 3, W - .25]) for (const z of [-D + .25, D - .25]) M.caixa(x, y, z, .34, PE_DIR - .2, .34, CIMENTO, { sem: 'C' });
+      for (let q = 0; q < 4; q++) if (acasoDe(s, k, q + 50) < .62 - k * .09) { const L = q < 2 ? b.w : b.d, Z = (q < 2 ? D : W) - .3, a = [0, PI, PI / 2, -PI / 2][q], w = L * (.34 + acasoDe(s, k, q + 60) * .5), x = (L - w) * (acasoDe(s, k, q + 70) - .5) * .9; M.empurra().girarY(a).caixa(x, y, Z, w, acasoDe(s, k, q + 80) < .5 ? PE_DIR - .2 : 1.5, .16, 0xb8643e).solta(); } }
+    M.extra = 0; return;
+  }
+  M.caixa(0, b.h, 0, b.w, topo - b.h, b.d, b.fora, { ao: .92, sem: 'C' });
+  if (F !== 'casa') for (let k = 0; k <= n; k++) M.caixa(0, y0 + k * PE_DIR - .12, 0, b.w + .16, .2, b.d + .16, tijolo ? CIMENTO : faixa, { sem: longe ? 'C' : '', base: !longe && k > 0 });
+  /* o que se vê em cada janela sai do sorteio do prédio: vidro, cortina, breu, tábua ou uma luz acesa */
+  const janela = (x, y, w, h, Z, t, fino) => {
+    const luz = t < .05 ? 255 : 0, cor = luz ? 0x8a5f2c : t < .22 ? PANO[Math.floor(t * 97) % 5] : t < .37 ? 0x0d1012 : t < .4 ? 0x7a5c3c : VIDRO[Math.floor(t * 89) % 5]; M.extra = luz; M.quad(x - w / 2, y, Z + e, x + w / 2, y, Z + e, x + w / 2, y + h, Z + e, x - w / 2, y + h, Z + e, cor, luz ? 1 : .82, luz ? 1 : 1.12); M.extra = 3;
+    if (t > .955) M.quad(x - w * .6, y + h - .1, Z + e * .8, x + w * .6, y + h - .1, Z + e * .8, x + w * .4, y + h + 1.15, Z + e * .8, x - w * .4, y + h + 1.15, Z + e * .8, 0x1d1b19, 1, 1.5);
+    if (longe) return; if (acasoDe(s, Math.round(x * 9 + y * 41), 6) < .1) M.caixa(x + w * .2, y - .72, Z + .24, .78, .52, .42, 0xd8d6cc, { base: true, sem: 'T', c: { pz: 0x8a8e8c } });
+    if (w > .8 && cor !== 0x7a5c3c) M.quad(x - .025, y, Z + .05, x + .025, y, Z + .05, x + .025, y + h, Z + .05, x - .025, y + h, Z + .05, 0xc8c4b8); if (!fino) M.caixa(x, y - .08, Z + .05, w + .22, .08, .18, tijolo ? CIMENTO : 0xd2ccba, { base: true, sem: 'TDE' });
+  };
+  for (let q = 0; q < 4; q++) {
+    const frente = q === 0, L = q < 2 ? b.w : b.d, Z = q < 2 ? D : W, cega = q > 1 && F !== 'fita' && F !== 'casa' && acasoDe(s, q, 61) < .3, nb = Math.max(1, Math.round((L - .5) / (F === 'fita' ? 2.2 : F === 'casa' ? 3.6 : 3))), v = L / nb; M.empurra().girarY([0, PI, PI / 2, -PI / 2][q]);
+    if (tijolo) for (let c = 0; c <= nb; c += longe ? nb : 1) M.caixa(limita(-L / 2 + c * v, -L / 2 + .16, L / 2 - .16), y0, Z, .3, topo - y0, .12, CIMENTO, { sem: 'C' });
+    if (cega) { if (acasoDe(s, q, 62) < .6) M.quad(-L * .16, y0 + .1, Z + e, L * .16, y0 + .1, Z + e, L * .16, topo - .1, Z + e, -L * .16, topo - .1, Z + e, b.barra, .95, 1.08); M.solta(); continue; }
+    const escada = F === 'popular' && q < 2 && nb % 2 === 1 ? (nb - 1) / 2 : -1, par = acasoDe(s, 42) < .5 ? 0 : 1;
+    for (let k = 0; k < n; k++) {
+      const y = y0 + k * PE_DIR, fino = k >= det;
+      if (F === 'fita') { for (let c = 0; c < nb; c++) janela(-L / 2 + (c + .5) * v, y + .8, v * (longe ? .96 : .92), 1.55, Z, .3 + acasoDe(s, k * 31 + c, q + 7) * .7 - (acasoDe(s, k * 7 + c, q + 90) < .035 ? 1 : 0), true); if (!longe) for (let c = 0; c <= nb; c++) M.caixa(-L / 2 + c * v, y + .8, Z + .03, .09, 1.55, .1, faixa, { sem: fino ? 'TCDE' : 'TC' }); continue; }
+      for (let c = 0; c < nb; c++) {
+        const x = -L / 2 + (c + .5) * v, t = acasoDe(s, k * 31 + c, q + 7), w = Math.min(v - .7, F === 'casa' ? 1.35 : 1.6);
+        if (c === escada) { M.caixa(x, y + .1, Z, Math.min(1.9, v * .7), PE_DIR - .3, .14, b.barra, { sem: 'TC' }); if (!longe && !fino) for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) M.quad(x - .62 + i * .5, y + .4 + j * .55, Z + .085, x - .38 + i * .5, y + .4 + j * .55, Z + .085, x - .38 + i * .5, y + .72 + j * .55, Z + .085, x - .62 + i * .5, y + .72 + j * .55, Z + .085, 0x20242a); continue; }
+        if (q < 2 && (F === 'varanda' && c % 2 === par || F === 'casa' && frente && c === par % nb && acasoDe(s, 43) < .6)) {
+          const vw = Math.min(v - .3, 2.9); janela(x, y + .06, vw * .74, 2.1, Z, t < .05 ? t : .3 + t * .65, true);
+          if (longe) M.caixa(x, y - .12, Z + .55, vw, 1.08, 1.1, guarda, { base: true, sem: 'T' }); else { M.caixa(x, y - .12, Z + .56, vw, .16, 1.14, faixa, { base: true, sem: 'T' }); M.caixa(x, y + .04, Z + 1.09, vw, .92, .06, guarda, { sem: 'DE' }); for (const l of [-1, 1]) M.caixa(x + l * (vw / 2 - .03), y + .04, Z + .55, .06, .92, 1.08, guarda, { sem: 'FT' }); }
+          const p = acasoDe(s, k * 13 + c, 44); if (p < .09) { const zp = Z + (longe ? 1.24 : 1.14); M.extra = 0; M.quad(x - .7, y - .75, zp, x + .7, y - .75, zp, x + .7, y + .98, zp, x - .7, y + .98, zp, 0xe6e0d0); M.quad(x - .5, y + .05, zp + .02, x + .5, y + .05, zp + .02, x + .5, y + .3, zp + .02, x - .5, y + .3, zp + .02, 0xb8281c); M.extra = 3; } else if (p < .3 && !longe) M.carimba(MODELOS.arbustos[Math.floor(p * 50) % 3], x + (p < .2 ? -.8 : .8), y + .04, Z + .75, p * 40, .42);
+          continue;
+        }
+        if (tijolo && t > .8) continue; const ban = F !== 'casa' && c % 3 === 2 && q > 0; janela(x, y + (ban ? 1.35 : .95), ban ? .7 : w, ban ? .7 : 1.25, Z, t, fino);
+        if (F === 'casa' && !longe && t < .75) for (const l of [-1, 1]) M.caixa(x + l * (w / 2 + .3), y + .95, Z + .04, .54, 1.25, .05, b.porta, { sem: 'T' });
+      }
+    }
+    M.solta();
+  }
+  if (b.telhado === 'laje') {   // topo: mureta, casa de máquinas, caixa-d'água, antena
+    const p = .85; M.caixa(0, topo - .05, 0, b.w, .1, b.d, 0x8f8a80, { sem: 'FTDE' }); for (const l of [-1, 1]) { M.caixa(0, topo, l * (D - .08), b.w, p, .16, b.fora); M.caixa(l * (W - .08), topo, 0, .16, p, b.d - .32, b.fora); }
+    if (n > 3) { const w = Math.min(4.6, b.w * .36), d = Math.min(4, b.d * .34), x = (acasoDe(s, 45) - .5) * b.w * .3, z = -D * .2; M.caixa(x, topo, z, w, 2.7, d, faixa); M.caixa(x, topo + 2.7, z, w + .4, .16, d + .4, CIMENTO, { base: true }); if (!longe) { M.quad(x - .45, topo + .1, z + d / 2 + .02, x + .45, topo + .1, z + d / 2 + .02, x + .45, topo + 2.1, z + d / 2 + .02, x - .45, topo + 2.1, z + d / 2 + .02, 0x5a6468); M.carimba(MODELOS.caixaDagua, x, topo + 2.86, z, 0, 1.25); } else M.caixa(x, topo + 2.86, z, 1.7, 1.2, 1.7, 0x3f78a0);
+      if (n > 7) { M.caixa(x + w * .3, topo + 2.8, z, .12, 5.4, .12, 0xb8b4ac, { sem: 'C' }); M.extra = 255; M.caixa(x + w * .3, topo + 8.1, z, .26, .26, .26, 0xff2c1c, { base: true }); M.extra = 3; } }
+    else { if (acasoDe(s, 3) < .7) M.carimba(MODELOS.caixaDagua, W * .4, topo + .05, -D * .35, 0, .95); if (!longe && acasoDe(s, 4) < .5) M.carimba(MODELOS.parabolica, -W * .45, topo + .05, 0, acasoDe(s, 5) * 6); }
+  }
+  M.extra = 0;
+}
+
 /* ---------- construção: escreve na malha M e devolve colisores, portas, recipientes ---------- */
 function constroiPredio(b, M, S) {
   const P = Planta.de(b), c = Math.cos(b.giro), s = Math.sin(b.giro), H = b.h, mundo = (x, z) => [b.x + x * c + z * s, b.z - x * s + z * c];
@@ -275,7 +335,10 @@ function constroiPredio(b, M, S) {
   M.quad(-W, H - .02, -D, W, H - .02, -D, W, H - .02, D, -W, H - .02, D, 0xd0c8b4, 1.2);
   M.luz = 1; col(0, 0, b.w, b.d, -.3, PISO_ALT, { piso: true });
   { const f = b.fundo || .5; M.caixa(0, -f, 0, b.w + .3, f + PISO_ALT - .02, b.d + .3, 0x9a9384, { ao: .7 }); }
-  if (b.telhado === 'laje') {
+  if (b.andares) {   // prédio e sobrado: a fachada de cima, a faixa do letreiro e a marquise
+    const topo = topoDe(b); fazAndares(M, b, false); M.extra = 3; col(0, 0, b.w, b.d, H, H + .3, { teto: true }); col(0, 0, b.w, b.d, H + .3, topo);
+    if (b.telhado === 'laje') { if (b.placa !== undefined) M.caixa(0, H + .02, D, b.w + .02, (b.platibanda || .55) - .1, .05, barra, { base: true }); if (b.planta0 !== 'casa' && b.fachada !== 'obra') M.caixa(0, H - .2, D + .62, b.w * (b.planta0 === 'comercio' ? 1 : .36), .14, 1.2, CIMENTO, { base: true }); } else { fazTelhado(M, b.w, b.d, topo, b.alt, b.telhado, b.telha, fora); col(0, 0, b.w + .8, b.d + .8, topo, topo + b.alt * .55, { teto: true }); }
+  } else if (b.telhado === 'laje') {
     M.caixa(0, H - .02, 0, b.w, .16, b.d, 0x9a958a, { sem: 'FTDE' }); const p = b.platibanda || .55;
     M.caixa(0, H, D - .1, b.w, p, .2, fora); M.caixa(0, H, -D + .1, b.w, .4, .2, fora); M.caixa(W - .1, H, 0, .2, .4, b.d - .4, fora); M.caixa(-W + .1, H, 0, .2, .4, b.d - .4, fora);
     M.caixa(0, H + p, D - .1, b.w + .1, .07, .3, barra, { base: true });
@@ -287,17 +350,16 @@ function constroiPredio(b, M, S) {
     col(0, 0, b.w + .8, b.d + .8, H, H + b.alt * .55, { teto: true });
   }
   if (b.varanda) { const v = 2.1; M.caixa(0, H - .32, D + v / 2, b.w * .8, .1, v + .3, b.telha, { base: true }); for (const x of [-b.w * .38, b.w * .38]) { M.caixa(x, 0, D + v - .1, .16, H - .32, .16, 0xe6e0d0); col(x, D + v - .1, .2, .2, 0, H); } M.caixa(0, -.4, D + v / 2 + .1, b.w * .8, .4 + PISO_ALT, v, 0xa89a88, { ao: .7 }); col(0, D + v / 2 + .1, b.w * .8, v, -.3, PISO_ALT, { piso: true }); }
-  /* sobrado: andar de cima fechado, só visual */
   if (b.placa !== undefined) { const [X, Z] = mundo(0, D + .04), h = Math.min(1.15, (b.platibanda || .8) - .06), y = b.telhado === 'laje' ? H + (b.platibanda || .55) / 2 : H - .5; S.placas.push({ x: X, y: b.y + y, z: Z, giro: b.giro, w: Math.min(b.w * .86, h * 5.6), h, i: b.placa }); }
   if (acasoDe(b.sem, 8) < .3 && b.planta0 !== 'igreja') { const l = acasoDe(b.sem, 81) < .5 ? 1 : -1, [X, Z] = mundo(l * (W + .115), acasoDe(b.sem, 82) * 2 - 1); S.placas.push({ x: X, y: b.y + 1.5, z: Z, giro: b.giro + l * Math.PI / 2, w: 3.4, h: .74, i: Placas.PIXOS[Math.floor(acasoDe(b.sem, 83) * Placas.PIXOS.length)] }); }
   /* móveis */
-  M.luz = LUZ_DENTRO * 1.12; let nr = 0;
+  const I = S.dentro || M; if (I !== M) I.empurra().mover(b.x, b.y, b.z).girarY(b.giro); I.extra = 3; I.luz = LUZ_DENTRO * 1.12; let nr = 0;   // os móveis vão numa malha à parte, que só aparece de perto
   for (const m of P.moveis) {
-    const F = MOVEIS[m.n]; M.carimba(F.md, m.x, PISO_ALT, m.z, m.giro);
+    const F = MOVEIS[m.n]; I.carimba(F.md, m.x, PISO_ALT, m.z, m.giro);
     const [X, Z] = mundo(m.x, m.z), g = b.giro + m.giro; S.colisor({ x: X, z: Z, hw: F.w / 2 - .03, hd: F.d / 2 - .03, c: Math.cos(g), s: Math.sin(g), y0: b.y + (m.n === 'lousa' ? .8 : 0), y1: b.y + PISO_ALT + F.h, movel: true });
     if (F.guarda) S.interativos.push({ tipo: 'saque', id: b.id + ':r' + nr++, x: X, y: b.y + Math.min(F.h, 1.1), z: Z, tabela: F.guarda, nome: NOME_MOVEL[m.n] || NOME_MOVEL_EXTRA[m.n] || 'Móvel', fx: Math.sin(g), fz: Math.cos(g), prof: F.d / 2, nivel: b.nivel || 1 });
   }
-  M.luz = 1; M.extra = 0; M.solta();
+  I.luz = 1; I.extra = 0; if (I !== M) I.solta(); M.luz = 1; M.extra = 0; M.solta();
   for (const z of P.zumbis) { const [X, Z] = mundo(z[0], z[1]); S.moradores.push([X, Z, b]); }
 }
 const NOME_MOVEL = {

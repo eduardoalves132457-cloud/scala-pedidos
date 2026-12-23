@@ -323,21 +323,21 @@ const Zumbis = (() => {
 
   /* ---------- quem mora em cada pedaço do mapa ---------- */
   function lugarDe(p) { let m = null, md = 1e9; for (const l of MAPA.lugares) { const d = dist(p.cx, p.cz, l.x, l.z); if (d < l.r0 * .9 + 42 && d < md) { md = d; m = l; } } return m; }
-  const popDe = i => { const p = Mundo.pedacos[i]; if (p.pop === undefined) { const l = lugarDe(p); p.lugar = l; p.pop = (l ? l.pop : .55 + acasoDe(i, 5, 9) * .7) * 1.6; } return p.pop; };
+  const popDe = i => { const p = Mundo.pedacos[i]; if (p.pop === undefined) { const l = lugarDe(p); p.lugar = l; p.pop = (l ? l.pop : .55 + acasoDe(i, 5, 9) * .7) * 2.6; } return p.pop; };
   function sorteiaTipo(l) {
     const d = Ceu.est.dia, r = Math.random(); if (l && l.militar) return r < .5 ? 'soldado' : r < .5 + Math.min(.2, d * .02) ? 'corredor' : r > .97 && d > 3 ? 'bruto' : r > .92 && d > 2 ? 'cuspidor' : 'errante';
     let a = 0; const t = (p, n) => (a += p, r < a ? n : ''); return t(.06, 'rastejante') || d >= 2 && t(Math.min(.24, .03 + (d - 1) * .04), 'corredor') || d >= 2 && t(.022, 'cao') || d >= 3 && t(.035, 'gritador') || d >= 3 && t(.035, 'saltador') || d >= 4 && t(.035, 'cuspidor') || d >= 5 && t(.04, 'inchado') || d >= 6 && t(.02, 'bruto') || 'errante';
   }
   function habita(p) {   // chamado quando um pedaço carrega: só sorteia; quem está perto ganha vida depois
-    const n0 = popDe(p.id) * (EST.povo[p.id] === undefined ? 1 : EST.povo[p.id]) * (1 + Math.min(.8, (Ceu.est.dia - 1) * .055)), n = Math.floor(n0) + (Math.random() < n0 % 1 ? 1 : 0), L = p.hab = []; const mor = (p.perto.moradores || []).slice();
+    const n0 = popDe(p.id) * (EST.povo[p.id] === undefined ? 1 : EST.povo[p.id]) * (.88 + Math.min(.92, (Ceu.est.dia - 1) * .07)) * (p.lugar && p.lugar.cheia ? Math.min(1, .35 + Ceu.est.dia * .22) : 1), n = Math.floor(n0) + (Math.random() < n0 % 1 ? 1 : 0), L = p.hab = []; const mor = (p.perto.moradores || []).slice();
     for (let i = 0; i < n; i++) {
-      let x, z, dentro = false; if (mor.length && Math.random() < .42) { const m = mor.splice(Math.floor(Math.random() * mor.length), 1)[0]; x = m[0]; z = m[1]; dentro = true; } else { let ok = false; for (let t = 0; t < 8 && !ok; t++) { x = p.x0 + Math.random() * 64; z = p.z0 + Math.random() * 64; ok = !Mundo.predioEm(x, z) && Mundo.profundidade(x, z) < 0; } if (!ok) continue; O.x = x; O.z = z; Mundo.resolve(O, .4, Mundo.altura(x, z)); x = O.x; z = O.z; } if (dist(x, z, MAPA.inicio.x, MAPA.inicio.z) < 26 && Ceu.est.dia === 1) continue;
+      let x, z, dentro = false; if (mor.length && Math.random() < .36) { const m = mor.splice(Math.floor(Math.random() * mor.length), 1)[0]; x = m[0]; z = m[1]; dentro = true; } else { let ok = false; const rua = p.lugar && Math.random() < .8; for (let t = 0; t < 22 && !ok; t++) { x = p.x0 + Math.random() * 64; z = p.z0 + Math.random() * 64; ok = (!rua || t > 14 || Mundo.distEstrada(x, z) < 2) && !Mundo.predioNo(x, z, .4) && Mundo.profundidade(x, z) < 0; } if (!ok) continue; O.x = x; O.z = z; Mundo.resolve(O, .4, Mundo.altura(x, z)); x = O.x; z = O.z; } if (dist(x, z, MAPA.inicio.x, MAPA.inicio.z) < 26 && Ceu.est.dia === 1) continue;
       const tipo = sorteiaTipo(p.lugar), chapeu = p.lugar && /Fazenda|Sítio|Vila|Rancho/.test(p.lugar.nome); L.push({ x, z, dentro, tipo, chapeu, come: !dentro && tipo === 'errante' && Math.random() < .12 }); if (tipo === 'cao') for (let k = acasoInt(1, 2); k > 0; k--) L.push({ x: x + acaso(-2, 2), z: z + acaso(-2, 2), dentro, tipo });
     }
   }
   let atv = 0;
   function acorda(dt) {
-    atv -= dt; if (atv > 0) return; atv = .4; let vivos = 0; for (const z of lista) if (!z.morto) vivos++; const teto = Math.round(Q.zumbis * (Ceu.noite() ? .55 : .85)), F = [];
+    atv -= dt; if (atv > 0) return; atv = .4; let vivos = 0; for (const z of lista) if (!z.morto) vivos++; const teto = Math.round(Q.zumbis * (Ceu.noite() ? Math.min(.55, .31 + Ceu.est.dia * .04) : .85)), F = [];
     for (const p of Mundo.pedacos) if (p.perto && p.hab && p.dist < 82) for (const h of p.hab) { const d = dist(h.x, h.z, jog.x, jog.z); if (d < 78) F.push([d, p, h]); }
     if (F.length) { F.sort((a, b) => a[0] - b[0]); for (const [, p, h] of F) { if (vivos >= teto) break; p.hab.splice(p.hab.indexOf(h), 1); const z = cria(h.tipo, h.x, h.z, { pedaco: p.id, dentro: h.dentro, chapeu: h.chapeu, come: h.come }); if (h.come) Efeitos.marca(z.x + Math.sin(z.giro) * .6, z.y, z.z + Math.cos(z.giro) * .6, .7); vivos++; } }
     /* longe e distraído volta a dormir no pedaço dele; horda perdida some */
@@ -364,7 +364,7 @@ const Zumbis = (() => {
 /* ---------- a noite ---------- */
 const Hordas = (() => {
   let fila = [], filaT = 0;
-  const ondas = d => Math.min(6, 2 + Math.floor((d - 1) / 2)), tamanho = d => Math.round((8 + 2.7 * d) * (d % 5 === 0 ? 1.7 : 1));
+  const ondas = d => Math.min(6, 2 + Math.floor((d - 1) / 2)), tamanho = d => Math.round((9 + 4.2 * d) * (d % 5 === 0 ? 1.7 : 1));
   function comeca() { const d = Ceu.est.dia, n = ondas(d); EST.noite = { dia: d, i: 0, h: Array.from({ length: n }, (_, k) => 19.8 + (k + .15) * (8.2 / n)), sangue: d % 5 === 0 }; UI.faixa(EST.noite.sangue ? 'Lua de sangue' : 'Anoiteceu', EST.noite.sangue ? 'Eles vêm em dobro, e um colosso vem junto.' : d === 1 ? 'Eles ficam mais atentos no escuro. Feche as portas.' : plural(n, 'onda a caminho', 'ondas a caminho') + '. Aguente até as 5h30.', EST.noite.sangue ? 'ruim' : ''); Som.toca('alerta'); }
   function lugar(r0, r1, ang) { for (let t = 0; t < 30; t++) { const a = ang === undefined || t > 14 ? Math.random() * TAU : ang + acaso(-.5, .5), r = acaso(r0, r1), x = limita(jog.x + Math.sin(a) * r, -780, 780), z = limita(jog.z + Math.cos(a) * r, -780, 780); if (Mundo.predioEm(x, z) || Mundo.profundidade(x, z) > .2 || !Nav.livre(x, z) || !Nav.alcanca(x, z)) continue; const o = { x, z }; Mundo.resolve(o, .4, Mundo.altura(x, z)); if (dist(o.x, o.z, x, z) > .8) continue; return o; } return null; }
   function tipo(d) { const r = Math.random(); let a = 0; const t = (p, n) => (a += p, r < a ? n : ''); return d >= 2 && t(Math.min(.32, .1 + d * .03), 'corredor') || t(.05, 'rastejante') || d >= 3 && t(.03, 'gritador') || d >= 3 && t(.05, 'cao') || d >= 4 && t(.05, 'saltador') || d >= 4 && t(.06, 'soldado') || d >= 5 && t(.05, 'cuspidor') || d >= 5 && t(.05, 'inchado') || 'errante'; }
@@ -374,7 +374,7 @@ const Hordas = (() => {
     const x = jog.x + Math.sin(ang) * 40, z = jog.z + Math.cos(ang) * 40; Som.toca('grito', { x, z, al: 90, v: .8, r: .8 }); Som.toca('gemido3', { x, z, al: 90, em: .7 }); Som.toca('gemido4', { x, z, al: 90, em: 1.3 }); UI.rumo(ang, 'Vêm vindo do ' + rosa(ang)); EST.conta.ondas++;
   }
   const rosa = a => ['sul', 'sudeste', 'leste', 'nordeste', 'norte', 'noroeste', 'oeste', 'sudoeste'][Math.round((((a % TAU) + TAU) % TAU) / (TAU / 8)) % 8];
-  function reforco(z) { if (EST.reforcoT > EST.tempo) return; EST.reforcoT = EST.tempo + 45; const n = 4 + Math.floor(Ceu.est.dia / 2); for (let i = 0; i < Math.min(12, n); i++) fila.push({ tipo: Math.random() < .3 ? 'corredor' : 'errante', ang: Math.atan2(z.x - jog.x, z.z - jog.z) }); UI.aviso('O gritador chamou mais deles.', 'ruim'); }
+  function reforco(z) { if (EST.reforcoT > EST.tempo) return; EST.reforcoT = EST.tempo + 45; const n = 6 + Math.floor(Ceu.est.dia * .7); for (let i = 0; i < Math.min(18, n); i++) fila.push({ tipo: Math.random() < .3 ? 'corredor' : 'errante', ang: Math.atan2(z.x - jog.x, z.z - jog.z) }); UI.aviso('O gritador chamou mais deles.', 'ruim'); }
   function atualiza(dt) {
     const E = Ceu.est, h = E.hora, N = EST.noite; if (h >= 19 && (!N || N.dia !== E.dia)) comeca(); const s = EST.noite && EST.noite.sangue && Ceu.noite() ? 1 : 0; E.sangue = amortece(E.sangue, s, .5, dt); if (E.sangue < .002) E.sangue = 0;
     if (N && N.i < N.h.length && Ceu.noite()) { const agora = h < 12 ? h + 24 : h; if (agora >= N.h[N.i]) { N.i++; onda(tamanho(N.dia) * (.75 + N.i * .12), N.sangue); } }

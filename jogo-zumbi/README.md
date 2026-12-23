@@ -17,6 +17,8 @@ Depois abra `http://localhost:8000`.
 
 De dia, procure comida, água, armas e material. Antes das 19h, escolha uma casa e reforce as portas. À noite eles vêm em ondas, cada noite com mais zumbis, e a cada cinco noites tem lua de sangue. Na lua de sangue vem o colosso. Não há final: o que conta é o recorde de dias. Quem morre começa de novo.
 
+A cidade de Santa Aurora tem avenida de prédios de até 12 andares, conjunto habitacional, comércio com sobreloja e ruas de casas. Pelas estradas há oito povoados e casas soltas. São 449 construções, e em todas dá para entrar no térreo. Os andares de cima são só fachada.
+
 No mapa também acontece coisa sem você pedir: ninhos (pontos rosados) que soltam zumbi até serem queimados ou explodidos, manadas que passam de dia, caixas que caem de avião e um helicóptero do exército que cai a cada três dias mais ou menos.
 
 | Computador | O que faz |
@@ -39,7 +41,8 @@ No celular, o lado esquerdo da tela anda, o direito olha e os botões fazem o re
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `js/lugares.js`, `js/mundo.js`, `js/predios.js` | mapa, relevo, estradas, casas por dentro |
+| `js/lugares.js`, `js/mundo.js`, `js/predios.js` | mapa, relevo, estradas, casas por dentro, fachada dos prédios altos |
+| `js/bairros.js` | bairros e povoados que entraram depois. Roda no fim, para nada do mapa antigo trocar de número: é por esse número que a partida salva sabe o que já foi aberto |
 | `js/modelos.js`, `js/modelos2.js`, `js/malha.js` | modelos 3D feitos por código |
 | `js/personagens.js`, `js/jogador.js` | corpo, animações, câmera, armas |
 | `js/zumbis.js` | tipos de zumbi, percepção, caminhos e hordas (`Hordas` tem o tamanho das ondas) |
