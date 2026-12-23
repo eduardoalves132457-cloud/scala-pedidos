@@ -21,7 +21,9 @@ class Som {
     this.volumes(); if (c.state !== 'running') c.resume().catch(() => {}); if (this.querMus) { const q = this.querMus; this.querMus = null; this.musica(q); } if (this.querAmb) { const q = this.querAmb; this.querAmb = null; this.ambiente(q); }
     if (this.vol.narrador && window.speechSynthesis) { try { speechSynthesis.getVoices(); } catch (e) { /* sem voz */ } }
   }
-  volumes() { if (!this.ctx) return; const t = this.ctx.currentTime, p = (g, v) => g.gain.setTargetAtTime(v, t, .03), v = this.vol; p(this.mestre, v.geral * v.geral); p(this.bus.efeitos, v.efeitos); p(this.bus.ui, v.efeitos * .9); p(this.bus.vozes, v.vozes * 1.1); p(this.bus.musica, v.musica * .95); p(this.bus.ambiente, v.efeitos * .9); }
+  volumes() { if (!this.ctx) return; const t = this.ctx.currentTime, p = (g, v) => g.gain.setTargetAtTime(v, t, .03), v = this.vol; p(this.mestre, v.geral * v.geral); const q = this.abafado ? 0 : 1; p(this.bus.efeitos, v.efeitos * q); p(this.bus.ui, v.efeitos * .9); p(this.bus.vozes, v.vozes * 1.1); p(this.bus.musica, v.musica * (q ? .95 : .4)); p(this.bus.ambiente, v.efeitos * .9 * q); }
+  // menu de pausa: cala os golpes e deixa a música baixinha
+  abafa(sim) { if (this.abafado === sim) return; this.abafado = sim; if (sim) { this.cala(); for (const h of this.tocando) if (!h.laco && h.bus !== 'ui') h.para(.08); } this.volumes(); }
   pausa(sim) { this.pausado = sim; if (!this.ctx) return; (sim ? this.ctx.suspend() : this.ctx.resume()).catch(() => {}); if (sim) this.cala(); }
   // ---- fabricação ----
   garante(nome, pri = 5) { if (this.buf.has(nome) || this.cru.has(nome)) return Promise.resolve(); return this.of.pede(nome, pri).then(r => { this.cru.set(nome, r); }).catch(() => {}); }
@@ -41,7 +43,7 @@ class Som {
     this.tocando = this.tocando.filter(h => h.fim > agora); if (this.tocando.length > 26) { let q = this.tocando[0]; for (const h of this.tocando) if (h.v < q.v && !h.laco) q = h; q.para(.03); this.tocando.splice(this.tocando.indexOf(q), 1); }
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = !!o.laco; s.playbackRate.value = (o.tom || 1) * (o.fixo ? 1 : .97 + Math.random() * .06) * (perto && !o.fixo ? .94 + Math.random() * .12 : 1); const v = (o.v === undefined ? 1 : o.v) * (perto ? .8 : 1); g.gain.value = v; s.connect(g); let saida = g;
     const pan = o.pan !== undefined ? o.pan : o.x !== undefined && this.V ? lim((o.x - (this.V.x || 0)) / Math.max(200, this.V.w * .5), -1, 1) * .7 : 0; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); saida = p; } saida.connect(this.bus[o.bus || 'efeitos']); if (o.sala !== 0 && (o.bus || 'efeitos') !== 'ui') { const e = c.createGain(); e.gain.value = o.sala === undefined ? .13 : o.sala; saida.connect(e); e.connect(this.sala); }
-    const t0 = agora + (o.at || 0); s.start(t0); const h = { nome, v, laco: !!o.laco, fim: o.laco ? Infinity : t0 + b.duration / s.playbackRate.value, para: (t = .06) => { const q = c.currentTime; h.fim = Math.min(h.fim, q + t); g.gain.cancelScheduledValues(q); g.gain.setValueAtTime(g.gain.value, q); g.gain.linearRampToValueAtTime(0, q + t); try { s.stop(q + t + .02); } catch (e) { /* já parou */ } } }; s.onended = () => { h.fim = 0; }; this.tocando.push(h); return h;
+    const t0 = agora + (o.at || 0); s.start(t0); const h = { nome, v, bus: o.bus, laco: !!o.laco, fim: o.laco ? Infinity : t0 + b.duration / s.playbackRate.value, para: (t = .06) => { const q = c.currentTime; h.fim = Math.min(h.fim, q + t); g.gain.cancelScheduledValues(q); g.gain.setValueAtTime(g.gain.value, q); g.gain.linearRampToValueAtTime(0, q + t); try { s.stop(q + t + .02); } catch (e) { /* já parou */ } } }; s.onended = () => { h.fim = 0; }; this.tocando.push(h); return h;
   }
   ui(nome) { return this.toca(nome, { bus: 'ui', sala: 0, min: .02 }); }
   grito(f, tipo, o = {}) {

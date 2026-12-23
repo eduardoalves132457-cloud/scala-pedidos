@@ -419,9 +419,9 @@ class Luta {
   }
   ev(n, d) { if (this.eventos.length < 400) this.eventos.push({ n, d }); }
   em(q, fn) { this.agenda.push({ t: this.t + q, fn }); }
-  comeca(primeiro) {
+  comeca(primeiro, vidas) {
     this.fase = 'entrada'; this.tf = 0; this.tempo = this.tempoMax; this.projeteis.length = this.zonas.length = this.invocados.length = this.agenda.length = 0; this.cinema = null; this.parada = 0; this.lento = 0;
-    if (!primeiro) for (const f of this.f) { f.nasce(); f.vida = f.vidaVista = f.vidaMax; f.energia = Math.max(50, f.energia); f.guarda = 100; f.furia = Math.min(f.furia, 100); }
+    if (!primeiro) for (const f of this.f) { f.nasce(); f.vida = f.vidaVista = vidas ? vidas[f.lado] : f.vidaMax; f.energia = Math.max(50, f.energia); f.guarda = 100; f.furia = Math.min(f.furia, 100); }
     for (const f of this.f) f.muda('entrada'); this.primeiro = primeiro; this.ev('entrada', { primeiro });
   }
   // Troca de lutador (equipe e sobrevivência)
@@ -570,7 +570,9 @@ class Luta {
   }
   proximo() {
     const [a, b] = this.vitorias; if (a >= this.meta || b >= this.meta) { if (a === b) { this.vitorias[0]--; this.vitorias[1]--; this.round++; this.comeca(false); return; } this.fase = 'fim'; this.ganhou = a > b ? 0 : 1; this.ev('fim', { ganhou: this.ganhou }); return; }
-    this.round++; this.comeca(false);
+    // equipe e sobrevivência: quem joga decide quem entra; false encerra
+    let vidas = null; if (this.op.entreRounds) { vidas = this.op.entreRounds(this); if (vidas === false) { this.fase = 'fim'; this.ganhou = this.vencedor < 0 ? 1 : this.vencedor; this.ev('fim', { ganhou: this.ganhou }); return; } }
+    this.round++; this.comeca(false, vidas);
   }
 }
 const ELEM_QUENTE = { fogo: 1, fornalha: 1, polvora: 1, bomba: 1, fogos: 1, rubro: 1, tempero: 1, vapor: 1, aco: 1, faisca: 1, raio: 1, eletrico: 1 };

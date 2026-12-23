@@ -47,7 +47,7 @@ class Cena {
 
   // ---------- câmera ----------
   camera(k) {
-    const l = this.l, [a, b] = l.f, C = this.cam, asp = this.H / this.W, d = Math.abs(a.x - b.x), min = this.retratoTela ? 780 : 1000, max = this.retratoTela ? 1160 : 1500; let w = lim(d + (this.retratoTela ? 330 : 560), min, max), x = (a.x + b.x) / 2, y = 0; const topo = Math.min(a.y - a.alt, b.y - b.alt) - 90;
+    const l = this.l, [a, b] = l.f, C = this.cam, asp = this.H / this.W, d = Math.abs(a.x - b.x), min = this.retratoTela ? 680 : 1000, max = this.retratoTela ? 1160 : 1500; let w = lim(d + (this.retratoTela ? 330 : 560), min, max), x = (a.x + b.x) / 2, y = 0; const topo = Math.min(a.y - a.alt, b.y - b.alt) - 90;
     if (l.fase === 'entrada' && l.primeiro) { const u = l.tf; if (u < 62) { x = a.x + 40; w = this.retratoTela ? 640 : 860; } else if (u < 124) { x = b.x - 40; w = this.retratoTela ? 640 : 860; } }
     if (l.fase === 'vitoria' && l.vencedor >= 0) { x = l.f[l.vencedor].x; w = this.retratoTela ? 640 : 880; }
     const c = l.cinema; if (c && c.fase === 'vai') { x = mist(c.ox0, c.x0, .12); w = this.retratoTela ? 1080 : 1420; if (c.g.forma === 'luneta' && c.t < 84) w = 1150; }

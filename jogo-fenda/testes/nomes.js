@@ -1,0 +1,6 @@
+// Carrega todos os arquivos da página, na ordem, no mesmo contexto: acusa nome global repetido, erro de sintaxe e arquivo esquecido.
+const fs = require('fs'), path = require('path'), vm = require('vm'), raiz = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8'), arqs = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]); let ruim = 0;
+const cx = vm.createContext({ console, Math, performance, setTimeout, clearTimeout, addEventListener() {}, navigator: { userAgent: '' }, localStorage: { getItem: () => null, setItem() {} }, document: { createElement: () => ({ getContext: () => null, style: {} }), getElementById: () => ({ style: {}, addEventListener() {}, classList: { toggle() {} } }), addEventListener() {}, fonts: null } }); cx.window = cx;
+for (const a of arqs) { const s = fs.readFileSync(path.join(raiz, a), 'utf8'); try { new vm.Script(s, { filename: a }).runInContext(cx); } catch (e) { if (a === 'js/jogo.js' && !/declared|Unexpected/.test(e.message)) continue; console.log(a + ':', e.message); ruim++; } }
+const soltos = fs.readdirSync(path.join(raiz, 'js')).filter(f => !arqs.includes('js/' + f)); if (soltos.length) { console.log('fora da página:', soltos.join(' ')); ruim++; } console.log(arqs.length, 'arquivos,', ruim, 'problemas'); process.exit(ruim ? 1 : 0);
