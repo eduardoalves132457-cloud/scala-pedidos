@@ -48,3 +48,7 @@ No celular, o lado esquerdo da tela anda, o direito olha e os botões fazem o re
 A partida fica salva no próprio navegador. Na versão publicada no Claude ela também fica guardada na conta de quem joga.
 
 Biblioteca: Three.js r180 (licença MIT, em `vendor/`). Fontes Londrina Solid e Barlow Semi Condensed (licença OFL), embutidas em `css/fontes.css`.
+
+## Aplicativo de Android
+
+A pasta `android/` embrulha o jogo num .apk que funciona sem internet e sem pedir permissão (Android 8 ou mais novo). `android/monta.sh` gera o arquivo; o começo do script diz o que ele precisa. A chave de assinatura fica fora do repositório: sem ela, uma versão nova não instala por cima da antiga.
