@@ -126,7 +126,7 @@ const TELAS = {
     }
     function seleciona(f) {
       sel = f; const tr = f.id === 'ninguem' && !j.d.liberado; for (const k in figs) figs[k].setAttribute('aria-pressed', k === f.id ? 'true' : 'false'); vit.mostra(f); canvas.setAttribute('aria-label', f.nome); canvas.style.filter = tr ? 'brightness(0)' : ''; nome.textContent = tr ? '?????' : f.nome; tit.textContent = tr ? 'Vença o torneio para colar esta figurinha.' : `${f.titulo}, ${DE_ONDE[f.mundo]}`; bio.textContent = tr ? '' : f.bio; ok.textContent = tr ? 'Ainda não' : 'Escolher ' + f.nome + (n > 1 ? ` (${pegos.length + 1} de ${n})` : ''); ok.disabled = tr;
-      med.replaceChildren(...(tr ? [] : [['Vida', (f.st.vida - 800) / 420], ['Força', (f.st.forca - .84) / .36], ['Rapidez', (f.st.vel - .7) / .52], ['Defesa', (f.st.def - .86) / .32]].map(([q, v]) => faz('div', {}, q, faz('u', { role: 'img', 'aria-label': Math.round(lim(v, .08, 1) * 10) + ' de 10', estilo: { '--v': lim(v, .08, 1) * 100 + '%' } }))))); const S = f.sup;
+      med.replaceChildren(...(tr ? [] : [['Vida', (f.st.vida - 870) / 260], ['Força', (f.st.forca - .76) / .44], ['Rapidez', (f.st.vel - .7) / .52], ['Defesa', (f.st.def - .94) / .13]].map(([q, v]) => faz('div', {}, q, faz('u', { role: 'img', 'aria-label': Math.round(lim(v, .08, 1) * 10) + ' de 10', estilo: { '--v': lim(v, .08, 1) * 100 + '%' } }))))); const S = f.sup;
       pod.replaceChildren(...(tr ? [] : [...f.esp, S].map((g, i) => faz('li', { class: i === 3 ? 'sup' : null }, faz('button', { class: 'ouvir', 'aria-label': `Ouvir ${g.n}`, ao: () => ouve(f, i) }, altoFalante(), faz('b', {}, g.n)), faz('small', {}, ' ' + g.d)))));
     }
     // toca o som do golpe e faz o gesto na vitrine

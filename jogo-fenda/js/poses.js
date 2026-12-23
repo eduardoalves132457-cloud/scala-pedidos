@@ -182,5 +182,6 @@ function caixaGolpe(def, K, M) {
     for (const p of pts) { x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   }
   const e = K.esc, pinca = def.ap.bracoEspecial && M.bate === 'n' ? { pinca: 52, pedra: 22, exo: 16, coral: 14 }[def.ap.bracoEspecial.t] || 4 : 0;
-  return { x0: -10, x1: Math.max(96, x1 * e + 16) + (M.alem || 0) + pinca, y0: y0 * e - 26 - (M.sobeMais || 0), y1: y1 * e + 26 + (M.desceMais || 0) };
+  const pe = M.bate === 'p' || M.bate === 'q' ? 22 : 0; // o pé passa do tornozelo
+  return { x0: -10, x1: Math.max(96, (x1 + pe) * e + 16) + (M.alem || 0) + pinca, y0: y0 * e - 26 - (M.sobeMais || 0), y1: y1 * e + 26 + (M.desceMais || 0) };
 }

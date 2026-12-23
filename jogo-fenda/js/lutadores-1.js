@@ -18,7 +18,7 @@ const lutador = o => { LUTADORES.push(o); };
 lutador({
   id: 'isao', nome: 'Isao', titulo: 'O Pincel Vivo', mundo: 'nanquim', estilo: 'haste', arma: 'pincel', corArma: ['#7a3b2a', '#e0b04a', '#17202c'],
   bio: 'Copista expulso do templo por pintar coisas que saíam andando do papel.', frase: 'Borrou? Então é arte.',
-  st: { vida: 1000, forca: 1, vel: 1.02, def: 1 }, voz: { t: 150, f: 1.02 },
+  st: { vida: 1010, forca: 1.03, vel: 1.02, def: 1 }, voz: { t: 150, f: 1.02 },
   ap: { corpo: 'atletico', pele: '#eec097', cor: '#1c2530', topo: 'espetado', franja: 'pontuda', tras: 'curto', cabeloPonta: '#2fb3a3', olho: 'aguda', corOlho: '#1fae9c', detalhes: ['tinta'],
     roupa: { tronco: 'gi', cor: '#f4ecda', gola: '#d8402f', manga: 'curta', corPunho: '#17202c', luva: 'faixa', corLuva: '#17202c', calca: 'larga', corCalca: '#22303e', barra: '#1fae9c', pe: 'sandalia', corPe: '#8a4a2c', cinto: { t: 'faixa', c: '#d8402f' }, lenco: { c: '#17202c', n: 9 } } },
   esp: [
@@ -30,7 +30,7 @@ lutador({
 lutador({
   id: 'moya', nome: 'Moya', titulo: 'Névoa Cortante', mundo: 'nanquim', estilo: 'duplas', arma: 'kama', corArma: ['#4b4460', '#b9a6d9'], arma2: 'kama',
   bio: 'Ninguém no vale lembra do rosto dela. Ela também não faz questão.', frase: 'Você nem me viu chegar. Nem vai me ver sair.',
-  st: { vida: 900, forca: .94, vel: 1.16, def: .95 }, voz: { t: 245, f: 1.16 },
+  st: { vida: 960, forca: .99, vel: 1.16, def: .98 }, voz: { t: 245, f: 1.16 },
   ap: { corpo: 'feminino', pele: '#f3d3bf', cor: '#cfc6e6', topo: 'liso', franja: 'lateral', tras: 'chanel', olho: 'dama', corOlho: '#8a63d2', dama: 1, mascara: { t: 'pano', c: ['#4b4460'] },
     roupa: { tronco: 'tunica', cor: '#8d84ad', detalhe: '#4b4460', gola: '#ece7f7', manga: 'justa', corManga: '#4b4460', luva: 'faixa', corLuva: '#ece7f7', calca: 'bufante', corCalca: '#4b4460', corCanela: '#ece7f7', pe: 'sandalia', corPe: '#2f2a3e', cinto: { t: 'faixa', c: '#ece7f7' }, capa: { c: '#c9c2df', forma: 'rasgada', n: 7, passo: 17, leve: 1.5 } } },
   esp: [
@@ -42,7 +42,7 @@ lutador({
 lutador({
   id: 'bonsho', nome: 'Bonsho', titulo: 'O Sino Andante', mundo: 'nanquim', estilo: 'pesada', arma: 'sino', corArma: ['#a8803a', '#5a3222'],
   bio: 'Carrega nas costas o sino do templo que ele mesmo derrubou.', frase: 'Escute. Ainda está tocando.',
-  st: { vida: 1180, forca: 1.14, vel: .82, def: 1.1 }, voz: { t: 88, f: .84 },
+  st: { vida: 1080, forca: 1.06, vel: .82, def: 1.04 }, voz: { t: 88, f: .84 },
   ap: { corpo: 'gigante', pele: '#b87c50', cor: '#241a16', topo: 'careca', franja: 'nenhuma', tras: 'nenhum', olho: 'miuda', corOlho: '#6b4a1e', sobrancelha: 5, rostoLargo: 1, barba: { t: 'cavanhaque', c: '#241a16' }, detalhes: ['brincos'], corDetalhe: '#e0b04a',
     roupa: { tronco: 'nu', detalhe: '#6d7a35', cor: '#8a9a44', manga: 'sem', luva: 'faixa', corLuva: '#e9dcc0', calca: 'larga', corCalca: '#6d7a35', barra: '#e0b04a', pe: 'sandalia', corPe: '#4a2c1c', cinto: { t: 'corda', c: '#e9dcc0' }, emblema: { t: 'colar', c: '#c9822e', r: 11, u: .12, v: .25 } } },
   esp: [
@@ -54,7 +54,7 @@ lutador({
 lutador({
   id: 'yoi', nome: 'Yoi', titulo: 'Lanterna Fria', mundo: 'nanquim', estilo: 'haste', arma: 'lanterna', corArma: ['#3a2c34', '#4fe0ff', '#d8402f'],
   bio: 'Guia os perdidos de volta para casa. Nem sempre pela porta certa.', frase: 'Pode dormir. Eu deixo a luz acesa.',
-  st: { vida: 930, forca: .98, vel: .98, def: .96 }, voz: { t: 190, f: 1.08 },
+  st: { vida: 910, forca: .85, vel: .98, def: .98 }, voz: { t: 190, f: 1.08 },
   ap: { corpo: 'esguio', pele: '#f4ddcf', cor: '#23345e', topo: 'liso', franja: 'reta', fio: 'longo', olho: 'calma', corOlho: '#3fb8e8', chapeu: { t: 'kasa', c: ['#d9b46a', '#d8402f'] },
     roupa: { tronco: 'gi', cor: '#f2f5fb', gola: '#23345e', manga: 'larga', corPunho: '#4fc4e8', calca: 'larga', corCalca: '#23345e', pe: 'sandalia', corPe: '#4a2c34', cinto: { t: 'faixa', c: '#4fc4e8' } } },
   esp: [
@@ -66,7 +66,7 @@ lutador({
 lutador({
   id: 'iroha', nome: 'Iroha', titulo: 'Pipa de Guerra', mundo: 'nanquim', estilo: 'chute', arma: 'nenhuma',
   bio: 'A menor batedora do vale. Enxerga tudo porque mora lá em cima.', frase: 'Cortei e aparei!',
-  st: { vida: 870, forca: .92, vel: 1.18, def: .94 }, voz: { t: 330, f: 1.32 },
+  st: { vida: 950, forca: .99, vel: 1.18, def: .97 }, voz: { t: 330, f: 1.32 },
   ap: { corpo: 'crianca', pele: '#e9b184', cor: '#c22e6d', topo: 'bagunca', franja: 'curta', tras: 'curto', olho: 'grande', corOlho: '#e08a1e', detalhes: ['rubor'], enfeites: [{ t: 'testeira', c: ['#ffd23a', '#2f7fd6'] }],
     roupa: { tronco: 'gi', cor: '#2f7fd6', gola: '#ffd23a', manga: 'curta', corPunho: '#ffd23a', luva: 'faixa', corLuva: '#fff4dc', calca: 'short', corCalca: '#ffd23a', pe: 'sandalia', corPe: '#c22e6d', cinto: { t: 'faixa', c: '#c22e6d' }, costas: { t: 'pipa', c: ['#ffd23a', '#e8403f', '#2f7fd6'] } } },
   esp: [
@@ -78,7 +78,7 @@ lutador({
 lutador({
   id: 'otowa', nome: 'Otowa', titulo: 'Três Cordas do Trovão', mundo: 'nanquim', estilo: 'pesada', arma: 'shamisen', corArma: ['#5a2340', '#ffd23a'],
   bio: 'Toca em casamentos, enterros e tempestades. Cobra igual.', frase: 'Peça outra. Essa foi curta.',
-  st: { vida: 960, forca: 1.02, vel: .97, def: .98 }, voz: { t: 215, f: 1.1 }, postura: { n: [40, 20], a: 141, f: [10, 56], d: 0 },
+  st: { vida: 1030, forca: 1.16, vel: .97, def: .99 }, voz: { t: 215, f: 1.1 }, postura: { n: [40, 20], a: 141, f: [10, 56], d: 0 },
   ap: { corpo: 'feminino', escala: 1.03, pele: '#f2cba6', cor: '#17141f', topo: 'liso', franja: 'caida', fio: 'rabo', corLaco: '#ffd23a', cabeloPonta: '#ffd23a', olho: 'dama', corOlho: '#e0a81e', dama: 1, detalhes: ['batom'], corDetalhe: '#8e2a6a',
     roupa: { tronco: 'gi', cor: '#5b2c86', gola: '#ffd23a', manga: 'larga', mangaN: 'sem', corPunho: '#ffd23a', luva: 'faixa', corLuva: '#17141f', saia: { c: '#5b2c86', l: .78, barra: '#ffd23a', rodada: .1 }, calca: 'saia', pe: 'sandalia', corPe: '#17141f', cinto: { t: 'faixa', c: '#17141f' } } },
   esp: [
@@ -90,7 +90,7 @@ lutador({
 lutador({
   id: 'sasao', nome: 'Sasao', titulo: 'Floresta Repentina', mundo: 'nanquim', estilo: 'haste', arma: 'bambu', corArma: ['#5fa03e', '#8fd05a', '#e8dcc4'],
   bio: 'Planta um bambu para cada luta que perdeu. São quatro.', frase: 'Raiz funda, vento nenhum.',
-  st: { vida: 1010, forca: 1, vel: 1, def: 1.02 }, voz: { t: 128, f: .98 },
+  st: { vida: 1000, forca: 1, vel: 1, def: 1.01 }, voz: { t: 128, f: .98 },
   ap: { corpo: 'esguio', escala: 1.06, pele: '#d99f6c', cor: '#3f6b2c', topo: 'tras', franja: 'rala', tras: 'nuca', olho: 'calma', corOlho: '#8a6a1e',
     roupa: { tronco: 'gi', cor: '#cfe0a0', gola: '#3f6b2c', manga: 'sem', luva: 'bracelete', corLuva: '#8a5a2c', calca: 'bufante', corCalca: '#7a5230', corCanela: '#e8dcc4', pe: 'sandalia', corPe: '#8a5a2c', cinto: { t: 'corda', c: '#e8dcc4' }, ombro: { t: 'placa', c: '#5fa03e' } } },
   esp: [
@@ -102,7 +102,7 @@ lutador({
 lutador({
   id: 'mayu', nome: 'Mayu', titulo: 'Pó de Mariposa', mundo: 'nanquim', estilo: 'magia', arma: 'leque', corArma: ['#efe3cc', '#a77fc4', '#5fc48a'],
   bio: 'Boticária noturna. O remédio e o veneno saem do mesmo vidro.', frase: 'Durma bem. Volto quando a lua voltar.',
-  st: { vida: 900, forca: .95, vel: 1.02, def: .95 }, voz: { t: 260, f: 1.18 }, postura: { a: -40 },
+  st: { vida: 970, forca: 1.03, vel: 1.02, def: .98 }, voz: { t: 260, f: 1.18 }, postura: { a: -40 },
   ap: { corpo: 'feminino', pele: '#f6dfd0', cor: '#efe3cc', topo: 'volume', franja: 'curta', tras: 'armado', olho: 'grande', corOlho: '#5fc48a', dama: 1, detalhes: ['rubor'], enfeites: [{ t: 'antenas', c: ['#7a5640'] }],
     roupa: { tronco: 'vestido', cor: '#a77fc4', detalhe: '#efe3cc', manga: 'justa', corManga: '#7a5fa0', luva: null, saia: { c: '#a77fc4', l: .55, barra: '#efe3cc', rodada: .3 }, calca: 'saia', meia: '#5c4470', pe: 'bota', corPe: '#7a5640', golaPelo: '#fbf4e6', capa: { c: '#cdb58f', forma: 'asa', n: 7, passo: 22, leve: 1.8, larg: 5, olhos: ['#7a5640', '#5fc48a'], barra: '#efe3cc' } } },
   esp: [
@@ -114,7 +114,7 @@ lutador({
 lutador({
   id: 'enra', nome: 'Enra', titulo: 'Máscara de Brasa', mundo: 'nanquim', estilo: 'punho', arma: 'nenhuma',
   bio: 'A máscara prometeu força. Só esqueceu de dizer de quem.', frase: 'Quem riu fui eu ou foi ela?',
-  st: { vida: 1050, forca: 1.1, vel: 1, def: .98 }, voz: { t: 104, f: .92 },
+  st: { vida: 1020, forca: 1.06, vel: 1, def: .99 }, voz: { t: 104, f: .92 },
   ap: { corpo: 'forte', pele: '#c98a5e', cor: '#5a1218', topo: 'tras', franja: 'rala', tras: 'curto', fio: 'juba', cabeloPonta: '#ff7a1e', olho: 'felina', corOlho: '#ff9a1e', sobrancelha: 4, mascara: { t: 'oni', c: ['#c5281e'] }, bracoEspecial: { t: 'brasa', c: ['#4a2620', '#ff7a1e', '#2a1614', '#c98a5e'], lado: 'N' },
     roupa: { tronco: 'nu', cor: '#4a1a1a', manga: 'sem', luva: 'faixa', corLuva: '#e9dcc0', calca: 'larga', corCalca: '#3a1a22', barra: '#ff7a1e', pe: 'descalco', cinto: { t: 'corda', c: '#efe0c0' } } },
   esp: [
@@ -126,7 +126,7 @@ lutador({
 lutador({
   id: 'obaku', nome: 'Obaku', titulo: 'A Sombra da Garça', mundo: 'nanquim', estilo: 'velho', arma: 'bengala', corArma: ['#3a2c2a', '#d9d2c0', '#d8402f'],
   bio: 'Tem noventa e um anos. A sombra dele, bem menos.', frase: 'Devagar, menino. A sombra chega antes.',
-  st: { vida: 880, forca: 1.02, vel: .9, def: .96 }, voz: { t: 118, f: 1.04, velho: 1 },
+  st: { vida: 920, forca: .94, vel: .9, def: .98 }, voz: { t: 118, f: 1.04, velho: 1 },
   ap: { corpo: 'velhinho', pele: '#dba882', cor: '#eef0f2', topo: 'careca', franja: 'nenhuma', tras: 'nuca', olho: 'fechada', sobrancelha: 5.5, corSob: '#eef0f2', barba: { t: 'longa', c: '#eef0f2' }, detalhes: ['rugas'],
     roupa: { tronco: 'gi', cor: '#4a4f66', gola: '#d9d2c0', manga: 'larga', corPunho: '#2a2c3e', saia: { c: '#4a4f66', l: .8, barra: '#2a2c3e', rodada: .1 }, calca: 'larga', corCalca: '#2a2c3e', pe: 'sandalia', corPe: '#5a3a2a', cinto: { t: 'faixa', c: '#2a2c3e' } } },
   esp: [
@@ -140,7 +140,7 @@ lutador({
 lutador({
   id: 'caetana', nome: 'Caetana', titulo: 'Capitã da Maré-Alta', mundo: 'mar', estilo: 'espada', arma: 'cutelo', corArma: ['#5a2f1e', '#f2c14a', '#4fd0e8'],
   bio: 'Assina os mapas com a própria espada. O mar obedece, quase sempre.', frase: 'Mais uma para o diário de bordo.',
-  st: { vida: 1000, forca: 1.02, vel: 1.03, def: 1 }, voz: { t: 208, f: 1.08 },
+  st: { vida: 1000, forca: 1.01, vel: 1.03, def: 1 }, voz: { t: 208, f: 1.08 },
   ap: { corpo: 'feminino', pele: '#8a5a3a', cor: '#2a1512', topo: 'volume', franja: 'curta', tras: 'armado', olho: 'dama', corOlho: '#2fb8d8', dama: 1, detalhes: ['brincos'], corDetalhe: '#f2c14a', enfeites: [{ t: 'pluma', c: ['#ff7a4d'] }],
     roupa: { tronco: 'casaco', cor: '#127a92', interno: '#fff6e4', gola: '#f2c14a', detalhe: '#f2c14a', manga: 'longa', corPunho: '#f2c14a', luva: 'luvaCurta', corLuva: '#5a2f1e', calca: 'justa', corCalca: '#fff0d8', pe: 'botao', corPe: '#4a2618', debrum: '#f2c14a', saia: { c: '#127a92', l: .62, aberta: 1, barra: '#f2c14a' }, cinto: { t: 'faixa', c: '#e0483a' }, ombro: { t: 'epaulete', c: '#f2c14a' } } },
   esp: [
@@ -152,7 +152,7 @@ lutador({
 lutador({
   id: 'barnabe', nome: 'Barnabé', titulo: 'Braço de Âncora', mundo: 'mar', estilo: 'pesada', arma: 'ancora', corArma: ['#56657a', '#8a4a2a'],
   bio: 'Já segurou um navio em plena tempestade. Com uma mão só, diz ele.', frase: 'Afundou bonito, hein?',
-  st: { vida: 1190, forca: 1.16, vel: .8, def: 1.1 }, voz: { t: 82, f: .82 },
+  st: { vida: 1090, forca: 1.1, vel: .8, def: 1.04 }, voz: { t: 82, f: .82 },
   ap: { corpo: 'gigante', pele: '#e3a378', cor: '#c8551e', topo: 'careca', franja: 'nenhuma', tras: 'nenhum', olho: 'miuda', corOlho: '#3a7a4a', sobrancelha: 5, rostoLargo: 1, barba: { t: 'tranca', c: '#c8551e' }, detalhes: ['cicatriz'], chapeu: { t: 'bandana', c: ['#d8323a', '#fff0d8'] }, tatuagem: '#2b5a7a',
     roupa: { tronco: 'listrada', cor: '#fdf6e6', detalhe: '#27435e', manga: 'sem', luva: 'bracelete', corLuva: '#6a3d24', calca: 'bermuda', corCalca: '#27435e', pe: 'bota', corPe: '#4a2a1a', cinto: { t: 'cinto', c: '#6a3d24' } } },
   esp: [
@@ -164,7 +164,7 @@ lutador({
 lutador({
   id: 'polvora', nome: 'Dona Pólvora', titulo: 'A Canhoneira', mundo: 'mar', estilo: 'arma', arma: 'bacamarte', corArma: ['#7a3f22', '#8b5a3a', '#f2c14a'],
   bio: 'Quarenta anos de convés e nenhum tímpano inteiro.', frase: 'QUÊ? FALA MAIS ALTO, QUE EU GANHEI!',
-  st: { vida: 1060, forca: 1.08, vel: .88, def: 1.02 }, voz: { t: 178, f: .98, velho: 1 },
+  st: { vida: 980, forca: .91, vel: .88, def: 1.01 }, voz: { t: 178, f: .98, velho: 1 },
   ap: { corpo: 'redondo', escala: .95, pele: '#d69a72', cor: '#a8a4ae', topo: 'cachos', franja: 'rala', tras: 'nuca', olho: 'velha', corOlho: '#5a3a1e', dama: 1, detalhes: ['rugas'], enfeites: [{ t: 'oculosTesta', c: ['#7a3f22', '#ff9a3a'] }],
     roupa: { tronco: 'jaqueta', cor: '#b83224', interno: '#2a2430', gola: '#f2c14a', manga: 'dobrada', luva: 'luva', corLuva: '#3a2a26', calca: 'calca', corCalca: '#4a3a36', pe: 'botao', corPe: '#2f2220', debrum: '#f2c14a', cinto: { t: 'cinto', c: '#6a3d24', bolsas: 1 }, costas: { t: 'cilindro', c: ['#8b5a3a', '#f2c14a', '#2a2430'] } } },
   esp: [
@@ -176,7 +176,7 @@ lutador({
 lutador({
   id: 'bento', nome: 'Bento Pinça', titulo: 'Aperto de Caranguejo', mundo: 'mar', estilo: 'garra', arma: 'nenhuma',
   bio: 'Perdeu a mão numa aposta com um caranguejo. Ganhou a revanche.', frase: 'Quer um aperto de mão?',
-  st: { vida: 1120, forca: 1.1, vel: .92, def: 1.06 }, voz: { t: 112, f: .9 },
+  st: { vida: 970, forca: .83, vel: .92, def: 1.03 }, voz: { t: 112, f: .9 },
   ap: { corpo: 'forte', pele: '#d08c5c', cor: '#e8a02a', topo: 'moicano', franja: 'nenhuma', tras: 'nenhum', olho: 'aguda', corOlho: '#2a6a8a', sobrancelha: 3.6, barba: { t: 'sombra', c: '#8a5a1a' }, bracoEspecial: { t: 'pinca', c: ['#e0492e', '#ffd9b0'], lado: 'N' },
     roupa: { tronco: 'colete', cor: '#1d6f7a', detalhe: '#ffd9b0', manga: 'sem', luva: 'faixa', corLuva: '#f0e2c4', calca: 'bermuda', corCalca: '#e0b45a', pe: 'sandalia', corPe: '#5a3322', cinto: { t: 'corda', c: '#f0e2c4' }, ombro: { t: 'concha', c: '#e0492e' } } },
   esp: [
@@ -188,7 +188,7 @@ lutador({
 lutador({
   id: 'coralina', nome: 'Coralina', titulo: 'Jardim de Espinhos', mundo: 'mar', estilo: 'garra', arma: 'nenhuma',
   bio: 'Naufragou menina. O recife adotou.', frase: 'Agora você também é parte do recife.',
-  st: { vida: 980, forca: 1, vel: .98, def: 1.04 }, voz: { t: 235, f: 1.12 },
+  st: { vida: 980, forca: .98, vel: .98, def: 1.02 }, voz: { t: 235, f: 1.12 },
   ap: { corpo: 'feminino', pele: '#8fd8c8', cor: '#ff7d8e', topo: 'baixo', franja: 'lateral', fio: 'ondas', olho: 'dama', corOlho: '#ff5d78', dama: 1, detalhes: ['coral'], corDetalhe: '#ff7d8e', semOrelha: 1, enfeites: [{ t: 'coroaCoral', c: ['#ff5d78'] }], bracoEspecial: { t: 'coral', c: ['#ff7d8e'], lado: 'N' },
     roupa: { tronco: 'corset', cor: '#1f6f78', detalhe: '#ffe6b0', manga: 'sem', luva: 'bracelete', corLuva: '#ffe6b0', saia: { c: '#2a8a8e', l: .5, barra: '#ffb6a0', rodada: .34 }, calca: 'saia', pe: 'descalco', cinto: { t: 'faixa', c: '#ffb6a0' }, ombro: { t: 'concha', c: '#ffb6a0' } } },
   esp: [
@@ -200,7 +200,7 @@ lutador({
 lutador({
   id: 'nina', nome: 'Nina Cordame', titulo: 'Acrobata do Mastro', mundo: 'mar', estilo: 'chute', arma: 'gancho', corArma: ['#6a3d24', '#e9d3a0'],
   bio: 'Nunca pisou no convés. Diz que o chão enjoa.', frase: 'Nó de marinheiro ninguém desata.',
-  st: { vida: 910, forca: .95, vel: 1.15, def: .95 }, voz: { t: 265, f: 1.18 }, postura: { a: -20, a2: -40 },
+  st: { vida: 1030, forca: 1.21, vel: 1.15, def: .98 }, voz: { t: 265, f: 1.18 }, postura: { a: -20, a2: -40 },
   ap: { corpo: 'moca', escala: 1.06, pele: '#c98a5a', cor: '#1d2433', topo: 'bagunca', franja: 'lateral', tras: 'curto', cabeloPonta: '#ffffff', olho: 'felina', corOlho: '#e0a02a', dama: 1, enfeites: [{ t: 'testeira', c: ['#e0483a'] }],
     roupa: { tronco: 'listrada', cor: '#ffffff', detalhe: '#2f6fc0', manga: 'curta', luva: 'faixa', corLuva: '#e9d3a0', calca: 'bermuda', corCalca: '#1d2433', pe: 'descalco', cinto: { t: 'corda', c: '#e9d3a0' }, lenco: { c: '#e0483a', n: 7 } } },
   esp: [
@@ -212,7 +212,7 @@ lutador({
 lutador({
   id: 'escafandro', nome: 'Escafandro', titulo: 'O Que Subiu do Fundo', mundo: 'mar', estilo: 'arma', arma: 'arpao', corArma: ['#4a5a66', '#c98f3a'],
   bio: 'O traje voltou à superfície sozinho. Ninguém teve coragem de abrir.', frase: '...blub.',
-  st: { vida: 1150, forca: 1.1, vel: .78, def: 1.14 }, voz: { t: 74, f: .8, agua: 1 },
+  st: { vida: 1000, forca: .88, vel: .78, def: 1.06 }, voz: { t: 74, f: .8, agua: 1 },
   ap: { corpo: 'gigante', escala: .97, medidas: { lp: 33, lc: 31, lq: 29, ombro: 25, tronco: 88 }, pele: '#4a5a66', cor: '#4a5a66', topo: 'careca', franja: 'nenhuma', tras: 'nenhum', chapeu: { t: 'escafandro', c: ['#c98f3a', '#8a5f26', '#6fffd8'] },
     roupa: { tronco: 'mergulho', cor: '#7c6a4a', detalhe: '#c98f3a', manga: 'longa', corManga: '#7c6a4a', corPunho: '#c98f3a', luva: 'luva', corLuva: '#5a4632', calca: 'mergulho', corCalca: '#7c6a4a', pe: 'chumbo', corPe: '#4a5a66', cinto: { t: 'cinto', c: '#4a3626', fivela: '#c98f3a', bolsas: 1 } } },
   esp: [
@@ -224,7 +224,7 @@ lutador({
 lutador({
   id: 'moreia', nome: 'Moreia', titulo: 'Chicote Elétrico', mundo: 'mar', estilo: 'corrente', arma: 'chicote', corArma: ['#2a2430', '#6a9a2a', '#f2e04a', '#d8ff5a'],
   bio: 'O chicote está vivo. E tem ciúme.', frase: 'Sentiu o choque de realidade?',
-  st: { vida: 940, forca: 1, vel: 1.04, def: .97 }, voz: { t: 200, f: 1.06 },
+  st: { vida: 970, forca: .99, vel: 1.04, def: .99 }, voz: { t: 200, f: 1.06 },
   ap: { corpo: 'feminino', escala: 1.05, pele: '#e8c39a', cor: '#1f4a34', topo: 'tras', franja: 'nenhuma', fio: 'longo', olho: 'felina', corOlho: '#d8e02a', dama: 1, detalhes: ['riscos'], corDetalhe: '#6a9a2a',
     roupa: { tronco: 'corset', cor: '#23262e', interno: '#6a9a2a', detalhe: '#f2e04a', manga: 'justa', corManga: '#23262e', luva: 'luva', corLuva: '#6a9a2a', calca: 'justa', corCalca: '#23262e', listraCalca: '#f2e04a', pe: 'botao', corPe: '#3a5a1e', debrum: '#f2e04a', cinto: { t: 'cinto', c: '#6a9a2a', fivela: '#f2e04a' }, saia: { c: '#3a5a1e', l: .55, aberta: 1, barra: '#f2e04a' } } },
   esp: [
@@ -236,7 +236,7 @@ lutador({
 lutador({
   id: 'baltazar', nome: 'Comodoro Baltazar', titulo: 'O Navio Que Não Afundou', mundo: 'mar', estilo: 'espada', arma: 'florete', corArma: ['#3a2f4a', '#e8d9a0', '#bff4ea'],
   bio: 'Morreu com o navio. Os dois se recusaram a admitir.', frase: 'A etiqueta exige que o derrotado agradeça.',
-  st: { vida: 930, forca: 1, vel: 1.04, def: .97 }, voz: { t: 140, f: 1, eco: 1 }, postura: { f: [-20, 46] },
+  st: { vida: 960, forca: 1, vel: 1.04, def: .99 }, voz: { t: 140, f: 1, eco: 1 }, postura: { f: [-20, 46] },
   ap: { corpo: 'esguio', escala: 1.05, pele: '#cfe8e2', cor: '#f2f4f0', topo: 'cachos', franja: 'nenhuma', tras: 'curto', fio: 'raboBaixo', corLaco: '#2a3f7a', olho: 'calma', corOlho: '#3fd8b8', detalhes: ['monoculo'], barba: { t: 'bigode', c: '#f2f4f0' }, chapeu: { t: 'bicorne', c: ['#24305e', '#e8d9a0', '#3fd8b8'] },
     roupa: { tronco: 'casaco', cor: '#24305e', interno: '#eaf6f0', gola: '#3fd8b8', detalhe: '#e8d9a0', manga: 'longa', corPunho: '#e8d9a0', luva: 'luvaCurta', corLuva: '#ffffff', calca: 'justa', corCalca: '#eaf6f0', pe: 'botao', corPe: '#1d2036', debrum: '#e8d9a0', saia: { c: '#24305e', l: .72, aberta: 1, barra: '#3fd8b8' }, cinto: { t: 'faixa', c: '#e8d9a0' }, ombro: { t: 'epaulete', c: '#e8d9a0', dois: 1 } } },
   esp: [
@@ -248,12 +248,12 @@ lutador({
 lutador({
   id: 'eolia', nome: 'Eólia', titulo: 'O Saco dos Ventos', mundo: 'mar', estilo: 'magia', arma: 'nenhuma',
   bio: 'Vende brisa engarrafada. O furacão é brinde.', frase: 'Fecha a janela que eu espirrei!',
-  st: { vida: 1040, forca: .98, vel: .92, def: 1.02 }, voz: { t: 225, f: 1.04 },
+  st: { vida: 1060, forca: 1.1, vel: .92, def: 1.01 }, voz: { t: 225, f: 1.04 },
   ap: { corpo: 'redondo', escala: .97, pele: '#f2b78e', cor: '#bfe4f7', topo: 'volume', franja: 'curta', tras: 'armado', olho: 'grande', corOlho: '#2f8fd8', dama: 1, detalhes: ['rubor', 'sardas'],
     roupa: { tronco: 'vestido', cor: '#3f8fd0', detalhe: '#ffd76a', manga: 'dobrada', corManga: '#fff6e4', luva: null, saia: { c: '#3f8fd0', l: .62, barra: '#ffd76a', rodada: .3 }, calca: 'saia', meia: '#fff6e4', pe: 'bota', corPe: '#8a4a2a', cinto: { t: 'faixa', c: '#ffd76a' }, costas: { t: 'saco', c: ['#d9a86a', '#e0604a', '#5fae8a'] }, lenco: { c: '#ff8a5a', n: 6 } } },
   esp: [
     { n: 'Vento Norte', d: 'Um tornado pequeno anda pela arena.', k: 'onda', forma: 'tornado', el: 'vento', g: 'duasMaos', c: 20, dn: 92, v: 6.5, alt: 170, hits: 4, lanca: 9 },
-    { n: 'Aspirar', d: 'O saco engole o ar, os projéteis e quem estiver perto.', k: 'puxao', el: 'vento', g: 'duasMaos', c: 18, dn: 60, dur: 50, alc: 420, forca: 7 },
+    { n: 'Aspirar', d: 'O saco engole o ar, os projéteis e quem estiver perto.', k: 'puxao', el: 'vento', g: 'duasMaos', c: 18, dn: 88, dur: 50, alc: 420, forca: 7 },
     { n: 'Pé de Vento', d: 'Um tornado sobe com ela e leva o rival junto.', k: 'sobe', forma: 'tornadoPe', el: 'vento', g: 'ergue', c: 20, dn: 96, hits: 4 }],
   sup: { n: 'Abrir o Saco', d: 'Todos os ventos do mundo saem ao mesmo tempo.', k: 'uGigante', forma: 'furacao', mov: 'engole', el: 'vento', dn: 325, hits: 12, fundo: { c: ['#23486e', '#a9d8ea'], m: 'riscosVento', cor: '#ffffff' } }
 });

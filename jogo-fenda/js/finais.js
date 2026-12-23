@@ -1,0 +1,73 @@
+'use strict';
+// O que cada campeão faz depois de vencer Ninguém no torneio.
+
+const FINAIS = {
+  // Vale Nanquim
+  isao: 'Isao pintou uma porta por cima da Fenda. Ficou tão bem-feita que abriu. O templo pediu que ele voltasse. Ele mandou um autorretrato no lugar.',
+  moya: 'Procuraram a campeã para entregar o prêmio. Acharam só a névoa e um bilhete: “Já passei aí.” O prêmio também tinha sumido.',
+  bonsho: 'Bonsho pendurou o sino no meio da Fenda. Desde então os seis mundos acordam na mesma hora. E reclamam na mesma hora.',
+  yoi: 'Do outro lado da Fenda havia gente perdida de seis mundos. Yoi ergueu a lanterna e foi levando um por um para casa. Desta vez, pela porta certa.',
+  iroha: 'Iroha soltou uma pipa por dentro da Fenda e deu linha até acabar o carretel. Do outro lado, alguém puxou de volta. Ela ainda está tentando ganhar.',
+  otowa: 'A Fenda tem um eco perfeito. Otowa tocou uma música só, e os seis mundos ouviram. Mandou seis cobranças.',
+  sasao: 'Sasao chegou ao torneio com quatro bambus no jardim. Não perdeu nenhuma luta, então não plantou nenhum. Achou o jardim meio triste e plantou um mesmo assim.',
+  mayu: 'Mayu trouxe da Fenda um pó que nenhum livro conhece. Está testando em si mesma, uma pitada por noite. Por enquanto, só sonha com o almoço do dia seguinte.',
+  enra: 'A máscara riu quando Ninguém caiu. Depois, pela primeira vez, ficou quieta. Enra continua fazendo perguntas a ela, e não gosta nada do silêncio.',
+  obaku: 'Obaku sentou na beira da Fenda para descansar. A sombra entrou sem ele. Voltou três dias depois, bronzeada e cheia de histórias.',
+  // Mar Partido
+  caetana: 'Caetana foi a primeira a navegar pela Fenda. Escreveu no mapa: “Aqui tem mais mar.” Assinou com a espada e rasgou um pouco o papel.',
+  barnabe: 'Barnabé jogou a âncora na Fenda e segurou os seis mundos no lugar. Com uma mão só. Desta vez teve testemunha.',
+  polvora: 'Perguntaram a Dona Pólvora o que ela queria de prêmio. Ela respondeu: “Meio-dia e quinze!” Ganhou um relógio e ficou muito satisfeita.',
+  bento: 'Do outro lado da Fenda havia um caranguejo do tamanho de uma ilha. Bento olhou para a pinça, olhou para o caranguejo e propôs uma aposta.',
+  coralina: 'Onde Ninguém caiu nasceu um coral. Coralina cuida dele todo dia. Já dá para atravessar a Fenda andando, para quem não liga para espinho.',
+  nina: 'Nina amarrou os seis mundos com um nó só. Perguntaram como desfazer. Ela já estava lá em cima e fingiu que não ouviu.',
+  escafandro: 'O Escafandro abriu o capacete pela primeira vez. Estava cheio de água do mar, e um peixinho acenou para a plateia. Depois fechou e foi embora andando.',
+  moreia: 'O chicote ficou com ciúme do troféu. Moreia jogou o troféu no mar. Os dois estão bem, obrigada por perguntar.',
+  baltazar: 'O navio atravessou a Fenda com todas as velas abertas. Do outro lado perguntaram se a tripulação estava morta. “Discordamos”, respondeu o Comodoro.',
+  eolia: 'Eólia abriu o saco na frente da Fenda e soprou para fora a poeira de seis mundos. Engarrafou o que sobrou. Está em promoção.',
+  // Ordem do Eclipse
+  alcor: 'Quando a luz voltou, Alcor já tinha guardado a espada. A próxima vez é daqui a cem anos. Já tem fila.',
+  mira: 'Mira brilhou tanto que deu para ver a Fenda de qualquer mundo. No dia seguinte não quis sair da cama. Estrela também tem segunda-feira.',
+  algol: 'Algol olhou para dentro da Fenda. A Fenda olhou de volta. A Fenda piscou primeiro.',
+  vega: 'Vega dançou na borda da Fenda até o céu dos seis mundos ficar da mesma cor. Durou uma noite só. Tem gente que guardou um pedaço.',
+  antares: 'A estrela no peito de Antares devia ter explodido naquela luta. Não explodiu. As duas partes combinaram de tentar de novo no ano que vem.',
+  izar: 'Izar passou pela Fenda e deu a volta nos seis mundos antes de a contagem chegar a dez. Volta em setenta e seis anos para buscar o troféu.',
+  maia: 'As sete espadas passaram a noite discutindo qual delas deu o último golpe. Pediram a opinião de Maia. Maia fingiu que dormia.',
+  hadar: 'Quiseram fazer uma estátua de Hadar em pedra maciça. Hadar agradeceu e vestiu.',
+  zaniah: 'Zaniah já sabia que ia vencer. Tinha anotado o dia, a hora e a cara que todo mundo ia fazer. Só errou a chuva.',
+  kochab: 'Kochab cavou uma cova para a Fenda, acendeu uma vela e contou uma piada ruim. Lá do fundo, alguém riu.',
+  // Fronteira de Basalto
+  brisa: 'Brisa olhou a Fenda de baixo até em cima e prendeu o arpão na borda. É a décima segunda da lista. Também tentou derrubá-la.',
+  gorran: 'Gorran mediu a Fenda, coçou a barba e fez o orçamento. Fecha em seis semanas. Se chover, sete.',
+  ilka: 'Ilka atravessou a Fenda planando, de costas e sem as mãos. O professor assistiu a tudo. Reprovou pela quarta vez: ela não deu a seta.',
+  tobias: 'Tobias acendeu um forno na entrada da Fenda. Vem gente dos seis mundos esquentar as mãos e assar pão. Ninguém cuida da lenha.',
+  agata: 'Ágata deu um soco na Fenda, e a Fenda ficou com ela também. Agora uma das mãos pesa uma montanha. A outra não pesa nada.',
+  corvin: 'Perguntaram a Corvin como ele tinha vencido. “Mirando.” Foi a entrevista mais longa da vida dele.',
+  dunia: 'Dunia soprou o berrante na boca da Fenda. Do outro lado, uma montanha desconhecida respondeu. As duas estão se apresentando.',
+  yago: 'O carneiro de ferro subiu no pódio primeiro. Yago não reclamou. Entre os dois, o placar continua trezentos a zero.',
+  serrana: 'Serrana cortou a fita de inauguração da Fenda. Cortou também o palanque. O prefeito cortou relações de volta.',
+  varga: 'O General Varga vendeu a Fenda para os seis mundos, um por um. Ainda não entregou.',
+  // Academia Zênite
+  ricochete: 'Ricochete bateu em Ninguém, bateu na borda da Fenda e saiu batendo nos seis mundos. Se ouvir um boing, abaixe.',
+  prisma: 'Prisma pôs a mão na luz da Fenda, e saíram sete cores que ainda não tinham nome. O trabalho valeu dez. O professor foi ao oculista.',
+  dobra: 'Dobra dobrou a Fenda em quatro e guardou no bolso. Agora chega aos lugares antes de sair de casa. A mãe continua sem saber onde ele anda.',
+  pixel: 'Pixel leu o código da Fenda e achou o erro: faltava um ponto e vírgula. Não contou para ninguém. Ninguém ficou sabendo.',
+  vitral: 'Vitral encaixou na Fenda um caco de cada mundo. De manhã, quando o sol bate, os seis aparecem no chão. Todo mundo pisa com cuidado.',
+  replay: 'Replay venceu Ninguém de primeira. Achou rápido demais, voltou três segundos e venceu de novo. A torcida pediu bis.',
+  piao: 'Pião girou tanto na final que os seis mundos pararam e quem rodou foi a Fenda. Passou em geografia com louvor. E com enjoo.',
+  mimico: 'Mímico trancou a Fenda com uma porta que não existe. Três mundos já deram de cara nela.',
+  neon: 'Neon pendurou um letreiro na Fenda: “Aberto”. Ninguém paga a conta de luz.',
+  rojao: 'O diretor proibiu fogos na premiação. Rojão obedeceu e soltou todos do outro lado da Fenda. Cinco mundos acharam que era Ano-Novo.',
+  // Guilda do Horizonte
+  teca: 'Havia uma carta para Ninguém, parada no correio fazia seiscentos anos. Teca entregou em mãos. Ninguém leu ali mesmo, na porta, e pediu papel para responder.',
+  oriza: 'Oriza montou uma cozinha na beira da Fenda, com tempero de seis mundos. Ninguém repetiu o prato. Três vezes.',
+  anselmo: 'Anselmo acertou os relógios dos seis mundos para a mesma hora. Depois atrasou todos em cinco minutos. “Sempre fazem falta”, disse.',
+  kalinda: 'Kalinda tocou para a Fenda, e a Fenda dançou. É a maior serpente que ela já encantou. Está escolhendo um nome.',
+  jurema: 'Jurema plantou uma semente na borda da Fenda. As raízes já seguram cinco mundos. O sexto está pedindo água.',
+  malaquias: 'Malaquias apostou a Fenda com Ninguém e ganhou. Apostou de novo e perdeu. Agora cuida da porta às terças e quintas.',
+  samira: 'Samira desenhou a Fenda no mapa, mas a lápis. Se der problema, ela tem borracha.',
+  ibere: 'As feras de Iberê saíram para passear pela Fenda. Voltou uma a mais. Ele está procurando espaço nas costas.',
+  filo: 'Vó Filó achou Ninguém muito sozinho e mal agasalhado. Fez um casaco, uma sopa e uma cortina de tricô, para a Fenda não pegar friagem.',
+  lazaro: 'Lázaro juntou os seis mundos para a foto oficial do torneio. Ninguém piscou. Vai ter que repetir.',
+  // A Fenda
+  ninguem: 'Ninguém venceu Ninguém. A porta ficou aberta, e do outro lado alguém acenou.'
+};

@@ -1,9 +1,9 @@
 'use strict';
 // Faz lutas entre computadores, sem desenhar nada, para achar erros e medir o equilíbrio.
-// uso: node testes/simula.js [voltas] [nível 0..1]
+// uso: node testes/simula.js [voltas] [nível 0..1] [tudo] [primeira volta]   (a primeira volta permite rodar partes diferentes ao mesmo tempo)
 const carrega = require('./carrega');
 const { avalia } = carrega(carrega.LUTA);
-const voltas = +process.argv[2] || 1, nivel = process.argv[3] ? +process.argv[3] : .6;
+const voltas = +process.argv[2] || 1, nivel = process.argv[3] ? +process.argv[3] : .6, v0 = +process.argv[5] || 0;
 avalia(`
 function simula(a, b, semente, nivel) {
   const l = new Luta({ a, b, semente, vitorias: 1 }), i1 = new IA(l, 0, nivel, semente), i2 = new IA(l, 1, nivel, semente + 3);
@@ -27,7 +27,7 @@ function simula(a, b, semente, nivel) {
 const ids = avalia('LUTADORES.map(q => q.id)');
 const vit = {}, jogos = {}, esp = {}, dano = {}; let erros = 0, t = 0, n = 0, tempo = 0, sup = 0, supRes = {}, maior = 0; const falhas = {}; const ev = {};
 const ini = Date.now();
-for (let v = 0; v < voltas; v++) for (let i = 0; i < ids.length; i++) {
+for (let v = v0; v < v0 + voltas; v++) for (let i = 0; i < ids.length; i++) {
   const j = (i + 1 + (v * 7 + i * 3 + v) % (ids.length - 1)) % ids.length; if (i === j) continue;
   const a = ids[i], b = ids[j];
   try {

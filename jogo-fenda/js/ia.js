@@ -76,7 +76,7 @@ class IA {
       let s = op.reduce((a, b) => a + b[1], 0) * r(); for (const [i, p] of op) if ((s -= p) <= 0) { this.fila = [{ t: 1, e: { ['S' + (i + 1)]: 1 } }, { t: 3, e: {} }]; this.plano = null; return; }
     }
     if (f.energia < 26 && d > 380 && f.furia < 100 && r() < .6) { this.plano = 'carrega'; this.pensa = 40 + Math.floor(r() * 40); return; }
-    const alc = f.golpes.L1.cx.x1 + o.larg;
+    const alc = f.alcance + o.larg;
     if (d < alc + 24 && !abatido && r() < agr) {
       this.rota = r() < mist(.1, .9, n) ? 1 + Math.floor(r() * 4) : 0; const x = r();
       if ((o.estado === 'defende' || o.estado === 'bloqueio') && x < mist(.08, .42, n)) { this.fila = [{ t: 1, e: { G: 1 } }, { t: 1, e: { G: 1, L: 1 } }, { t: 3, e: {} }]; return; }
@@ -88,7 +88,7 @@ class IA {
     this.plano = abatido ? (x < .5 ? 'espera' : 'chega') : x < agr ? 'chega' : x < agr + .1 ? 'recua' : 'espera';
   }
   segue(f, o, e, d, frente, tras) {
-    const perto = f.golpes.L1.cx.x1 * .72 + o.larg * .6;
+    const perto = Math.min(f.golpes.L1.cx.x1 * .95, f.alcance * .72) + o.larg * .6;
     if (this.plano === 'chega') { if (d > perto) e[frente] = 1; } else if (this.plano === 'recua') { if (Math.abs(f.x) < MEIA_ARENA - 90) e[tras] = 1; } else if (this.plano === 'carrega') { if (f.energia < 92 && d > 260 && f.furia < 100) e.U = 1; else this.plano = 'chega'; }
     return e;
   }

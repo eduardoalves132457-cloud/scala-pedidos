@@ -32,8 +32,10 @@ class Lutador {
       g.I = Math.max(4, Math.round(q.I / E.v)); g.R = Math.round(q.R / E.v); g.dn = q.dn * E.d;
       if (k === 'FB') { g.cx.y1 = Math.max(g.cx.y1, -50); g.cx.x1 = Math.max(g.cx.x1, 112); }
       if (k === 'AF' || k === 'AL') { g.cx.y1 += 24; g.cx.y0 -= 14; }
+      g.passo = lim((205 - g.cx.x1) * .85, 0, 84); // quem tem alcance curto entra mais no golpe
       this.golpes[k] = g;
     }
+    this.alcance = this.golpes.L1.cx.x1 + this.golpes.L1.passo;
     this.nasce(op.x);
   }
   nasce(x) {
@@ -211,7 +213,7 @@ class Lutador {
     const l = this.l; if (this.estado !== 'ataque' || k === 'L1') this.vira();
     if (k === 'pega') { this.golpe = { chave: 'pega', M: MOV.pega, I: 6, A: 5, R: 20, t: 0 }; this.estado = 'ataque'; this.te = 0; l.ev('vento', { f: this, forca: 1 }); return; }
     const g = this.golpes[k]; this.golpe = Object.assign({ t: 0, feito: 0, ar: k[0] === 'A' }, g); this.estado = 'ataque'; this.te = 0; this.acertou = 0;
-    if (this.golpe.ar) this.arAt++; else { this.vx = 0; const d = Math.abs(this.outro.x - this.x); if (k !== 'LB' && d > 110 && d < 330) this.empurra = this.dir * (k === 'F' ? 9 : 5); }
+    if (this.golpe.ar) this.arAt++; else { this.vx = 0; const d = Math.abs(this.outro.x - this.x); if (k !== 'LB' && d > 110 && d < 330) { const base = k === 'F' ? 50 : 28, falta = d - g.cx.x1 - this.outro.larg + 16; this.empurra = this.dir * lim(falta / (1 - Math.pow(.82, g.I)), base, base + g.passo * 1.3) * .18; } }
   }
   e_ataque() {
     const g = this.golpe, l = this.l, o = this.outro, t = ++g.t; if (!g.ar) this.vx *= .7;

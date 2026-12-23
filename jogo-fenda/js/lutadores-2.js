@@ -18,7 +18,7 @@ function espadasIrmas(c, S, t) {
 lutador({
   id: 'alcor', nome: 'Alcor', titulo: 'O Último Eclipse', mundo: 'eclipse', estilo: 'espada', arma: 'anelsol', corArma: ['#2c2946', '#ffd36b'],
   bio: 'Só desembainha a espada por inteiro uma vez a cada cem anos.', frase: 'Fechei os olhos. Você também.',
-  st: { vida: 980, forca: 1.06, vel: 1.02, def: .98 }, voz: { t: 122, f: .97 },
+  st: { vida: 980, forca: 1, vel: 1.02, def: .99 }, voz: { t: 122, f: .97 },
   ap: { corpo: 'atletico', escala: 1.04, pele: '#7a4d34', cor: '#f4f1e8', cabeloPonta: '#15121f', topo: 'tras', franja: 'lateral', tras: 'nuca', olho: 'calma', corOlho: '#ffc93a', corSob: '#d8d2c4',
     roupa: { tronco: 'casaco', cor: '#1d1b33', interno: '#f4f1e8', gola: '#ffd36b', detalhe: '#ffd36b', manga: 'longa', corPunho: '#ffd36b', golaAlta: '#2c2946', luva: 'luvaCurta', corLuva: '#f4f1e8', calca: 'calca', corCalca: '#34325a', pe: 'botao', corPe: '#15131f', debrum: '#ffd36b', saia: { c: '#1d1b33', l: .84, aberta: 1, barra: '#ffd36b' }, cinto: { t: 'faixa', c: '#ffd36b' } } },
   esp: [
@@ -30,7 +30,7 @@ lutador({
 lutador({
   id: 'mira', nome: 'Mira', titulo: 'Estrela Variável', mundo: 'eclipse', estilo: 'duplas', arma: 'estrelas', corArma: ['#23223c', '#ffd36b', '#ff5a8a'], arma2: 'estrelas',
   bio: 'Tem dias em que brilha pouco. Hoje não é um deles.', frase: 'Pisquei e você caiu!',
-  st: { vida: 910, forca: .97, vel: 1.14, def: .95 }, voz: { t: 290, f: 1.24 },
+  st: { vida: 990, forca: 1.09, vel: 1.14, def: .98 }, voz: { t: 290, f: 1.24 },
   ap: { corpo: 'moca', escala: 1.08, pele: '#f7cfae', cor: '#ff8fb4', cabeloPonta: '#ffd36b', topo: 'bagunca', franja: 'pontuda', tras: 'chanel', olho: 'grande', corOlho: '#f0662a', dama: 1, detalhes: ['estrelinha', 'rubor'], corDetalhe: '#ffd36b',
     roupa: { tronco: 'jaqueta', cor: '#fff7ea', interno: '#23223c', gola: '#ff8a3a', manga: 'dobrada', corPunho: '#ff8a3a', luva: 'luvaCurta', corLuva: '#23223c', calca: 'short', corCalca: '#23223c', meia: '#fff7ea', pe: 'bota', corPe: '#ff8a3a', debrum: '#ff8a3a', cinto: { t: 'cinto', c: '#ff5a8a', fivela: '#ffd36b' }, lenco: { c: '#ff8a3a', n: 8 } } },
   esp: [
@@ -42,7 +42,7 @@ lutador({
 lutador({
   id: 'algol', nome: 'Algol', titulo: 'O Olho Que Pisca', mundo: 'eclipse', estilo: 'pesada', arma: 'foice', corArma: ['#4a3558', '#d8cdec', '#ff3a4a'],
   bio: 'Debaixo do capuz há uma noite inteira e um único olho.', frase: 'Eu vi. Eu sempre vejo.',
-  st: { vida: 990, forca: 1.08, vel: .92, def: .99 }, voz: { t: 92, f: .88, eco: 1 },
+  st: { vida: 1000, forca: 1.08, vel: .92, def: 1 }, voz: { t: 92, f: .88, eco: 1 },
   ap: { corpo: 'esguio', escala: 1.12, pele: '#33204a', cor: '#33204a', topo: 'nenhum', franja: 'nenhuma', tras: 'nenhum', semOrelha: 1, chapeu: { t: 'capuz', c: ['#5a328c'] }, mascara: { t: 'sombria', c: ['#ff3a4a'] },
     roupa: { tronco: 'tunica', cor: '#5a328c', detalhe: '#2b1746', gola: '#e8d9b0', manga: 'larga', corPunho: '#e8d9b0', luva: 'faixa', corLuva: '#e8d9b0', saia: { c: '#5a328c', l: .96, barra: '#e8d9b0', rodada: .16 }, calca: 'saia', pe: 'bota', corPe: '#2b1746', cinto: { t: 'corda', c: '#e8d9b0' }, capa: { c: '#2b1746', forma: 'rasgada', n: 8, passo: 20 }, emblema: { t: 'colar', c: '#e8d9b0', r: 10, u: .12, v: .25 } } },
   esp: [
@@ -54,7 +54,7 @@ lutador({
 lutador({
   id: 'vega', nome: 'Vega', titulo: 'Véu de Aurora', mundo: 'eclipse', estilo: 'haste', arma: 'naginata', corArma: ['#e6ecf8', '#a47aff', '#5fe0b4'],
   bio: 'Dança na neve para que a noite tenha cor.', frase: 'Foi bonito. Doeu, mas foi bonito.',
-  st: { vida: 960, forca: 1, vel: 1.05, def: 1 }, voz: { t: 228, f: 1.12 },
+  st: { vida: 970, forca: .97, vel: 1.05, def: 1 }, voz: { t: 228, f: 1.12 },
   ap: { corpo: 'feminino', escala: 1.06, pele: '#f8e4d6', cor: '#35b58a', cabeloPonta: '#a47aff', topo: 'liso', franja: 'dividida', fio: 'longo', fioMais: 2, fioLeve: 1.3, olho: 'dama', corOlho: '#7a5aff', dama: 1, detalhes: ['losango'], corDetalhe: '#5fe0b4',
     roupa: { tronco: 'corset', cor: '#f4f7ff', interno: '#cfe8f2', detalhe: '#a47aff', manga: 'sem', luva: 'luva', corLuva: '#8fe8c8', saia: { c: '#f4f7ff', l: .82, barra: '#5fe0b4', rodada: .22 }, calca: 'saia', pe: 'botao', corPe: '#c3d0ee', cinto: { t: 'faixa', c: '#a47aff' }, ombro: { t: 'placa', c: '#cfdcf6' }, capa: { c: '#8fe8c8', forma: 'rasgada', n: 7, passo: 22, leve: 1.6, barra: '#a47aff' } } },
   esp: [
@@ -66,7 +66,7 @@ lutador({
 lutador({
   id: 'antares', nome: 'Antares', titulo: 'Coração Escarlate', mundo: 'eclipse', estilo: 'pesada', arma: 'montante', corArma: ['#3a2a30', '#4a4360', '#ff9a3a', '#ff5a2a'],
   bio: 'Tem uma estrela velha no peito. Ela está quase, quase explodindo.', frase: 'Ainda não foi hoje. Você teve sorte.',
-  st: { vida: 1160, forca: 1.17, vel: .84, def: 1.06 }, voz: { t: 78, f: .83 },
+  st: { vida: 1040, forca: 1.01, vel: .84, def: 1.03 }, voz: { t: 78, f: .83 },
   ap: { corpo: 'gigante', escala: .99, pele: '#cf8358', cor: '#c21f2f', cabeloPonta: '#ff9a3a', topo: 'tras', franja: 'rala', tras: 'armado', fio: 'juba', olho: 'aguda', corOlho: '#ff6a2a', sobrancelha: 5, rostoLargo: 1, barba: { t: 'cheia', c: '#a81a2a' },
     roupa: { tronco: 'nu', cor: '#2c2438', manga: 'sem', luva: 'manopla', corLuva: '#4a4360', calca: 'armadura', corCalca: '#352c46', pe: 'armadura', corPe: '#4a4360', cinto: { t: 'faixa', c: '#c21f2f' }, ombro: { t: 'placa', c: '#4a4360' }, emblema: { t: 'estrela', c: '#ff7a2a', r: 15, u: .3, v: .18 }, capa: { c: '#8a1424', forma: 'rasgada', n: 7, passo: 24 } } },
   esp: [
@@ -78,7 +78,7 @@ lutador({
 lutador({
   id: 'izar', nome: 'Izar', titulo: 'Cauda de Cometa', mundo: 'eclipse', estilo: 'espada', arma: 'florete', corArma: ['#2a3f8a', '#dfe9f7', '#9fe8ff'],
   bio: 'Passa uma vez só. Quem piscar espera setenta e seis anos.', frase: 'Rápido demais? Eu fui devagar.',
-  st: { vida: 890, forca: .96, vel: 1.2, def: .93 }, voz: { t: 172, f: 1.12 }, postura: { f: [-16, 40] },
+  st: { vida: 980, forca: 1.08, vel: 1.2, def: .97 }, voz: { t: 172, f: 1.12 }, postura: { f: [-16, 40] },
   ap: { corpo: 'jovem', escala: 1.08, pele: '#f6e0d4', cor: '#a8dcf6', topo: 'liso', franja: 'lateral', fio: 'rabo', corLaco: '#2a3f8a', cabeloPonta: '#ffffff', olho: 'aguda', corOlho: '#2a8ad8',
     roupa: { tronco: 'jaqueta', cor: '#ffffff', interno: '#dbe7fb', gola: '#2a3f8a', manga: 'longa', corPunho: '#2a3f8a', luva: 'luvaCurta', corLuva: '#2a3f8a', calca: 'justa', corCalca: '#e4ecfb', listraCalca: '#2a3f8a', pe: 'botao', corPe: '#2a3f8a', debrum: '#7fd0f2', cinto: { t: 'faixa', c: '#7fd0f2' }, ombro: { t: 'epaulete', c: '#7fd0f2' }, lenco: { c: '#7fd0f2', n: 8 } } },
   esp: [
@@ -90,7 +90,7 @@ lutador({
 lutador({
   id: 'maia', nome: 'Maia', titulo: 'As Sete Irmãs', mundo: 'eclipse', estilo: 'magia', arma: 'nenhuma',
   bio: 'Não segura nenhuma espada. São elas que a seguram.', frase: 'Elas gostaram de você. Que pena.',
-  st: { vida: 880, forca: .95, vel: .98, def: .96 }, voz: { t: 275, f: 1.22 }, postura: { n: [20, 50], f: [36, 44], hy: -106 },
+  st: { vida: 960, forca: 1.02, vel: .98, def: .98 }, voz: { t: 275, f: 1.22 }, postura: { n: [20, 50], f: [36, 44], hy: -106 },
   ap: { corpo: 'moca', escala: 1.0, pele: '#f8e4d8', cor: '#22306e', topo: 'liso', franja: 'reta', tras: 'chanel', fio: 'medio', olho: 'fechada', dama: 1, detalhes: ['losango', 'rubor'], corDetalhe: '#5f8fff', flutuaTras: espadasIrmas,
     roupa: { tronco: 'gi', cor: '#eef3ff', gola: '#3a5ac8', manga: 'larga', corPunho: '#3a5ac8', saia: { c: '#eef3ff', l: .93, barra: '#3a5ac8', rodada: .24 }, calca: 'saia', pe: 'sapato', corPe: '#22306e', cinto: { t: 'faixa', c: '#3a5ac8' } } },
   esp: [
@@ -102,7 +102,7 @@ lutador({
 lutador({
   id: 'hadar', nome: 'Hadar', titulo: 'Muralha de Meteoros', mundo: 'eclipse', estilo: 'pesada', arma: 'martelo', corArma: ['#5a4a3a', '#7a8096', '#e8b84a'], arma2: 'escudo', corArma2: ['#7a8096', '#e8b84a', '#4a4f64'],
   bio: 'Um dia choveu pedra. Todo mundo correu. Hadar vestiu.', frase: 'Pode bater. Eu espero.',
-  st: { vida: 1200, forca: 1.1, vel: .78, def: 1.16 }, voz: { t: 96, f: .88 }, postura: { n: [-22, 50], a: 150, f: [40, 34], a2: 0, d: 0 },
+  st: { vida: 1010, forca: .86, vel: .78, def: 1.07 }, voz: { t: 96, f: .88 }, postura: { n: [-22, 50], a: 150, f: [40, 34], a2: 0, d: 0 },
   ap: { corpo: 'forte', escala: 1.07, pele: '#8a5a3c', cor: '#2a2226', topo: 'raspado', franja: 'nenhuma', tras: 'nenhum', olho: 'aguda', corOlho: '#e8b84a', chapeu: { t: 'elmo', c: ['#7a8096', '#e8b84a', '#ffd98a'] },
     roupa: { tronco: 'armadura', cor: '#7a8096', detalhe: '#e8b84a', manga: 'armadura', corManga: '#6a7088', luva: 'manopla', corLuva: '#5a6078', calca: 'armadura', corCalca: '#5a6078', pe: 'armadura', corPe: '#6a7088', cinto: { t: 'cinto', c: '#e8b84a' }, ombro: { t: 'placa', c: '#8a90a8' }, capa: { c: '#3a4f9a', n: 6, passo: 24, barra: '#e8b84a' } } },
   esp: [
@@ -114,7 +114,7 @@ lutador({
 lutador({
   id: 'zaniah', nome: 'Zaniah', titulo: 'O Planetário', mundo: 'eclipse', estilo: 'magia', arma: 'armilar', corArma: ['#ffd36b', '#4fb0ff', '#ff7a4d'],
   bio: 'Decorou a órbita de tudo. Inclusive a sua.', frase: 'A gravidade nunca perdeu uma luta.',
-  st: { vida: 970, forca: 1.02, vel: .95, def: 1 }, voz: { t: 134, f: 1 }, postura: { n: [52, 52], f: [30, 44] },
+  st: { vida: 950, forca: .94, vel: .95, def: 1 }, voz: { t: 134, f: 1 }, postura: { n: [52, 52], f: [30, 44] },
   ap: { corpo: 'atletico', pele: '#9a6636', cor: '#f8f4ea', topo: 'cachos', franja: 'curta', tras: 'nuca', olho: 'calma', corOlho: '#ffd36b', detalhes: ['dourados', 'brincos'], corDetalhe: '#ffd36b', barba: { t: 'cavanhaque', c: '#f8f4ea' },
     roupa: { tronco: 'tunica', cor: '#26357a', detalhe: '#17204e', gola: '#ffd36b', manga: 'curta', corPunho: '#ffd36b', luva: 'bracelete', corLuva: '#ffd36b', calca: 'bufante', corCalca: '#f3efe4', pe: 'sandalia', corPe: '#a8702c', cinto: { t: 'faixa', c: '#ffd36b' }, capa: { c: '#17204e', forma: 'asa', n: 7, passo: 21, estrelas: '#ffe9a8' }, costas: { t: 'aneis', c: ['#ffd36b'] } } },
   esp: [
@@ -126,7 +126,7 @@ lutador({
 lutador({
   id: 'kochab', nome: 'Kochab', titulo: 'O Coveiro das Estrelas', mundo: 'eclipse', estilo: 'haste', arma: 'pa', corArma: ['#7a5a3a', '#8e9ab4', '#9fe8c8'],
   bio: 'Toda estrela que apaga ganha uma cova, uma vela e uma piada ruim.', frase: 'Cavei com carinho.',
-  st: { vida: 1020, forca: 1.03, vel: .9, def: 1.03 }, voz: { t: 100, f: .92, velho: 1 },
+  st: { vida: 1000, forca: 1, vel: .9, def: 1.01 }, voz: { t: 100, f: .92, velho: 1 },
   ap: { corpo: 'esguio', escala: 1.14, pele: '#d3b39a', cor: '#8d8a92', topo: 'liso', franja: 'rala', tras: 'nuca', olho: 'calma', corOlho: '#58c8a0', sobrancelha: 4.4, detalhes: ['rugas'], barba: { t: 'cheia', c: '#a4a0a8' }, chapeu: { t: 'vela', c: ['#5a4634', '#2f6a5a'] },
     roupa: { tronco: 'casaco', cor: '#6a5240', interno: '#ded2bc', gola: '#3a2c22', detalhe: '#9fe8c8', manga: 'longa', corPunho: '#3a2c22', luva: 'luvaCurta', corLuva: '#4a3c30', calca: 'calca', corCalca: '#4a4454', pe: 'bota', corPe: '#33271f', saia: { c: '#6a5240', l: .86, aberta: 1, barra: '#3a2c22' }, cinto: { t: 'corda', c: '#cbb892' }, lenco: { c: '#2f6a5a', n: 6 } } },
   esp: [
@@ -140,7 +140,7 @@ lutador({
 lutador({
   id: 'brisa', nome: 'Brisa', titulo: 'A Arpoadora', mundo: 'basalto', estilo: 'haste', arma: 'lancaVapor', corArma: ['#7a4a2c', '#d8742c', '#7fd0e0'],
   bio: 'Já escalou onze montanhas. Todas tentaram derrubá-la.', frase: 'Quanto maior, mais degrau.',
-  st: { vida: 990, forca: 1.03, vel: 1.05, def: .99 }, voz: { t: 220, f: 1.08 },
+  st: { vida: 1000, forca: 1.04, vel: 1.05, def: 1 }, voz: { t: 220, f: 1.08 },
   ap: { corpo: 'feminino', escala: 1.03, pele: '#f2c49e', cor: '#b04a20', topo: 'bagunca', franja: 'lateral', fio: 'tranca', corLaco: '#3aa0c8', olho: 'aguda', corOlho: '#3aa0c8', dama: 1, detalhes: ['sardas'], enfeites: [{ t: 'oculosTesta', c: ['#4a3226', '#7fd0e0'] }],
     roupa: { tronco: 'jaqueta', cor: '#9a6238', interno: '#f4e8d0', gola: '#f4ecd8', manga: 'longa', corPunho: '#f4ecd8', luva: 'luva', corLuva: '#4a3226', calca: 'calca', corCalca: '#4a5a70', joelheira: '#9a6238', pe: 'botao', corPe: '#4a3226', cinto: { t: 'cinto', c: '#4a3226', bolsas: 1 }, costas: { t: 'tanque', c: ['#d8742c', '#e8c25a'] }, lenco: { c: '#3aa0c8', n: 9 } } },
   esp: [
@@ -152,7 +152,7 @@ lutador({
 lutador({
   id: 'gorran', nome: 'Gorran', titulo: 'Martelo-Pilão', mundo: 'basalto', estilo: 'pesada', arma: 'pilao', corArma: ['#7a4a2c', '#6b7486', '#f0b02a'],
   bio: 'Construiu metade da fronteira. Derrubou a outra metade.', frase: 'Obra entregue.',
-  st: { vida: 1210, forca: 1.18, vel: .77, def: 1.1 }, voz: { t: 76, f: .8 },
+  st: { vida: 1130, forca: 1.17, vel: .77, def: 1.04 }, voz: { t: 76, f: .8 },
   ap: { corpo: 'gigante', escala: 1.02, pele: '#8f5e40', cor: '#1f1815', topo: 'raspado', franja: 'nenhuma', tras: 'nenhum', olho: 'miuda', corOlho: '#5a7a3a', sobrancelha: 5.4, rostoLargo: 1, barba: { t: 'cheia', c: '#1f1815' }, chapeu: { t: 'capacete', c: ['#f0b02a', '#ffffff'] },
     roupa: { tronco: 'avental', cor: '#d8c8a4', detalhe: '#8a4a26', manga: 'sem', luva: 'luva', corLuva: '#e08a2a', calca: 'calca', corCalca: '#4a5160', pe: 'bota', corPe: '#3a2a20', cinto: { t: 'cinto', c: '#3a2a20', bolsas: 1 } } },
   esp: [
@@ -164,7 +164,7 @@ lutador({
 lutador({
   id: 'ilka', nome: 'Ilka', titulo: 'Asa-Delta', mundo: 'basalto', estilo: 'chute', arma: 'nenhuma',
   bio: 'Reprovou três vezes na escola de voo. Voa melhor que o professor.', frase: 'Olha pra cima! Não, mais pra cima!',
-  st: { vida: 890, forca: .94, vel: 1.16, def: .94 }, voz: { t: 285, f: 1.22 },
+  st: { vida: 1020, forca: 1.2, vel: 1.16, def: .97 }, voz: { t: 285, f: 1.22 },
   ap: { corpo: 'moca', escala: 1.08, pele: '#f7cda4', cor: '#f0b43a', topo: 'bagunca', franja: 'curta', tras: 'curto', fio: 'marias', corLaco: '#e0482a', olho: 'grande', corOlho: '#3a9a5a', dama: 1, detalhes: ['sardas', 'rubor'], chapeu: { t: 'piloto', c: ['#9a4a22', '#7fd0e0'] },
     roupa: { tronco: 'jaqueta', cor: '#f29a2a', interno: '#fff6e0', gola: '#fff6e0', manga: 'longa', corPunho: '#9a4a22', luva: 'luvaCurta', corLuva: '#9a4a22', calca: 'calca', corCalca: '#f29a2a', listraCalca: '#fff6e0', joelheira: '#9a4a22', pe: 'botao', corPe: '#7a3a1c', cinto: { t: 'cinto', c: '#7a3a1c', bolsas: 1 }, costas: { t: 'asaDelta', c: ['#f4ecd6', '#e0482a'] }, lenco: { c: '#3aa0c8', n: 8 } } },
   esp: [
@@ -176,7 +176,7 @@ lutador({
 lutador({
   id: 'tobias', nome: 'Tobias Fole', titulo: 'O Fornalheiro', mundo: 'basalto', estilo: 'arma', arma: 'lancachamas', corArma: ['#b8481e', '#8e9ab4', '#e8c25a'],
   bio: 'Respira pela máscara. O fogo respira por ele.', frase: 'Tá quente aí ou sou eu?',
-  st: { vida: 1040, forca: 1.05, vel: .92, def: 1.02 }, voz: { t: 110, f: .9 },
+  st: { vida: 1010, forca: 1, vel: .92, def: 1.01 }, voz: { t: 110, f: .9 },
   ap: { corpo: 'forte', escala: .98, pele: '#d0946a', cor: '#4a2f22', topo: 'bagunca', franja: 'rala', tras: 'curto', olho: 'miuda', corOlho: '#c8682a', mascara: { t: 'gas', c: ['#9a7a50', '#ffb03a'] },
     roupa: { tronco: 'avental', cor: '#5a4a44', detalhe: '#b8481e', manga: 'dobrada', luva: 'luva', corLuva: '#3a2c28', calca: 'calca', corCalca: '#4a4440', pe: 'bota', corPe: '#2c2220', cinto: { t: 'cinto', c: '#2c2220', fivela: '#e8c25a', bolsas: 1 }, costas: { t: 'fole', c: ['#9a4a26', '#5a3a2a'] } } },
   esp: [
@@ -188,7 +188,7 @@ lutador({
 lutador({
   id: 'agata', nome: 'Ágata', titulo: 'Punho de Montanha', mundo: 'basalto', estilo: 'punho', arma: 'nenhuma',
   bio: 'Deu um soco na montanha. A montanha ficou com ela.', frase: 'Rocha não pede licença.',
-  st: { vida: 1130, forca: 1.14, vel: .93, def: 1.08 }, voz: { t: 168, f: .96 },
+  st: { vida: 980, forca: .88, vel: .93, def: 1.04 }, voz: { t: 168, f: .96 },
   ap: { corpo: 'fortona', escala: 1.04, pele: '#6a4430', cor: '#2c1c18', cabeloPonta: '#ff9a4a', topo: 'tras', franja: 'nenhuma', tras: 'nenhum', fio: 'dreads', olho: 'aguda', corOlho: '#ff9a3a', dama: 1, detalhes: ['brincos', 'cicatriz'], corDetalhe: '#ff9a4a', bracoEspecial: { t: 'pedra', c: ['#8a8494', '#ff9a4a'], lado: 'N' },
     roupa: { tronco: 'regata', cor: '#d8742c', manga: 'sem', luva: 'faixa', corLuva: '#efe2c8', calca: 'larga', corCalca: '#46556a', barra: '#efe2c8', pe: 'bota', corPe: '#3a2a20', cinto: { t: 'cinto', c: '#3a2a20', fivela: '#ff9a4a' } } },
   esp: [
@@ -200,7 +200,7 @@ lutador({
 lutador({
   id: 'corvin', nome: 'Corvin', titulo: 'Olho de Luneta', mundo: 'basalto', estilo: 'arma', arma: 'fuzil', corArma: ['#6a4026', '#59617a', '#e0b04a'],
   bio: 'Fala pouco. Cada palavra dele custa uma bala.', frase: 'Uma.',
-  st: { vida: 900, forca: 1.08, vel: .96, def: .95 }, voz: { t: 126, f: .95 },
+  st: { vida: 970, forca: 1.11, vel: .96, def: .98 }, voz: { t: 126, f: .95 },
   ap: { corpo: 'esguio', escala: 1.09, pele: '#e6c4a4', cor: '#3a3648', topo: 'liso', franja: 'caida', tras: 'nuca', olho: 'aguda', corOlho: '#c8382a', barba: { t: 'sombra', c: '#5a4a4a' }, chapeu: { t: 'largo', c: ['#3f3a4c', '#b8481e'] }, enfeites: [{ t: 'pluma', c: ['#7a708c'] }],
     roupa: { tronco: 'casaco', cor: '#4a4a5a', interno: '#d8c8a8', gola: '#b8481e', detalhe: '#e0b04a', manga: 'longa', corPunho: '#2f2d3a', luva: 'luvaCurta', corLuva: '#2f2d3a', calca: 'calca', corCalca: '#6a5a48', pe: 'botao', corPe: '#33291f', saia: { c: '#4a4a5a', l: .9, aberta: 1, barra: '#2f2d3a' }, cinto: { t: 'cinto', c: '#33291f', fivela: '#e0b04a', bolsas: 1 }, lenco: { c: '#b8481e', n: 7 } } },
   esp: [
@@ -212,7 +212,7 @@ lutador({
 lutador({
   id: 'dunia', nome: 'Dunia', titulo: 'Berrante da Avalanche', mundo: 'basalto', estilo: 'magia', arma: 'berrante', corArma: ['#e6c890', '#c9822e', '#3a7a9a'],
   bio: 'Chama as montanhas pelo nome. Algumas vêm.', frase: 'Volta pro curral, menino.',
-  st: { vida: 1060, forca: 1, vel: .9, def: 1.05 }, voz: { t: 165, f: .98 }, postura: { n: [26, 34], a: -10, f: [16, 50] },
+  st: { vida: 1000, forca: .93, vel: .9, def: 1.02 }, voz: { t: 165, f: .98 }, postura: { n: [26, 34], a: -10, f: [16, 50] },
   ap: { corpo: 'fortona', escala: 1, pele: '#c08258', cor: '#a29aa8', topo: 'liso', franja: 'dividida', tras: 'curto', fio: 'trancas', corLaco: '#c2452f', olho: 'calma', corOlho: '#3a6a8a', dama: 1, detalhes: ['rugas', 'brincos', 'rubor'], corDetalhe: '#e0b04a',
     roupa: { tronco: 'poncho', cor: '#efe4d0', listras: ['#c2452f', '#3a7a9a', '#e0a53a'], golaPelo: '#fbf6ec', manga: 'longa', corManga: '#7a4a36', luva: 'luva', corLuva: '#5a3a2a', calca: 'calca', corCalca: '#6a4a3a', pe: 'bota', corPe: '#8a5a40' } },
   esp: [
@@ -224,7 +224,7 @@ lutador({
 lutador({
   id: 'yago', nome: 'Yago', titulo: 'Carneiro de Ferro', mundo: 'basalto', estilo: 'punho', arma: 'chaveInglesa', corArma: ['#8e9ab4', '#d8432c'],
   bio: 'Aprendeu a lutar com um carneiro mecânico. O carneiro ganhava.', frase: 'Tá na garantia!',
-  st: { vida: 960, forca: 1.02, vel: 1.08, def: .98 }, voz: { t: 205, f: 1.14 },
+  st: { vida: 990, forca: 1.03, vel: 1.08, def: .99 }, voz: { t: 205, f: 1.14 },
   ap: { corpo: 'jovem', escala: 1.08, pele: '#e0a274', cor: '#6a3822', topo: 'bagunca', franja: 'pontuda', tras: 'curto', olho: 'grande', corOlho: '#4a9a4a', detalhes: ['cicatrizNariz'], enfeites: [{ t: 'oculosTesta', c: ['#8e9ab4', '#ffd23a'] }],
     roupa: { tronco: 'avental', cor: '#f6ecd4', detalhe: '#3a72a8', manga: 'curta', corPunho: '#d8432c', luva: 'luva', corLuva: '#8a5a34', calca: 'calca', corCalca: '#3a72a8', barra: '#e8d8b0', pe: 'bota', corPe: '#7a4a30', cinto: { t: 'cinto', c: '#7a4a30', bolsas: 1 }, costas: { t: 'chave', c: ['#e8b84a'] } } },
   esp: [
@@ -236,7 +236,7 @@ lutador({
 lutador({
   id: 'serrana', nome: 'Serrana', titulo: 'Disco de Corte', mundo: 'basalto', estilo: 'duplas', arma: 'serras', corArma: ['#3a3a48', '#d8432c', '#ffd23a'], arma2: 'serras',
   bio: 'Cortou a fila, cortou a energia e cortou relações com o prefeito.', frase: 'Era pra cortar em dois ou em quatro?',
-  st: { vida: 930, forca: 1.05, vel: 1.08, def: .96 }, voz: { t: 240, f: 1.05 },
+  st: { vida: 1010, forca: 1.18, vel: 1.08, def: .98 }, voz: { t: 240, f: 1.05 },
   ap: { corpo: 'feminino', escala: 1.03, pele: '#edbb94', cor: '#ffd23a', cabeloPonta: '#ff6a2a', topo: 'moicano', franja: 'nenhuma', tras: 'nenhum', olho: 'felina', corOlho: '#e0482a', dama: 1, detalhes: ['brincos', 'riscos', 'batom'], corDetalhe: '#d8432c',
     roupa: { tronco: 'colete', cor: '#a8381e', interno: '#2a2b36', detalhe: '#ffd23a', manga: 'sem', luva: 'luva', corLuva: '#3a3a48', calca: 'justa', corCalca: '#3a3a48', listraCalca: '#d8432c', joelheira: '#8e9ab4', pe: 'botao', corPe: '#2a2b36', cinto: { t: 'cinto', c: '#8e9ab4', fivela: '#ffd23a', bolsas: 1 }, ombro: { t: 'engrenagem', c: '#8e9ab4' } } },
   esp: [
@@ -248,7 +248,7 @@ lutador({
 lutador({
   id: 'varga', nome: 'General Varga', titulo: 'A Fortaleza', mundo: 'basalto', estilo: 'punho', arma: 'nenhuma',
   bio: 'Vendeu a armadura três vezes. Nunca entregou.', frase: 'Formação! Descansar. Você, não.',
-  st: { vida: 1170, forca: 1.13, vel: .8, def: 1.14 }, voz: { t: 86, f: .86 },
+  st: { vida: 1110, forca: 1.17, vel: .8, def: 1.06 }, voz: { t: 86, f: .86 },
   ap: { corpo: 'gigante', escala: .98, pele: '#dcab88', cor: '#6a6f7a', topo: 'raspado', franja: 'nenhuma', tras: 'nuca', olho: 'aguda', corOlho: '#3a5a7a', sobrancelha: 4.6, rostoLargo: 1, detalhes: ['cicatriz'], barba: { t: 'bigode', c: '#6a6f7a' }, chapeu: { t: 'capacete', c: ['#66784e', '#f0b02a'] }, bracoEspecial: { t: 'exo', c: ['#7a869c', '#f0b02a'], lado: 'N' },
     roupa: { tronco: 'armadura', cor: '#66784e', detalhe: '#f0b02a', manga: 'armadura', corManga: '#7a869c', luva: 'manopla', corLuva: '#7a869c', calca: 'armadura', corCalca: '#59617a', pe: 'armadura', corPe: '#4a5168', cinto: { t: 'cinto', c: '#3a2f2a', fivela: '#f0b02a', bolsas: 1 }, ombro: { t: 'placa', c: '#7a869c', dois: 1 }, emblema: { t: 'estrela', c: '#f0b02a', r: 9, u: .26, v: .62 } } },
   esp: [

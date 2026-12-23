@@ -131,18 +131,18 @@ const TIPOS = {
   onda: { I: 12, R: 16, A: () => 4, passo(l, f, g, u) {
     if (u !== 0) return; const n = g.hits || 1; solta(l, f, g, { x: f.x + f.dir * 66, y: 0, vx: f.dir * g.v, alt: g.alt, larg: 40, fura: n - 1, dn: g.dn / n, vida: g.dura || Math.ceil(980 / g.v), puxaJunto: n > 1, r: g.alt * .4 }); l.ev('onda', { f, g });
   } },
-  mergulho: { I: 7, R: 12, A: () => 70, passo(l, f, g, u, d) {
+  mergulho: { I: 7, R: 9, A: () => 70, passo(l, f, g, u, d) {
     if (u < 0) return; const o = f.outro; d.move = 1;
-    if (u === 0) { f.vy = -g.alt; f.y = Math.min(f.y, -1); const T = 2 * g.alt / GRAVIDADE * .62; f.vx = lim((o.x + o.vx * 6 - f.x) / T, -15, 15) * (g.longe ? 1.1 : 1); f.semPeso = 0; f.inv = Math.max(f.inv, 6); l.ev('sobe', { f, g }); }
-    if (!d.desce && f.vy > -3) { d.desce = u; f.vy = 21; f.vx = (g.longe ? f.dir * 13 : lim((o.x - f.x) / 11, -9, 9)); l.ev('mergulha', { f, el: g.el }); }
-    d.n = d.n || 0; const N = g.hits || 1; if (d.desce && u >= (d.prox || 0) && d.n < N && f.y < 0 && Math.abs(o.x - f.x) < f.larg + o.larg + 22 && o.y - o.altura < f.y + 10 && o.y > f.y - f.alt) { d.n++; d.prox = u + 3; const r = l.acerta(f, o, { dn: g.dn * .5 / N, hs: 26, px: 4, ly: o.y < -8 ? 14 : 0, quica: 1, f: 2, leve: N > 2, el: g.el, x: o.x, y: o.y - o.altura * .8, esp: 1, dir: f.dir }); if (r) f.acertou = r; }
-    if (u > 5 && f.y >= 0) { if (!d.ch) { d.ch = u; f.vx = 0; f.cy = .8; l.zonas.push(new Zona(l, f, { x: f.x, y: 0, oy: -30, raio: g.raio, dur: 5, dn: g.dn * (d.n ? .5 : .8), el: g.el, forma: 'pancada', lanca: 10, empurra: 7, sobra: 20, f3: 3 })); l.ev('pisao', { f, el: g.el, x: f.x, forte: 1 }); } return u - d.ch > 13 ? 'fim' : 'segue'; } return 'segue';
+    if (u === 0) { f.vy = -g.alt; f.y = Math.min(f.y, -1); const T = 2 * g.alt / GRAVIDADE * .62; f.vx = lim((o.x + o.vx * 6 - f.x) / T, -15, 15) * (g.longe ? 1.1 : 1); f.semPeso = 0; f.inv = Math.max(f.inv, 15); l.ev('sobe', { f, g }); }
+    if (!d.desce && f.vy > -3) { d.desce = u; f.vy = 21; const longe = (o.x - f.x) * f.dir; f.vx = g.longe ? f.dir * (longe > 0 ? lim(longe / 11, 5, 14) : 12) : lim((o.x - f.x) / 11, -10, 10); l.ev('mergulha', { f, el: g.el }); }
+    d.n = d.n || 0; const N = g.hits || 1; if (d.desce && u >= (d.prox || 0) && d.n < N && f.y < 0 && Math.abs(o.x - f.x) < f.larg + o.larg + 34 && o.y - o.altura < f.y + 10 && o.y > f.y - f.alt) { d.n++; d.prox = u + 3; const r = l.acerta(f, o, { dn: g.dn * .5 / N, hs: 26, px: 4, ly: o.y < -8 ? 14 : 0, quica: 1, f: 2, leve: N > 2, el: g.el, x: o.x, y: o.y - o.altura * .8, esp: 1, dir: f.dir }); if (r) f.acertou = r; }
+    if (u > 5 && f.y >= 0) { if (!d.ch) { d.ch = u; f.vx = 0; f.cy = .8; l.zonas.push(new Zona(l, f, { x: f.x, y: 0, oy: -30, raio: g.raio * 1.2, dur: 5, dn: g.dn * (d.n ? .55 : .85), el: g.el, forma: 'pancada', lanca: 10, empurra: 7, sobra: 20, f3: 3 })); l.ev('pisao', { f, el: g.el, x: f.x, forte: 1 }); } return u - d.ch > (f.acertou ? 6 : 11) ? 'fim' : 'segue'; } return 'segue';
   } },
   balanco: { I: 9, R: 11, A: () => 38, passo(l, f, g, u, d) {
-    if (u < 0) return; const o = f.outro; d.move = 1; f.semPeso = 1; f.vx = f.vy = 0; if (u === 0) { d.x0 = f.x; d.x1 = limX(f.x + f.dir * Math.max(420, Math.abs(o.x - f.x) + 210)); d.dir = f.dir; l.ev('gancho', { f, g }); }
+    if (u < 0) return; const o = f.outro; d.move = 1; f.semPeso = 1; f.vx = f.vy = 0; if (u === 0) { d.x0 = f.x; d.x1 = limX(f.x + f.dir * Math.max(420, Math.abs(o.x - f.x) + 210)); d.dir = f.dir; f.inv = Math.max(f.inv, 14); l.ev('gancho', { f, g }); }
     if (u >= 38) { f.semPeso = 0; if (!d.s) { d.s = 1; f.vy = -4; f.vx = d.dir * 4; } if (f.y >= 0) return 'fim'; return 'segue'; }
     const k = suave(u / 38); f.x = mist(d.x0, d.x1, k); f.y = -170 * Math.pow(Math.abs(Math.cos(Math.PI * k)), .8) * Math.min(1, u / 8) - 6; f.atravessa = 1; d.n = d.n || 0;
-    if (d.n < g.hits && u >= (d.prox || 0) && Math.abs(o.x - f.x) < f.larg + o.larg + 34 && o.y > f.y - 190) { d.n++; d.prox = u + 8; const r = l.acerta(f, o, { dn: g.dn / g.hits, hs: 28, px: 10, ly: d.n === g.hits ? -10 : 0, f: 2, el: g.el, x: o.x, y: o.y - o.altura * .5, esp: 1, dir: d.dir }); if (r) f.acertou = r; } return 'segue';
+    if (d.n < g.hits && u >= (d.prox || 0) && Math.abs(o.x - f.x) < f.larg + o.larg + 52 && o.y > f.y - 210) { d.n++; d.prox = u + 8; const r = l.acerta(f, o, { dn: g.dn / g.hits, hs: 28, px: 10, ly: d.n === g.hits ? -10 : 0, f: 2, el: g.el, x: o.x, y: o.y - o.altura * .5, esp: 1, dir: d.dir }); if (r) f.acertou = r; } return 'segue';
   } },
   rajada: { I: 8, R: 14, A: g => g.hits * (g.int || 5), passo(l, f, g, u, d) {
     if (u < 0) return; const int = g.int || 5; if (g.avanca) { d.move = 1; f.vx = f.dir * g.avanca; } if (u % int || u / int >= g.hits) return; const i = u / int, fim = i === g.hits - 1, o = f.outro; l.ev('vento', { f, forca: fim ? 3 : 1, el: g.el, i });
@@ -160,7 +160,7 @@ const TIPOS = {
     if (u >= g.dur) f.refletindo = 0;
   } },
   orbita: { I: 13, R: 11, A: () => 4, passo(l, f, g, u) {
-    if (u !== 0) return; l.zonas = l.zonas.filter(z => !(z.f === f && z.orb)); l.zonas.push(new Zona(l, f, { segue: 1, orb: g.q, g, oy: -f.peito * .9, raio: g.raio * 1.05, dur: g.dur, hits: 5, int: 30, dn: g.dn / 4, el: g.el, forma: g.forma, empurra: 5, sobra: 10, resta2: g.q, fn(l, z) { for (const p of l.projeteis) if (p.f !== f && !p.alt && Math.hypot(p.x - z.x, p.y + f.peito) < z.raio && z.resta2-- > 0) { p.morto = 1; l.ev('choque', { x: p.x, y: p.y, el: z.el, el2: p.el }); } if (f.estado === 'voa' || f.estado === 'caido') z.t = 9999; } })); l.ev('orbita', { f, el: g.el });
+    if (u !== 0) return; l.zonas = l.zonas.filter(z => !(z.f === f && z.orb)); l.zonas.push(new Zona(l, f, { segue: 1, orb: g.q, g, oy: -f.peito * .9, raio: g.raio * 1.05, dur: g.dur, hits: 5, int: 30, dn: g.dn / 3, el: g.el, forma: g.forma, empurra: 5, sobra: 10, resta2: g.q, fn(l, z) { for (const p of l.projeteis) if (p.f !== f && !p.alt && Math.hypot(p.x - z.x, p.y + f.peito) < z.raio && z.resta2-- > 0) { p.morto = 1; l.ev('choque', { x: p.x, y: p.y, el: z.el, el2: p.el }); } if (f.estado === 'voa' || f.estado === 'caido') z.t = 9999; } })); l.ev('orbita', { f, el: g.el });
   } },
   eco: { I: 9, R: 15, A: g => Math.ceil(g.dist / g.v), passo(l, f, g, u, d, G) {
     if (u === 0) l.invocados.push(new Invocado(l, f, { dur: 200, el: g.el, v: g.v, forma: 'eco' }, { acao: 'eco', x: f.x, espera: g.atraso, dn: g.dn * .55, def: f.def, G: { M: G.M } }));
@@ -188,9 +188,9 @@ const TIPOS = {
     if (d.vai && u === 7) { f.x = d.vai.x; f.y = 0; f.vira(); l.ev('reaparece', { f, el: g.el, x: f.x, y: 0 }); l.zonas.push(new Zona(l, f, { x: f.x, y: 0, oy: -80, raio: g.raio, dur: 6, dn: g.dn, el: g.el, forma: 'pancada', lanca: 14, empurra: 5, f3: 3, aoAcertar: (l, z, o, r) => { f.acertou = r; } })); l.ev('pisao', { f, el: g.el, x: f.x, forte: 1 }); }
   } },
   voo: { I: 8, R: 12, A: () => 62, passo(l, f, g, u, d) {
-    if (u < 0) return; const o = f.outro; d.move = 1; f.vx = f.vy = 0; if (u === 0) { d.x0 = f.x; d.x1 = limX(o.x + f.dir * 240); d.dir = f.dir; f.inv = Math.max(f.inv, 8); l.ev('sobe', { f, g }); }
+    if (u < 0) return; const o = f.outro; d.move = 1; f.vx = f.vy = 0; if (u === 0) { d.x0 = f.x; d.x1 = limX(o.x + f.dir * 240); d.dir = f.dir; f.inv = Math.max(f.inv, 46); l.ev('sobe', { f, g }); }
     if (u >= 60) { f.semPeso = 0; if (f.y >= 0) return 'fim'; return 'segue'; } f.semPeso = 1; f.atravessa = 1; const k = u / 60; f.x = mist(d.x0, d.x1, suave(k)); f.y = -g.alt * Math.sin(Math.min(1, k * 1.25) * Math.PI / 2) * (k > .82 ? 1 - (k - .82) * 2 : 1) - 2;
-    if (u >= 20 && u < 20 + g.q * 9 && (u - 20) % 9 === 0) solta(l, f, { v: 5, arco: .5, el: g.el, forma: g.forma, explode: 82, r: 15, dura: 100 }, { x: f.x, y: f.y - 20, vx: d.dir * 2.5, vy: 2, dn: g.dn / g.q * 1.15 }); return 'segue';
+    if (u >= 20 && u < 20 + g.q * 9 && (u - 20) % 9 === 0) solta(l, f, { v: 5, arco: .5, el: g.el, forma: g.forma, explode: 82, r: 15, dura: 100 }, { x: f.x, y: f.y - 20, vx: lim((o.x + o.vx * 14 - f.x) / 24, -8, 8), vy: 2, dn: g.dn / g.q * 1.15 }); return 'segue';
   } }
 };
 
