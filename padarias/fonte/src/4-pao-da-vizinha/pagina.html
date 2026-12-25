@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pão da Vizinha</title>
+<meta name="description" content="Padaria de bairro: pão francês de manhã e de tarde, na Rua das Mangueiras.">
+<meta name="theme-color" content="#f6c453">
+<!--css-->
+</head>
+<body>
+<div class="veu"></div>
+<div id="ceu" aria-hidden="true"></div>
+<canvas id="palco" aria-hidden="true"></canvas>
+<header class="topo"><a class="marca" href="#inicio">Pão da Vizinha</a>
+<nav aria-label="Seções"><a href="#dia">O dia</a><a href="#balcao">Balcão</a><a href="#bolos">Bolos</a></nav>
+<a class="acao verde" href="#saco">Encher o saco</a></header>
+<main>
+<section id="inicio" data-ato="abertura">
+  <div class="tela tras nome"><h1 aria-label="Pão da Vizinha"><span aria-hidden="true" class="l1">P<span id="oco">a</span>o</span><span aria-hidden="true" class="l2">da Vizinha</span></h1></div>
+  <div class="tela frente"><p class="frase">Tem pão quentinho agora.</p><a class="acao verde primeiro" href="#balcao">Ver cardápio</a></div>
+</section>
+<section id="dia" data-ato="dia">
+  <div class="tela tras"><p class="relogio" id="hora" aria-hidden="true">5h</p></div>
+  <div class="tela frente"><h2 class="oculto">Fornada de manhã e de tarde</h2><p class="fala" id="fala"></p></div>
+</section>
+<section id="balcao" data-ato="balcao">
+  <div class="tela tras"></div>
+  <div class="tela frente"><h2 class="tb">Do forno e do balcão</h2><div id="alvos"></div><p class="item"><span id="nome"></span><strong id="preco"></strong></p></div>
+</section>
+<section id="bolos" data-ato="bolos">
+  <div class="tela tras"><div class="cores"><div style="background:#3f6b2a"></div><div style="background:#5a2a16"></div><div style="background:#e9a51f"></div></div></div>
+  <div class="tela frente"><h2 class="t3">Três sabores,<br>todo dia</h2><ul class="trilho" id="trilho"><li><b>Fubá</b><span>Macio, com casquinha dourada.</span></li><li><b>Chocolate</b><span>Fofinho, com bastante cobertura.</span></li><li><b>Milho</b><span>Molhadinho, bom com café.</span></li></ul></div>
+</section>
+<section id="saco" data-ato="saco">
+  <div class="tela tras"></div>
+  <div class="tela frente fim"><h2>Quantos pãezinhos hoje?</h2>
+  <div class="conta"><button type="button" id="menos" aria-label="Tirar um pãozinho">−</button><output id="n" aria-live="polite">6</output><button type="button" id="mais" aria-label="Colocar um pãozinho">+</button></div>
+  <p class="total"><b id="tot"></b><span>Pão francês a R$ 19 o quilo, contando 50 g cada.</span></p>
+  <div class="onde"><p><b>Todos os dias, das 6h às 20h</b><br>Rua das Mangueiras, ao lado da feira</p><p class="creditos">Site de demonstração, padaria fictícia.</p></div></div>
+</section>
+</main>
+<!--js-->
+</body></html>

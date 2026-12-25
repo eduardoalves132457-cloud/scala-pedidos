@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madison Bakery</title>
+<meta name="description" content="Padaria e confeitaria na Avenida Central. Bolos inteiros por encomenda.">
+<meta name="theme-color" content="#f3ecdf">
+<!--css-->
+</head>
+<body>
+<div class="veu"></div>
+<canvas id="palco" aria-hidden="true"></canvas>
+<header class="topo"><a class="marca" href="#inicio">Madison</a>
+<nav aria-label="Seções"><a href="#bolo">Bolos</a><a href="#vitrine">Cardápio</a><a href="#cozinha">Cozinha</a></nav>
+<a class="acao verde" href="#vela">Encomendar</a></header>
+<main>
+<section id="inicio" data-ato="abertura">
+  <div class="tela tras nome"><h1 aria-label="Madison Bakery"><span aria-hidden="true" class="l1">MAD<b class="oco" id="oco">I</b>SON</span><span aria-hidden="true" class="l2">BAKERY</span></h1></div>
+  <div class="tela frente"><p class="frase">Manteiga, açúcar<br>e tempo de forno.</p><a class="acao verde primeiro" href="#vitrine">Ver cardápio</a></div>
+</section>
+<section id="bolo" data-ato="bolo">
+  <div class="tela tras"><p class="conta" aria-hidden="true"><span id="cam">0</span></p></div>
+  <div class="tela frente"><h2 class="tb">Um bolo se faz<br>camada por camada.</h2><p class="dica">Toque em uma camada para trocar o sabor.</p><div id="faixas"></div><p class="sabor" id="sabor" aria-live="polite"></p><div class="tampa"></div></div>
+</section>
+<section id="vitrine" data-ato="vitrine">
+  <div class="tela tras"><div class="balcao"></div></div>
+  <div class="tela frente"><h2 class="tv">Pães e doces do dia</h2><ul class="trilho" id="trilho"></ul></div>
+</section>
+<section id="cozinha" data-ato="cozinha" class="solido">
+  <div class="tela"><div class="janela"><img src="foto:folhados-vitrine.jpg" alt="Croissants empilhados na vitrine"></div><h2><span>Tudo assado</span> <span>de manhã,</span> <span>em fornadas</span> <span>pequenas.</span></h2></div>
+</section>
+<section id="vela" data-ato="vela">
+  <div class="tela tras"><h2 class="tf" id="tf">Faça um<br>pedido.</h2></div>
+  <div class="tela frente fim"><button class="acao creme" id="soprar" type="button">Soprar a vela</button>
+  <div class="info"><p><b>Bolos e tortas inteiros</b> Peça no balcão com dois dias de antecedência.</p><p><b>Todos os dias, 7h às 19h</b> Avenida Central, em frente ao parque.</p><p class="creditos">Site de demonstração, padaria fictícia. Foto CC BY 2.0: <!--creditos--></p></div></div>
+</section>
+</main>
+<!--js-->
+</body></html>
