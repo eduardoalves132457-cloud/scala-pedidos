@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Padaria Lamparina 1: Balcão</title>
+<meta name="claude:search" content="Site de demonstração da Padaria Lamparina, padaria fictícia da Vila Serena, em verde-garrafa e amarelo-manteiga, com fotos de pães recortadas em pé sobre um balcão. A pessoa monta a encomenda no cardápio, escolhe dia e horário de retirada conforme as fornadas e recebe a comanda com o total.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFDC73">
+<style>
+@font-face{font-family:"Darker Grotesque";src:url("fonts/darker-grotesque.woff2") format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url("fonts/familjen-grotesk.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --garrafa:#0C3B2A; --fundo:#07291D; --tampo:#2C7A57; --manteiga:#FFDC73; --papel:#FFF0BF; --menta:#D3E7D8; --branco:#fff;
+  --lado:20px; --titulo:"Darker Grotesque","Arial Black",sans-serif; --texto:"Familjen Grotesk",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.45 var(--texto);color:var(--garrafa);background:var(--branco);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body.com-barra{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--titulo);font-weight:900;letter-spacing:-.035em;line-height:.76;text-wrap:balance}
+h2{font-size:clamp(66px,9vw,124px)}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+ul,ol{list-style:none;padding:0}
+svg{display:block}
+:focus-visible{outline:3px solid var(--foco,var(--garrafa));outline-offset:3px}
+.escuro{--foco:var(--manteiga)}
+.miolo{max-width:1320px;margin-inline:auto;padding-inline:var(--lado)}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pular{position:absolute;left:12px;top:-80px;background:var(--garrafa);color:#fff;padding:12px 18px;z-index:50}
+.pular:focus{top:12px}
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border-radius:14px;background:var(--manteiga);color:var(--garrafa);font-weight:700;font-size:18px;text-decoration:none;text-align:center;transition:transform .12s,background-color .15s}
+.botao:hover{background:var(--branco)}
+.botao:active{transform:scale(.97)}
+
+/* topo e balcão de abertura */
+.abre{background:var(--manteiga);display:flex;flex-direction:column;min-height:min(100svh,860px);overflow:hidden}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:10px;width:100%}
+.marca{font:900 38px/1 var(--titulo);letter-spacing:-.045em;text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding-bottom:8px}
+.marca i{font-style:normal;position:relative}
+.marca i::after{content:"";position:absolute;left:50%;top:.33em;width:.19em;height:.19em;background:currentColor;border-radius:0 60% 50% 60%;transform:translateX(-50%) rotate(45deg)}
+.topo nav{display:flex;align-items:center;gap:4px}
+.topo nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:600}
+.topo nav a:hover{text-decoration:underline}
+.topo .larga{display:none}
+.abre h1{font-size:clamp(72px,23.3vw,150px);line-height:.79;padding-top:.14em}
+.cena{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:210px;padding-top:12px;position:relative;z-index:1}
+.peca{position:relative;flex:none;padding:0;display:block;transform-origin:50% 100%;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.peca svg{width:100%;height:auto;overflow:visible}
+.peca::before{content:"";position:absolute;left:8%;right:8%;bottom:-5px;height:14px;border-radius:50%;background:var(--fundo);opacity:.55;filter:blur(5px)}
+.peca svg{position:relative}
+.peca:hover{transform:translateY(-6px)}
+.peca:active{transform:scale(1.03,.94)}
+.placa{position:absolute;left:50%;bottom:-20px;translate:-50% 0;background:#fff;color:var(--garrafa);border-radius:6px;font:800 22px/1 var(--titulo);letter-spacing:-.02em;padding:4px 9px 9px;white-space:nowrap;display:flex;align-items:baseline;gap:6px;z-index:3}
+.placa small{font:600 14px/1 var(--texto);letter-spacing:0}
+.pc-fatias{width:min(59vw,300px);margin-bottom:-6px;z-index:2}
+.pc-caixa{width:min(62vw,300px);margin:0 -7vw -6px -13vw}
+.pc-caixa .placa{left:64%}
+.pc-tranca,.pc-canela{display:none}
+.frente{background:var(--garrafa);color:#fff;border-top:16px solid var(--tampo);padding-block:30px 30px}
+.frente .miolo{display:grid;gap:20px}
+.frente p{max-width:34ch}
+#agora{font-weight:600;margin-top:8px;color:var(--manteiga)}
+.frente p{text-wrap:pretty}
+.frente .acoes{display:grid;gap:4px}
+.frente .acoes a:last-child{color:#fff;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* cardápio */
+.cardapio{padding-block:72px 84px}
+.cardapio>.miolo>p{margin-top:clamp(24px,3vw,44px);max-width:36ch}
+.cardapio h3{font-size:46px;margin:56px 0 24px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:30px 12px}
+.item{display:flex;flex-direction:column;min-width:0}
+.item.largo{grid-column:span 2}
+.campo{position:relative;height:210px;border-radius:18px;overflow:hidden;display:block;isolation:isolate}
+.largo .campo{height:270px}
+.c-garrafa{background:var(--garrafa)}.c-manteiga{background:var(--manteiga)}.c-menta{background:var(--menta)}
+.por{position:absolute;inset:0;width:100%;height:100%;padding:12px 8px 48px;display:grid;place-items:center;border-radius:inherit}
+.por:focus-visible{outline-offset:-5px}
+.c-garrafa .por,.foto .por{--foco:var(--manteiga)}
+.por svg{width:100%;height:100%;overflow:visible;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.por:hover svg{transform:scale(1.05) rotate(-1.5deg)}
+.por:active svg{transform:scale(.96)}
+.foto .por{padding:0}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.foto .por:hover img{transform:scale(1.05)}
+.i-natural .por{padding:20px 20px 24px}.i-tranca .por{padding:10px 0 40px 20px}.i-pain .por{padding:14px 20px 0 0}.i-centeio .por{padding:0 10px 52px}.i-canela .por{padding:18px 20px 50px}.i-croissant .por{padding:20px 20px 36px}
+.i-bolo .por{padding:22px 40px 30px 20px}
+.tipo{font:900 clamp(78px,25vw,150px)/.6 var(--titulo);letter-spacing:-.06em;color:var(--manteiga);padding-bottom:26px;display:flex;align-items:baseline}
+.tipo small{font-size:.27em;letter-spacing:-.02em;margin-left:.12em}
+.passo{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;background:#fff;border-radius:26px;height:52px;padding:2px;--foco:var(--garrafa)}
+.passo button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;transition:background-color .15s,transform .1s;padding:0}
+.passo button:active{transform:scale(.9)}
+.passo .mais{background:var(--garrafa);color:var(--manteiga)}
+.passo .menos:hover{background:var(--menta)}
+.passo output{min-width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.passo.zero .menos,.passo.zero output{display:none}
+.passo.zero{background:none;padding:0}
+.passo.zero .mais{width:52px;height:52px}
+.c-garrafa .passo.zero .mais,.foto .passo.zero .mais{background:var(--manteiga);color:var(--garrafa)}
+.passo svg{width:20px;height:20px}
+.nome{display:flex;justify-content:space-between;gap:4px 12px;margin-top:11px;line-height:1.2;flex-wrap:wrap}
+.nome strong{font-weight:600;flex:1 1 118px}
+.nome strong small{display:block;font-size:15px;font-weight:400;margin-top:3px}
+.nome b{font:800 25px/.8 var(--titulo);white-space:nowrap;padding-top:1px}
+.cafe{margin-top:64px;background:var(--menta);border-radius:18px;padding:34px 22px 30px;position:relative;display:grid;gap:22px}
+.cafe h3{margin:0}
+.cafe>svg{width:min(76%,300px);height:auto;margin:-14px auto 0;overflow:visible}
+.cafe li{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #0c3b2a55;padding:9px 0 12px;font-weight:600;font-size:19px}
+.cafe li b{font:800 30px/1 var(--titulo)}
+.cafe p{margin-top:14px;max-width:32ch}
+
+/* encomenda */
+.encomenda{background:var(--garrafa);color:#fff;padding-block:76px 90px;scroll-margin-top:0}
+.monta{display:grid;grid-template-columns:minmax(0,1fr);gap:52px;margin-top:44px}
+.monta h3{font-size:42px;margin-bottom:20px}
+.escolhas{display:grid;gap:48px;min-width:0}
+.dias{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.dia{border-radius:12px;background:#ffffff14;padding:9px 0 10px;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.15;transition:background-color .15s,transform .12s}
+.dia b{font:800 38px/.72 var(--titulo);letter-spacing:-.03em;padding:4px 0 9px}
+.dia:hover{background:#ffffff2b}.dia:active{transform:scale(.95)}
+.dia[aria-pressed=true]{background:var(--manteiga);color:var(--garrafa)}
+.dia[aria-disabled=true]{background:none;box-shadow:inset 0 0 0 1px #ffffff2e;color:#a9c4b7}
+.dia[aria-disabled=true] b{text-decoration:line-through;text-decoration-thickness:2px}
+.aviso{margin-top:16px;min-height:3em;max-width:46ch;text-wrap:pretty}
+.hora{display:flex;align-items:center;justify-content:space-between;max-width:560px}
+.hora output{font:900 clamp(70px,24vw,168px)/.6 var(--titulo);letter-spacing:-.065em;color:var(--manteiga);padding:.02em 0 .2em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hora button{width:56px;height:56px;border-radius:50%;background:#ffffff1c;display:grid;place-items:center;flex:none;padding:0;transition:background-color .15s,transform .1s}
+.hora button:hover{background:#ffffff36}.hora button:active{transform:scale(.9)}
+.hora button:disabled{opacity:.35;cursor:default}
+.hora svg{width:22px;height:22px}
+.regua{position:relative;max-width:560px;height:98px;margin-top:20px;--p:44px}
+.regua::before,.regua .fora{content:"";position:absolute;left:0;top:16px;height:16px;border-radius:8px}
+.regua::before{right:0;background:var(--tampo)}
+.regua .fora{background:var(--fundo);border-radius:8px 0 0 8px}
+.regua input{position:absolute;inset:0 0 auto;width:100%;height:48px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:grab;touch-action:pan-y}
+.regua input:active{cursor:grabbing}
+.regua input::-webkit-slider-runnable-track{height:48px;background:none}
+.regua input::-moz-range-track{height:48px;background:none}
+.regua input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:2px;border-radius:50%;background:var(--manteiga);border:10px solid #fff}
+.regua input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--manteiga);border:10px solid #fff}
+.regua input:focus-visible{outline-offset:4px;border-radius:24px}
+.marca-h{position:absolute;top:48px;height:48px;min-width:52px;translate:-50% 0;font-weight:600;padding:12px 4px 0;font-size:16px;white-space:nowrap}
+.marca-h::before{content:"";position:absolute;left:50%;top:0;width:2px;height:10px;background:currentColor;translate:-50% 0}
+.marca-h:disabled{color:#a9c4b7;cursor:default}
+.marca-h:not(:disabled):hover{color:var(--manteiga)}
+.marca-h.ini{left:0!important;translate:0 0;text-align:left;padding-left:3px}.marca-h.ini::before{left:22px}
+.campo-nome label{display:block;font:900 42px/.76 var(--titulo);letter-spacing:-.035em;margin-bottom:20px}
+.campo-nome input{width:100%;max-width:560px;height:60px;border-radius:14px;border:0;background:#fff;color:var(--garrafa);padding:0 18px;font-size:19px}
+.campo-nome input::placeholder{color:#587769}
+.erro{color:var(--manteiga);margin-top:10px;font-weight:600}
+.erro:empty{display:none}
+
+.comanda{background:var(--manteiga);color:var(--garrafa);padding:30px 22px 44px;align-self:start;--foco:var(--garrafa);min-width:0;scroll-margin-top:22px;
+  --z:radial-gradient(circle at 50% 100%,#0000 7px,#000 7.5px) 50% 100%/22px 100% repeat-x;-webkit-mask:var(--z);mask:var(--z);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.comanda h3{font-size:60px;margin:0 0 22px}
+.comanda.fechada{transform:rotate(-1.4deg)}
+.linhas li{border-top:1.5px solid var(--garrafa);padding:9px 0;display:grid;grid-template-columns:48px 1fr auto;gap:4px 12px;align-items:center;min-height:66px}
+.linhas .mini{width:48px;height:46px}
+.linhas .mini svg{width:100%;height:100%;overflow:visible}
+.linhas .q{font-weight:600;line-height:1.2}
+.linhas .q small:empty{display:none}.linhas .q small{display:block;font-weight:400;font-size:15px;margin-top:2px}
+.linhas .v{font:800 26px/1 var(--titulo);padding-bottom:5px}
+.linhas .passo{position:static;grid-column:2/-1;justify-self:start;margin:2px 0 4px;height:48px;background:#fff}
+.linhas .passo button{width:46px;height:44px}
+.linhas .passo .mais{background:none;color:inherit}
+.linhas .passo output{min-width:58px}
+.fechada .linhas .passo{display:none}
+.dados{border-top:1.5px solid var(--garrafa);display:grid;gap:12px;padding:16px 0 18px}
+.dados div{display:flex;justify-content:space-between;gap:18px}
+.dados dd{margin:0;font-weight:700;text-align:right;min-width:0;overflow-wrap:anywhere}
+.total{border-top:4px solid var(--garrafa);display:flex;justify-content:space-between;align-items:flex-end;padding-top:14px;margin-bottom:26px}
+.total span{font-weight:700;font-size:19px}
+.total b{font:900 76px/.62 var(--titulo);letter-spacing:-.055em;padding-bottom:.17em}
+.comanda .botao{width:100%;background:var(--garrafa);color:#fff}
+.comanda .botao:hover{background:var(--fundo)}
+.comanda .botao.leve{background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em;min-height:48px;margin-top:6px}
+.nota{margin-top:14px;font-size:16px;text-wrap:pretty}
+.fechada .nota,.demo{background:#fff;padding:14px 16px;border-radius:10px;font-size:17px;margin:0 0 16px}
+.vazia p{max-width:28ch;margin-bottom:20px}
+.sugestoes{display:grid;gap:8px}
+.sugestoes button{display:flex;align-items:center;gap:14px;background:#fff;border-radius:12px;min-height:64px;padding:6px 16px 6px 12px;text-align:left;font-weight:600;transition:transform .12s}
+.sugestoes button:active{transform:scale(.98)}
+.sugestoes svg{width:52px;height:48px;flex:none}
+.sugestoes b{margin-left:auto;font:800 25px/1 var(--titulo);padding-bottom:5px;white-space:nowrap}
+[hidden]{display:none!important}
+
+/* fornadas: três prateleiras */
+.fornadas{background:var(--manteiga);padding-block:76px 84px}
+.fornadas>.miolo>p{margin-top:clamp(24px,3vw,44px);max-width:36ch}
+.prateleira{border-bottom:14px solid var(--garrafa);display:grid;grid-template-columns:1fr auto;align-items:end;margin-top:38px;column-gap:8px}
+.prateleira time{font:900 clamp(78px,27vw,190px)/.6 var(--titulo);letter-spacing:-.065em;padding-bottom:.24em}
+.prateleira p{grid-column:1/-1;grid-row:1;font-weight:600;font-size:19px;line-height:1.25;max-width:26ch;padding-bottom:18px}
+.prateleira .de-pe{display:flex;align-items:flex-end;margin-bottom:-2px}
+.de-pe svg{height:auto;overflow:visible}
+.fornadas .dom{margin-top:30px;max-width:none;font-weight:600;font-size:19px}
+
+/* processo */
+.processo{padding-block:0 84px}
+.processo img{width:100%;height:330px;object-fit:cover;object-position:62% 60%;display:block}
+.processo h2{margin:60px 0 40px}
+.processo li{display:grid;grid-template-columns:58px 1fr;align-items:baseline;border-top:1.5px solid var(--garrafa);padding:14px 0 26px}
+.processo li::before{counter-increment:p;content:counter(p);font:900 58px/.8 var(--titulo);letter-spacing:-.04em}
+.processo ol{counter-reset:p}
+.processo li strong{font:900 36px/.82 var(--titulo);letter-spacing:-.03em;display:block;padding-bottom:12px}
+.processo li p{max-width:40ch}
+
+/* visita e rodapé */
+.visita{background:var(--menta);padding-block:76px 80px}
+.visita .par{display:grid;gap:44px;margin-top:44px}
+.visita address{font-style:normal;font-size:21px;line-height:1.35}
+.visita .email{display:block;margin-top:22px;font-weight:600;font-size:clamp(17px,4.9vw,21px)}
+.horas{width:100%;border-collapse:collapse;font-size:19px}
+.horas th,.horas td{border-top:1.5px solid var(--garrafa);padding:13px 0;text-align:left;font-weight:400}
+.horas td{text-align:right;font-variant-numeric:tabular-nums}
+.horas .hoje th,.horas .hoje td{font-weight:700}
+.rodape{background:var(--garrafa);color:#dcebe2;padding-block:40px 48px;font-size:15px;line-height:1.6}
+.rodape .marca{color:#fff;font-size:56px;margin-bottom:12px}
+.rodape p{max-width:76ch}
+.rodape p+p{margin-top:14px}
+.rodape p a{padding:3px 0}
+
+/* balcão fixo */
+.barra{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--garrafa);color:#fff;border-top:8px solid var(--tampo);padding-bottom:env(safe-area-inset-bottom);transform:translateY(170%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s .32s}
+.barra.sobe{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+.barra .miolo{display:flex;align-items:center;gap:12px;height:76px;padding-inline:var(--lado) 12px}
+.fila{position:absolute;bottom:100%;left:0;right:0;display:flex;align-items:flex-end;gap:2px;padding-inline:14px;margin-bottom:-3px;pointer-events:none}
+.fila span{flex:0 1 auto;min-width:0;height:54px;position:relative;transform-origin:50% 100%}
+.fila span::before{content:"";position:absolute;left:6px;right:6px;bottom:-2px;height:7px;border-radius:50%;background:var(--fundo);opacity:.6;filter:blur(2.5px)}
+.fila svg{position:relative;width:auto;height:100%;max-width:74px;overflow:visible}
+.soma{line-height:1.1;font-size:15px;white-space:nowrap;margin-right:auto}
+.soma b{display:block;font:900 32px/.75 var(--titulo);letter-spacing:-.03em;padding-bottom:7px}
+.barra .botao{min-height:54px;padding:0 16px;font-size:17px;flex:none;line-height:1.1}
+.voa{position:fixed;z-index:30;pointer-events:none;left:0;top:0}
+
+@media(max-width:379px){.marca{font-size:33px}.topo nav{gap:0}.topo nav a{padding:0 7px;font-size:16px}}
+@media(max-width:359px){
+  :root{--lado:14px}
+  .dias{gap:5px}.barra .botao{padding:0 14px;font-size:16px}
+  .topo nav a{padding:0 8px}
+}
+@media(min-width:700px){
+  :root{--lado:36px}
+  .pc-caixa{margin:0 -20px -6px 0}.pc-fatias{width:290px}.pc-caixa{width:320px}
+  .campo{height:260px}.largo .campo{height:320px}
+  .grade{gap:36px 16px}
+  .cafe{grid-template-columns:1fr 1fr;padding:44px 40px;align-items:center;column-gap:40px}
+  .cafe>svg{grid-row:1/4;grid-column:1;width:100%;margin:0}
+  .visita .par{grid-template-columns:1fr 1.2fr}
+  .prateleira{grid-template-columns:auto 1fr auto;column-gap:32px}
+  .prateleira p{grid-column:2;grid-row:1;padding-bottom:26px}.prateleira time{font-size:clamp(130px,17vw,190px)}
+  .barra .miolo{padding-inline:var(--lado);gap:26px}
+  .fila{gap:8px;padding-inline:max(var(--lado),calc((100vw - 1320px)/2 + var(--lado)))}.fila span{height:72px}.fila svg{max-width:110px}
+  .barra .botao{padding:0 26px}
+}
+@media(min-width:1000px){
+  body{font-size:18px}
+  .topo{padding-block:16px}
+  .topo .larga{display:inline-flex}
+  .marca{font-size:46px}
+  .abre{min-height:min(100svh,980px)}
+  .abre h1{font-size:clamp(140px,14.9vw,214px);line-height:.755;padding-top:0}
+  .cena{justify-content:space-between;align-items:flex-end;min-height:300px;gap:0;padding-top:0}
+  .pc-tranca,.pc-canela{display:block}
+  .pc-fatias{width:clamp(250px,21.5vw,310px);order:2}
+  .pc-caixa{width:clamp(270px,23vw,335px);order:4;margin:0 0 -6px}
+  .pc-tranca{width:clamp(330px,30vw,440px);order:1;margin:0 -34px -6px 0}
+  .pc-canela{width:clamp(190px,17vw,245px);order:3;margin-bottom:-6px}
+  .placa{font-size:27px}
+  .frente{padding-block:34px}
+  .frente .miolo{grid-template-columns:1fr auto;align-items:center}
+  .frente p{max-width:56ch;font-size:20px}
+  .frente .acoes{grid-auto-flow:column;gap:28px}
+  .cardapio{padding-block:120px 130px}
+  .cardapio h3{font-size:64px;margin:72px 0 32px}
+  .grade{grid-template-columns:repeat(4,1fr);gap:44px 20px}
+  .campo{height:300px}.largo .campo{height:300px}
+  .i-natural{grid-row:span 2}
+  .i-natural .campo{flex:1;height:auto}
+  .i-natural .por{padding:30px 40px 50px}
+  .doces .largo{grid-column:span 1}
+  .i-bolo .por,.i-croissant .por{padding:18px 18px 44px}.i-canela .por{padding:26px 30px 56px}
+  .tipo{font-size:270px}.i-focaccia,.i-frances{grid-column:span 2}
+  .cafe{padding:60px 72px;column-gap:90px;grid-template-rows:auto auto auto}
+  .cafe>svg{max-width:440px;margin:-90px auto 0}
+  .encomenda{padding-block:120px 130px}
+  .monta{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(56px,7vw,110px);margin-top:64px}
+  .comanda{position:sticky;top:28px;padding:40px 36px 56px}
+  .fornadas{padding-block:120px 120px}
+  .prateleira{margin-top:56px}
+  .processo{padding:0;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+  .processo img{height:100%;min-height:760px;object-position:70% 50%}
+  .processo .miolo{padding:110px var(--lado) 100px 72px;max-width:680px;margin:0}
+  .processo h2{margin-top:0}
+  .visita{padding-block:120px 120px}
+  .barra .miolo{height:84px}
+}
+@media(min-width:1000px) and (max-height:800px){.abre h1{font-size:min(14.9vw,21svh)}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#cardapio">Ir para o cardápio</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="c-natural" clipPathUnits="objectBoundingBox"><path d="M.8203 .2108C.8115 .1940 .7908 .1660 .7832 .1567C.7756 .1473 .7690 .1428 .7598 .1362C.7505 .1296 .7198 .1096 .7090 .1040C.6981 .0983 .6812 .0946 .6729 .0908C.6646 .0869 .6489 .0763 .6426 .0732C.6362 .0701 .6271 .0686 .6221 .0659C.6171 .0631 .6073 .0566 .6025 .0512C.5978 .0459 .5879 .0275 .5840 .0234C.5801 .0194 .5753 .0198 .5713 .0190C.5673 .0183 .5547 .0174 .5518 .0176C.5488 .0178 .5509 .0146 .5479 .0205C.5448 .0264 .5323 .0573 .5273 .0644C.5223 .0716 .5143 .0763 .5078 .0776C.5013 .0789 .4806 .0756 .4756 .0747C.4706 .0738 .4698 .0721 .4678 .0703C.4657 .0684 .4633 .0620 .4590 .0600C.4547 .0580 .4392 .0547 .4336 .0542C.4280 .0536 .4214 .0534 .4141 .0556C.4067 .0578 .3818 .0683 .3750 .0717C.3682 .0752 .3628 .0818 .3594 .0835C.3560 .0851 .3530 .0829 .3477 .0849C.3423 .0869 .3224 .0955 .3164 .0996C.3104 .1036 .3033 .1124 .2998 .1171C.2963 .1219 .2905 .1340 .2881 .1376C.2856 .1413 .2825 .1455 .2803 .1464C.2781 .1473 .2734 .1466 .2705 .1449C.2676 .1433 .2598 .1345 .2568 .1332C.2539 .1320 .2511 .1318 .2471 .1347C.2430 .1376 .2288 .1517 .2246 .1567C.2205 .1616 .2181 .1689 .2139 .1742C.2096 .1795 .1962 .1914 .1904 .1991C.1847 .2068 .1719 .2290 .1680 .2357C.1641 .2425 .1617 .2465 .1592 .2533C.1566 .2601 .1500 .2793 .1475 .2899C.1449 .3005 .1404 .3302 .1387 .3382C.1370 .3463 .1345 .3490 .1338 .3543C.1331 .3596 .1326 .3726 .1328 .3807C.1331 .3887 .1345 .4105 .1357 .4187C.1370 .4270 .1400 .4403 .1426 .4466C.1451 .4528 .1542 .4643 .1562 .4685C.1583 .4727 .1592 .4777 .1592 .4802C.1592 .4828 .1591 .4844 .1562 .4890C.1534 .4936 .1393 .5110 .1367 .5168C.1342 .5227 .1366 .5320 .1357 .5359C.1349 .5397 .1311 .5443 .1299 .5476C.1287 .5509 .1270 .5522 .1260 .5622C.1250 .5723 .1217 .6173 .1221 .6281C.1224 .6389 .1276 .6428 .1289 .6486C.1302 .6545 .1312 .6689 .1328 .6750C.1344 .6810 .1399 .6911 .1416 .6969C.1433 .7028 .1443 .7149 .1465 .7218C.1487 .7288 .1555 .7452 .1592 .7526C.1628 .7599 .1724 .7732 .1758 .7804C.1792 .7875 .1808 .8001 .1865 .8097C.1923 .8192 .2147 .8499 .2217 .8565C.2286 .8631 .2375 .8635 .2422 .8624C.2468 .8613 .2555 .8496 .2588 .8477C.2621 .8459 .2657 .8457 .2686 .8477C.2714 .8497 .2788 .8613 .2812 .8638C.2837 .8664 .2854 .8651 .2881 .8682C.2908 .8713 .2955 .8842 .3027 .8887C.3099 .8933 .3387 .9026 .3457 .9048C.3527 .9070 .3544 .9048 .3584 .9063C.3624 .9078 .3730 .9145 .3779 .9165C.3828 .9186 .3925 .9197 .3975 .9224C.4025 .9251 .4109 .9372 .4180 .9385C.4250 .9398 .4473 .9348 .4541 .9327C.4609 .9305 .4675 .9233 .4727 .9209C.4778 .9186 .4890 .9147 .4951 .9136C.5012 .9125 .5177 .9120 .5215 .9122C.5253 .9123 .5242 .9133 .5254 .9151C.5266 .9169 .5303 .9224 .5312 .9268C.5322 .9312 .5317 .9460 .5332 .9502C.5347 .9544 .5389 .9583 .5430 .9605C.5470 .9627 .5610 .9683 .5654 .9678C.5698 .9672 .5759 .9575 .5781 .9561C.5803 .9546 .5807 .9550 .5830 .9561C.5853 .9572 .5936 .9621 .5967 .9649C.5997 .9676 .6047 .9766 .6074 .9780C.6101 .9795 .6154 .9777 .6182 .9766C.6210 .9755 .6261 .9736 .6299 .9693C.6337 .9649 .6449 .9473 .6484 .9414C.6520 .9356 .6542 .9277 .6582 .9224C.6622 .9171 .6774 .9041 .6807 .8990C.6840 .8939 .6832 .8847 .6846 .8814C.6859 .8781 .6888 .8746 .6914 .8726C.6940 .8706 .7019 .8679 .7051 .8653C.7083 .8627 .7145 .8541 .7168 .8521C.7191 .8501 .7189 .8494 .7236 .8492C.7284 .8490 .7490 .8519 .7549 .8507C.7607 .8494 .7661 .8433 .7705 .8389C.7749 .8346 .7860 .8223 .7900 .8155C.7941 .8087 .8003 .7899 .8027 .7848C.8052 .7796 .8077 .7802 .8096 .7745C.8114 .7689 .8153 .7454 .8174 .7394C.8195 .7333 .8234 .7321 .8262 .7262C.8290 .7204 .8350 .7090 .8398 .6925C.8447 .6761 .8605 .6078 .8652 .5944C.8700 .5811 .8759 .5877 .8779 .5857C.8800 .5836 .8813 .5851 .8818 .5783C.8823 .5716 .8824 .5408 .8818 .5315C.8812 .5221 .8790 .5104 .8770 .5037C.8749 .4969 .8688 .4835 .8652 .4773C.8617 .4711 .8505 .4583 .8486 .4539C.8468 .4495 .8494 .4453 .8506 .4422C.8518 .4391 .8572 .4319 .8584 .4290C.8596 .4261 .8594 .4217 .8604 .4187C.8613 .4158 .8650 .4098 .8662 .4056C.8674 .4014 .8698 .3900 .8701 .3851C.8705 .3801 .8712 .3777 .8691 .3660C.8671 .3543 .8596 .3108 .8535 .2914C.8474 .2720 .8291 .2277 .8203 .2108Z"/></clipPath><g id="g-natural" clip-path="url(#c-natural)"><image href="fotos/miolo-aberto.jpg" width="1024" height="683" style="filter:brightness(1.04)"/></g><clipPath id="c-fatias" clipPathUnits="objectBoundingBox"><path d="M.7119 .0654C.7074 .0621 .6995 .0573 .6943 .0557C.6892 .0541 .6766 .0544 .6709 .0527C.6652 .0510 .6559 .0446 .6484 .0420C.6410 .0394 .6237 .0336 .6113 .0322C.5990 .0309 .5597 .0306 .5498 .0312C.5399 .0319 .5394 .0365 .5322 .0371C.5250 .0377 .5001 .0358 .4922 .0361C.4843 .0365 .4727 .0389 .4688 .0400C.4648 .0411 .4648 .0437 .4609 .0449C.4570 .0461 .4436 .0477 .4375 .0498C.4314 .0519 .4169 .0597 .4121 .0615C.4073 .0634 .4031 .0629 .3994 .0645C.3958 .0660 .3867 .0725 .3828 .0742C.3789 .0759 .3716 .0775 .3682 .0781C.3647 .0787 .3593 .0774 .3555 .0791C.3517 .0808 .3417 .0901 .3379 .0918C.3341 .0935 .3279 .0923 .3252 .0928C.3225 .0933 .3210 .0936 .3164 .0957C.3118 .0978 .2942 .1073 .2881 .1094C.2820 .1115 .2726 .1096 .2676 .1123C.2626 .1150 .2513 .1281 .2480 .1309C.2448 .1337 .2439 .1339 .2412 .1348C.2385 .1356 .2307 .1350 .2266 .1377C.2224 .1404 .2120 .1532 .2080 .1562C.2040 .1593 .1978 .1602 .1943 .1621C.1909 .1641 .1842 .1687 .1807 .1719C.1771 .1750 .1694 .1832 .1660 .1875C.1626 .1918 .1562 .2023 .1533 .2061C.1504 .2098 .1467 .2109 .1426 .2178C.1384 .2246 .1229 .2507 .1201 .2607C.1173 .2708 .1185 .2900 .1201 .2979C.1217 .3057 .1315 .3163 .1328 .3232C.1342 .3302 .1321 .3481 .1309 .3535C.1296 .3589 .1254 .3632 .1230 .3662C.1207 .3693 .1143 .3749 .1123 .3779C.1104 .3810 .1094 .3871 .1074 .3906C.1055 .3942 .1023 .3997 .0967 .4062C.0911 .4128 .0675 .4370 .0625 .4434C.0575 .4497 .0576 .4540 .0566 .4570C.0557 .4601 .0549 .4635 .0547 .4678C.0544 .4720 .0551 .4867 .0547 .4912C.0543 .4957 .0507 .4982 .0518 .5039C.0529 .5096 .0602 .5303 .0635 .5371C.0668 .5439 .0762 .5546 .0781 .5586C.0801 .5626 .0818 .5638 .0791 .5693C.0764 .5748 .0596 .5938 .0566 .6025C.0537 .6113 .0565 .6338 .0557 .6396C.0548 .6455 .0511 .6461 .0498 .6494C.0485 .6527 .0470 .6609 .0449 .6660C.0428 .6711 .0355 .6838 .0332 .6904C.0309 .6970 .0273 .7084 .0264 .7188C.0254 .7291 .0244 .7632 .0254 .7734C.0264 .7837 .0315 .7947 .0342 .8008C.0369 .8069 .0433 .8174 .0469 .8223C.0504 .8271 .0586 .8361 .0625 .8398C.0664 .8436 .0754 .8497 .0781 .8525C.0808 .8553 .0806 .8585 .0840 .8623C.0874 .8661 .1005 .8798 .1055 .8828C.1105 .8859 .1204 .8846 .1240 .8867C.1277 .8888 .1315 .8976 .1348 .8994C.1381 .9012 .1439 .9011 .1504 .9014C.1569 .9016 .1808 .9016 .1865 .9014C.1923 .9011 .1792 .8997 .1963 .8994C.2134 .8992 .3041 .8998 .3232 .8994C.3424 .8990 .3446 .8973 .3496 .8965C.3546 .8956 .3555 .8931 .3633 .8926C.3711 .8921 .4022 .8931 .4121 .8926C.4220 .8921 .4323 .8892 .4424 .8887C.4525 .8882 .4852 .8890 .4932 .8887C.5011 .8883 .4987 .8864 .5059 .8857C.5131 .8851 .5419 .8846 .5508 .8838C.5597 .8829 .5709 .8805 .5771 .8789C.5834 .8773 .5950 .8718 .6006 .8711C.6062 .8704 .6156 .8738 .6221 .8730C.6285 .8723 .6464 .8662 .6523 .8652C.6583 .8643 .6658 .8658 .6699 .8652C.6741 .8646 .6783 .8617 .6855 .8604C.6927 .8590 .7179 .8566 .7275 .8545C.7372 .8524 .7531 .8479 .7627 .8438C.7723 .8396 .7904 .8278 .8047 .8213C.8190 .8148 .8658 .7977 .8770 .7920C.8881 .7863 .8907 .7786 .8936 .7754C.8964 .7722 .8973 .7688 .8994 .7666C.9015 .7644 .9082 .7601 .9102 .7578C.9121 .7555 .9132 .7500 .9150 .7480C.9169 .7461 .9225 .7440 .9248 .7422C.9271 .7404 .9312 .7378 .9336 .7334C.9360 .7290 .9427 .7148 .9443 .7070C.9459 .6992 .9463 .6775 .9463 .6709C.9463 .6643 .9457 .6583 .9443 .6543C.9430 .6503 .9369 .6443 .9355 .6387C.9342 .6331 .9349 .6149 .9336 .6094C.9323 .6039 .9261 .5985 .9248 .5947C.9235 .5909 .9216 .5846 .9229 .5791C.9241 .5736 .9327 .5566 .9346 .5508C.9364 .5449 .9371 .5436 .9375 .5322C.9379 .5209 .9388 .4729 .9375 .4600C.9362 .4470 .9293 .4347 .9268 .4287C.9242 .4227 .9197 .4160 .9170 .4121C.9143 .4082 .9073 .4009 .9053 .3975C.9032 .3940 .9011 .3877 .9004 .3848C.8997 .3818 .8992 .3772 .8994 .3740C.8997 .3708 .9020 .3629 .9023 .3594C.9027 .3558 .9031 .3485 .9023 .3457C.9016 .3429 .8983 .3420 .8965 .3369C.8947 .3318 .8905 .3118 .8877 .3047C.8849 .2976 .8799 .2874 .8740 .2803C.8682 .2732 .8458 .2526 .8408 .2480C.8358 .2435 .8368 .2468 .8340 .2441C.8312 .2415 .8206 .2292 .8184 .2266C.8162 .2239 .8167 .2242 .8164 .2227C.8162 .2211 .8160 .2162 .8164 .2139C.8168 .2115 .8190 .2078 .8193 .2041C.8197 .2004 .8206 .1884 .8193 .1846C.8181 .1808 .8114 .1772 .8096 .1738C.8077 .1704 .8075 .1620 .8047 .1572C.8019 .1525 .7902 .1399 .7871 .1357C.7841 .1316 .7836 .1281 .7803 .1240C.7770 .1200 .7670 .1088 .7607 .1035C.7545 .0983 .7366 .0868 .7305 .0820C.7244 .0773 .7164 .0687 .7119 .0654Z"/></clipPath><g id="g-fatias" clip-path="url(#c-fatias)"><image href="fotos/fermentacao-fatias.jpg" width="1024" height="1024" style="filter:brightness(1.16) saturate(1.25)"/></g><clipPath id="c-centeio" clipPathUnits="objectBoundingBox"><path d="M.8916 .1419C.8914 .1401 .8942 .1429 .8896 .1367C.8851 .1305 .8650 .1012 .8555 .0924C.8459 .0837 .8193 .0706 .8135 .0664C.8076 .0622 .8090 .0622 .8086 .0586C.8082 .0550 .8108 .0410 .8105 .0378C.8103 .0345 .8077 .0334 .8066 .0326C.8055 .0317 .8036 .0303 .8018 .0312C.7999 .0322 .7939 .0392 .7920 .0404C.7900 .0415 .7881 .0413 .7861 .0404C.7842 .0394 .7791 .0339 .7764 .0326C.7737 .0312 .7676 .0316 .7646 .0299C.7617 .0283 .7559 .0216 .7529 .0195C.7500 .0174 .7432 .0148 .7412 .0130C.7393 .0112 .7378 .0068 .7373 .0052C.7368 .0036 .7489 .0007 .7373 .0000C.7257 -.0007 .6561 -.0011 .6445 .0000C.6329 .0011 .6453 .0068 .6445 .0091C.6438 .0114 .6433 .0176 .6387 .0182C.6340 .0189 .6140 .0138 .6074 .0143C.6008 .0148 .5895 .0212 .5859 .0221C.5824 .0231 .5853 .0187 .5791 .0221C.5729 .0256 .5446 .0454 .5361 .0495C.5277 .0535 .5200 .0518 .5117 .0547C.5034 .0576 .4763 .0693 .4697 .0729C.4631 .0765 .4618 .0814 .4590 .0833C.4562 .0853 .4500 .0866 .4473 .0885C.4446 .0905 .4427 .0955 .4375 .0990C.4323 .1024 .4104 .1120 .4053 .1159C.4001 .1198 .3989 .1279 .3965 .1302C.3940 .1325 .3888 .1307 .3857 .1341C.3827 .1375 .3754 .1543 .3721 .1576C.3688 .1608 .3621 .1592 .3594 .1602C.3567 .1611 .3546 .1613 .3506 .1654C.3466 .1694 .3308 .1873 .3271 .1927C.3235 .1981 .3220 .2051 .3213 .2083C.3206 .2116 .3206 .2155 .3213 .2188C.3220 .2220 .3263 .2305 .3271 .2344C.3280 .2383 .3264 .2461 .3281 .2500C.3298 .2539 .3389 .2616 .3408 .2656C.3428 .2697 .3425 .2786 .3438 .2826C.3450 .2865 .3491 .2930 .3506 .2969C.3521 .3008 .3545 .3089 .3555 .3138C.3564 .3187 .3575 .3320 .3584 .3359C.3593 .3398 .3619 .3411 .3623 .3451C.3627 .3490 .3617 .3638 .3613 .3672C.3610 .3706 .3610 .3708 .3594 .3724C.3578 .3740 .3529 .3797 .3486 .3802C.3444 .3807 .3328 .3758 .3252 .3763C.3176 .3768 .2939 .3822 .2881 .3841C.2822 .3861 .2826 .3900 .2783 .3919C.2740 .3939 .2584 .3993 .2539 .3997C.2494 .4002 .2460 .3958 .2422 .3958C.2384 .3958 .2263 .3988 .2236 .3997C.2209 .4007 .2213 .4020 .2207 .4036C.2201 .4053 .2194 .4058 .2188 .4128C.2181 .4198 .2168 .4530 .2158 .4596C.2148 .4663 .2150 .4655 .2109 .4661C.2069 .4668 .1877 .4644 .1836 .4648C.1794 .4653 .1786 .4684 .1777 .4701C.1769 .4717 .1764 .4754 .1768 .4779C.1771 .4803 .1802 .4870 .1807 .4896C.1812 .4922 .1816 .4953 .1807 .4987C.1797 .5021 .1733 .5091 .1729 .5169C.1724 .5247 .1753 .5542 .1768 .5612C.1782 .5682 .1825 .5706 .1846 .5729C.1866 .5752 .1908 .5768 .1934 .5794C.1959 .5820 .2018 .5908 .2051 .5938C.2084 .5967 .2115 .5962 .2197 .6029C.2279 .6095 .2629 .6411 .2705 .6471C.2781 .6532 .2773 .6493 .2803 .6510C.2832 .6528 .2908 .6597 .2939 .6615C.2971 .6632 .3016 .6628 .3057 .6654C.3097 .6680 .3214 .6789 .3262 .6823C.3309 .6857 .3372 .6906 .3438 .6927C.3503 .6948 .3723 .6965 .3789 .6992C.3855 .7020 .3928 .7126 .3965 .7148C.4001 .7171 .4053 .7158 .4082 .7174C.4111 .7191 .4176 .7262 .4199 .7279C.4222 .7295 .4191 .7306 .4268 .7305C.4344 .7303 .4729 .7285 .4814 .7266C.4900 .7246 .4919 .7183 .4951 .7148C.4983 .7114 .5035 .7059 .5068 .6992C.5101 .6925 .5171 .6699 .5215 .6615C.5259 .6530 .5375 .6400 .5420 .6315C.5465 .6230 .5552 .6012 .5576 .5938C.5601 .5863 .5607 .5752 .5615 .5716C.5624 .5680 .5563 .5734 .5645 .5651C.5726 .5568 .6167 .5156 .6270 .5052C.6372 .4948 .6418 .4867 .6465 .4818C.6511 .4769 .6595 .4712 .6641 .4661C.6686 .4611 .6779 .4460 .6826 .4414C.6874 .4368 .6934 .4377 .7021 .4297C.7109 .4217 .7400 .3900 .7529 .3776C.7659 .3652 .7970 .3390 .8057 .3307C.8143 .3224 .8175 .3197 .8223 .3112C.8270 .3027 .8403 .2713 .8438 .2630C.8472 .2547 .8481 .2480 .8496 .2448C.8511 .2415 .8534 .2388 .8555 .2370C.8575 .2352 .8649 .2339 .8662 .2305C.8676 .2271 .8645 .2157 .8662 .2096C.8679 .2036 .8767 .1896 .8799 .1823C.8831 .1750 .8901 .1561 .8916 .1510C.8931 .1460 .8918 .1437 .8916 .1419Z"/></clipPath><g id="g-centeio" clip-path="url(#c-centeio)"><image href="fotos/centeio.jpg" width="1024" height="768" style="filter:brightness(1.45) saturate(1.25) contrast(1.02)"/></g><clipPath id="c-baguete" clipPathUnits="objectBoundingBox"><path d="M.5059 .1118C.5018 .1125 .4888 .1151 .4844 .1176C.4800 .1202 .4742 .1276 .4707 .1324C.4672 .1371 .4589 .1489 .4561 .1559C.4532 .1629 .4496 .1761 .4482 .1882C.4469 .2004 .4465 .2426 .4453 .2529C.4441 .2632 .4397 .2568 .4385 .2706C.4373 .2844 .4363 .3504 .4355 .3632C.4348 .3761 .4333 .3671 .4326 .3735C.4319 .3800 .4301 .4055 .4297 .4147C.4293 .4239 .4293 .4392 .4297 .4471C.4301 .4550 .4326 .4678 .4326 .4779C.4326 .4881 .4309 .5171 .4297 .5279C.4285 .5388 .4235 .5542 .4229 .5647C.4222 .5752 .4242 .6037 .4248 .6118C.4254 .6199 .4261 .6261 .4277 .6294C.4293 .6327 .4357 .6358 .4375 .6382C.4393 .6406 .4409 .6423 .4424 .6485C.4438 .6548 .4475 .6807 .4492 .6882C.4509 .6958 .4552 .7035 .4561 .7088C.4569 .7142 .4565 .7256 .4561 .7309C.4556 .7362 .4526 .7465 .4521 .7515C.4517 .7564 .4508 .7605 .4521 .7706C.4535 .7807 .4604 .8215 .4629 .8324C.4653 .8432 .4696 .8529 .4717 .8574C.4738 .8618 .4767 .8662 .4795 .8676C.4823 .8691 .4879 .8669 .4941 .8691C.5004 .8713 .5219 .8827 .5293 .8853C.5367 .8879 .5469 .8915 .5537 .8897C.5605 .8879 .5796 .8748 .5840 .8706C.5884 .8664 .5870 .8590 .5889 .8559C.5907 .8528 .5956 .8496 .5986 .8456C.6017 .8415 .6104 .8305 .6133 .8235C.6162 .8165 .6223 .7967 .6221 .7897C.6218 .7827 .6133 .7768 .6113 .7676C.6094 .7585 .6077 .7248 .6064 .7162C.6052 .7075 .6022 .7029 .6016 .6985C.6010 .6941 .6024 .6849 .6016 .6809C.6007 .6768 .5961 .6700 .5947 .6662C.5934 .6623 .5913 .6581 .5908 .6500C.5903 .6419 .5913 .6094 .5908 .6015C.5903 .5936 .5875 .5936 .5869 .5868C.5863 .5800 .5864 .5548 .5859 .5471C.5854 .5393 .5844 .5316 .5830 .5250C.5817 .5184 .5763 .5013 .5752 .4941C.5741 .4869 .5747 .4721 .5742 .4676C.5737 .4632 .5719 .4645 .5713 .4588C.5707 .4531 .5699 .4287 .5693 .4221C.5687 .4154 .5669 .4153 .5664 .4059C.5659 .3965 .5662 .3616 .5654 .3471C.5647 .3325 .5620 .2993 .5605 .2897C.5591 .2801 .5553 .2792 .5537 .2706C.5521 .2619 .5488 .2362 .5479 .2206C.5469 .2050 .5465 .1562 .5459 .1456C.5453 .1349 .5447 .1384 .5430 .1353C.5413 .1322 .5355 .1235 .5322 .1206C.5289 .1176 .5199 .1129 .5166 .1118C.5133 .1107 .5099 .1110 .5059 .1118Z"/></clipPath><g id="g-baguete" clip-path="url(#c-baguete)"><image href="fotos/baguetes.jpg" width="1024" height="680"/></g><clipPath id="c-tranca" clipPathUnits="objectBoundingBox"><path d="M.0713 .5198C.0698 .5312 .0704 .5622 .0713 .5712C.0721 .5802 .0763 .5874 .0781 .5918C.0800 .5962 .0850 .6033 .0859 .6065C.0869 .6096 .0864 .6144 .0859 .6167C.0854 .6191 .0825 .6233 .0820 .6256C.0815 .6278 .0815 .6325 .0820 .6344C.0825 .6362 .0844 .6388 .0859 .6402C.0875 .6417 .0931 .6446 .0947 .6461C.0963 .6476 .0978 .6494 .0986 .6520C.0995 .6546 .0985 .6612 .1016 .6667C.1046 .6722 .1196 .6918 .1230 .6960C.1265 .7003 .1260 .6995 .1289 .7004C.1318 .7014 .1431 .7023 .1465 .7034C.1499 .7045 .1526 .7080 .1562 .7093C.1599 .7105 .1709 .7116 .1758 .7137C.1807 .7157 .1915 .7225 .1953 .7254C.1991 .7283 .2028 .7357 .2061 .7372C.2094 .7386 .2181 .7379 .2217 .7372C.2252 .7364 .2322 .7316 .2344 .7313C.2366 .7309 .2378 .7322 .2393 .7342C.2407 .7362 .2445 .7452 .2461 .7474C.2477 .7496 .2502 .7515 .2520 .7518C.2537 .7522 .2578 .7515 .2598 .7504C.2617 .7493 .2657 .7439 .2676 .7430C.2694 .7421 .2693 .7414 .2744 .7430C.2795 .7447 .3009 .7544 .3086 .7562C.3163 .7581 .3302 .7561 .3359 .7577C.3417 .7594 .3510 .7667 .3545 .7695C.3580 .7722 .3608 .7775 .3643 .7797C.3677 .7819 .3772 .7860 .3818 .7871C.3865 .7882 .3925 .7865 .4014 .7885C.4103 .7906 .4410 .8014 .4531 .8032C.4652 .8051 .4916 .8025 .4980 .8032C.5045 .8040 .5000 .8029 .5049 .8091C.5098 .8153 .5320 .8469 .5371 .8532C.5422 .8594 .5427 .8577 .5459 .8590C.5491 .8603 .5574 .8610 .5625 .8634C.5676 .8658 .5773 .8754 .5869 .8781C.5966 .8809 .6263 .8847 .6396 .8855C.6530 .8862 .6852 .8831 .6934 .8840C.7015 .8849 .7023 .8917 .7051 .8928C.7079 .8939 .7123 .8921 .7158 .8928C.7194 .8935 .7295 .8959 .7334 .8987C.7373 .9014 .7446 .9124 .7471 .9148C.7495 .9172 .7485 .9180 .7529 .9178C.7573 .9176 .7733 .9137 .7822 .9134C.7911 .9130 .8159 .9156 .8242 .9148C.8325 .9141 .8391 .9121 .8486 .9075C.8582 .9029 .8890 .8836 .9004 .8781C.9117 .8726 .9301 .8688 .9395 .8634C.9489 .8581 .9697 .8394 .9756 .8355C.9814 .8317 .9834 .8343 .9863 .8326C.9893 .8309 .9974 .8526 .9990 .8223C1.0006 .7920 .9999 .6199 .9990 .5903C.9982 .5608 .9943 .5881 .9922 .5859C.9901 .5837 .9884 .5776 .9824 .5727C.9764 .5677 .9518 .5492 .9443 .5463C.9369 .5433 .9309 .5470 .9229 .5492C.9148 .5514 .8860 .5622 .8799 .5639C.8738 .5655 .8755 .5639 .8740 .5624C.8726 .5609 .8699 .5586 .8682 .5521C.8665 .5457 .8628 .5196 .8604 .5110C.8579 .5024 .8518 .4892 .8486 .4831C.8455 .4771 .8385 .4662 .8350 .4626C.8314 .4589 .8247 .4581 .8203 .4537C.8159 .4493 .8044 .4315 .7998 .4273C.7952 .4231 .7898 .4213 .7832 .4200C.7766 .4187 .7539 .4152 .7471 .4170C.7402 .4189 .7332 .4332 .7285 .4347C.7239 .4361 .7135 .4280 .7100 .4288C.7064 .4295 .7032 .4356 .7002 .4405C.6971 .4455 .6885 .4648 .6855 .4684C.6826 .4721 .6791 .4706 .6768 .4699C.6744 .4692 .6704 .4640 .6670 .4626C.6636 .4611 .6548 .4613 .6494 .4581C.6440 .4550 .6289 .4409 .6240 .4376C.6191 .4343 .6166 .4354 .6104 .4317C.6041 .4280 .5833 .4126 .5742 .4082C.5652 .4038 .5453 .4012 .5381 .3965C.5309 .3917 .5222 .3759 .5166 .3700C.5110 .3642 .4978 .3521 .4932 .3495C.4885 .3469 .4825 .3500 .4795 .3495C.4764 .3489 .4741 .3454 .4688 .3451C.4634 .3447 .4419 .3456 .4365 .3465C.4312 .3475 .4287 .3515 .4258 .3524C.4229 .3533 .4164 .3530 .4131 .3539C.4098 .3548 .4050 .3563 .3994 .3598C.3938 .3633 .3743 .3796 .3682 .3818C.3621 .3840 .3549 .3801 .3506 .3774C.3463 .3746 .3372 .3627 .3340 .3598C.3308 .3568 .3284 .3552 .3252 .3539C.3220 .3526 .3135 .3500 .3086 .3495C.3037 .3489 .2899 .3489 .2861 .3495C.2823 .3500 .2810 .3515 .2783 .3539C.2756 .3563 .2705 .3662 .2646 .3686C.2588 .3710 .2373 .3713 .2314 .3730C.2256 .3746 .2230 .3809 .2178 .3818C.2125 .3827 .1952 .3801 .1895 .3803C.1837 .3805 .1777 .3812 .1719 .3833C.1660 .3853 .1478 .3932 .1426 .3965C.1373 .3998 .1335 .4073 .1299 .4097C.1262 .4121 .1187 .4099 .1133 .4156C.1079 .4213 .0907 .4471 .0869 .4552C.0831 .4633 .0850 .4721 .0830 .4802C.0811 .4883 .0728 .5084 .0713 .5198Z"/></clipPath><g id="g-tranca" clip-path="url(#c-tranca)"><image href="fotos/tranca-forno.jpg" width="1024" height="681" style="filter:brightness(1.18)"/></g><clipPath id="c-croissant" clipPathUnits="objectBoundingBox"><path d="M.7480 .2819C.7468 .2803 .7449 .2786 .7422 .2775C.7395 .2764 .7339 .2737 .7266 .2731C.7192 .2726 .6914 .2718 .6836 .2731C.6758 .2744 .6676 .2819 .6641 .2834C.6605 .2849 .6591 .2818 .6553 .2849C.6515 .2880 .6372 .3036 .6338 .3084C.6304 .3131 .6284 .3188 .6279 .3231C.6274 .3273 .6298 .3383 .6299 .3421C.6300 .3460 .6348 .3443 .6289 .3539C.6230 .3634 .5903 .4058 .5830 .4185C.5757 .4312 .5731 .4482 .5703 .4552C.5675 .4622 .5625 .4688 .5605 .4743C.5586 .4798 .5565 .4943 .5547 .4993C.5529 .5042 .5475 .5101 .5459 .5140C.5443 .5178 .5438 .5266 .5420 .5301C.5402 .5336 .5333 .5385 .5312 .5419C.5292 .5452 .5272 .5496 .5254 .5565C.5236 .5635 .5171 .5896 .5166 .5977C.5161 .6057 .5214 .6155 .5215 .6211C.5216 .6268 .5182 .6380 .5176 .6432C.5170 .6483 .5173 .6588 .5166 .6623C.5159 .6657 .5138 .6689 .5117 .6711C.5096 .6733 .5037 .6757 .5000 .6799C.4963 .6841 .4869 .6955 .4824 .7048C.4779 .7142 .4661 .7452 .4639 .7548C.4617 .7643 .4650 .7770 .4648 .7812C.4647 .7854 .4631 .7858 .4629 .7885C.4626 .7913 .4622 .7997 .4629 .8032C.4636 .8067 .4658 .8126 .4688 .8164C.4717 .8203 .4821 .8311 .4863 .8341C.4906 .8370 .4982 .8401 .5029 .8399C.5077 .8398 .5101 .8390 .5244 .8326C.5387 .8262 .6039 .7957 .6172 .7885C.6305 .7814 .6277 .7799 .6309 .7753C.6340 .7707 .6405 .7553 .6426 .7518C.6447 .7483 .6450 .7482 .6475 .7474C.6499 .7467 .6586 .7454 .6621 .7460C.6656 .7465 .6732 .7511 .6758 .7518C.6783 .7526 .6780 .7539 .6826 .7518C.6873 .7498 .7042 .7410 .7129 .7357C.7216 .7304 .7417 .7170 .7520 .7093C.7622 .7015 .7876 .6804 .7949 .6740C.8022 .6676 .8054 .6650 .8105 .6579C.8157 .6507 .8322 .6237 .8359 .6167C.8397 .6098 .8406 .6059 .8408 .6021C.8411 .5982 .8384 .5912 .8379 .5859C.8374 .5806 .8380 .5675 .8369 .5595C.8358 .5514 .8309 .5275 .8291 .5213C.8273 .5151 .8248 .5121 .8223 .5095C.8197 .5070 .8109 .5028 .8086 .5007C.8063 .4987 .8048 .4960 .8037 .4934C.8026 .4908 .8031 .4853 .7998 .4802C.7965 .4750 .7810 .4574 .7773 .4523C.7737 .4471 .7715 .4449 .7705 .4391C.7695 .4332 .7689 .4139 .7695 .4053C.7701 .3967 .7747 .3759 .7754 .3700C.7761 .3642 .7758 .3610 .7754 .3583C.7750 .3555 .7737 .3508 .7725 .3480C.7712 .3453 .7667 .3390 .7656 .3363C.7645 .3335 .7650 .3291 .7637 .3260C.7623 .3229 .7563 .3157 .7549 .3113C.7534 .3069 .7528 .2944 .7520 .2907C.7511 .2871 .7493 .2836 .7480 .2819Z"/></clipPath><g id="g-croissant" clip-path="url(#c-croissant)"><image href="fotos/croissants-caixa.jpg" width="1024" height="681"/></g><clipPath id="c-caixa" clipPathUnits="objectBoundingBox"><path d="M.1094 .2100C.1204 .1986 .1724 .1696 .1953 .1586C.2183 .1476 .2686 .1298 .2930 .1219C.3174 .1140 .3638 .1015 .3906 .0954C.4175 .0894 .4785 .0773 .5078 .0734C.5371 .0696 .5969 .0648 .6250 .0646C.6531 .0644 .7173 .0686 .7324 .0720C.7476 .0753 .7412 .0798 .7461 .0910C.7510 .1022 .7646 .1390 .7715 .1615C.7783 .1841 .7941 .2432 .8008 .2717C.8075 .3001 .8198 .3607 .8252 .3891C.8306 .4176 .8398 .4758 .8438 .4993C.8477 .5228 .8544 .5652 .8564 .5771C.8585 .5890 .8599 .5773 .8604 .5947C.8608 .6122 .8615 .6999 .8604 .7166C.8593 .7333 .8639 .7236 .8516 .7283C.8392 .7331 .7876 .7467 .7617 .7548C.7358 .7628 .6763 .7827 .6445 .7930C.6128 .8032 .5396 .8267 .5078 .8370C.4761 .8473 .4187 .8678 .3906 .8752C.3625 .8825 .3091 .8919 .2832 .8957C.2573 .8996 .1970 .9060 .1836 .9060C.1702 .9060 .1792 .9071 .1758 .8957C.1724 .8844 .1616 .8374 .1562 .8150C.1509 .7926 .1344 .7349 .1328 .7166C.1312 .6982 .1431 .6843 .1436 .6681C.1440 .6520 .1394 .6039 .1367 .5874C.1340 .5709 .1261 .5433 .1221 .5360C.1180 .5286 .1068 .5351 .1045 .5286C.1022 .5222 .1029 .5048 .1035 .4846C.1041 .4644 .1089 .3965 .1094 .3671C.1099 .3377 .1074 .2693 .1074 .2496C.1074 .2300 .0984 .2214 .1094 .2100Z"/></clipPath><g id="g-caixa" clip-path="url(#c-caixa)"><image href="fotos/croissants-caixa.jpg" width="1024" height="681"/></g><clipPath id="c-pain" clipPathUnits="objectBoundingBox"><path d="M.3721 .2361C.3695 .2326 .3644 .2297 .3623 .2273C.3602 .2249 .3572 .2188 .3555 .2170C.3538 .2152 .3506 .2132 .3486 .2126C.3467 .2121 .3441 .2110 .3398 .2126C.3356 .2143 .3201 .2238 .3145 .2258C.3088 .2278 .2997 .2275 .2949 .2287C.2902 .2300 .2799 .2342 .2764 .2361C.2728 .2379 .2692 .2432 .2666 .2434C.2640 .2436 .2679 .2385 .2559 .2375C.2438 .2366 .1844 .2322 .1699 .2361C.1554 .2399 .1475 .2562 .1396 .2683C.1318 .2804 .1122 .3207 .1074 .3328C.1027 .3449 .1039 .3583 .1016 .3651C.0992 .3719 .0907 .3832 .0889 .3871C.0870 .3909 .0873 .3909 .0869 .3959C.0865 .4008 .0870 .4192 .0859 .4267C.0848 .4342 .0811 .4496 .0781 .4560C.0752 .4624 .0669 .4747 .0625 .4780C.0581 .4813 .0468 .4809 .0430 .4824C.0392 .4839 .0367 .4839 .0322 .4897C.0277 .4956 .0109 .5238 .0068 .5293C.0028 .5348 .0009 .4974 .0000 .5337C-.0009 .5700 -.0012 .7839 .0000 .8196C.0012 .8554 .0076 .8191 .0098 .8196C.0120 .8202 .0117 .8235 .0176 .8240C.0234 .8246 .0502 .8246 .0566 .8240C.0631 .8235 .0638 .8202 .0693 .8196C.0748 .8191 .0955 .8202 .1006 .8196C.1057 .8191 .1080 .8158 .1104 .8152C.1127 .8147 .1169 .8143 .1191 .8152C.1213 .8162 .1227 .8215 .1279 .8226C.1332 .8237 .1553 .8235 .1611 .8240C.1670 .8246 .1639 .8268 .1748 .8270C.1857 .8272 .2363 .8244 .2480 .8255C.2598 .8266 .2623 .8354 .2686 .8358C.2748 .8361 .2932 .8305 .2979 .8284C.3025 .8264 .3041 .8229 .3057 .8196C.3073 .8163 .3098 .8063 .3105 .8021C.3113 .7978 .3096 .7916 .3115 .7859C.3135 .7802 .3247 .7648 .3262 .7566C.3276 .7484 .3243 .7264 .3232 .7199C.3221 .7135 .3181 .7089 .3174 .7053C.3167 .7016 .3169 .6954 .3174 .6906C.3179 .6859 .3217 .6721 .3213 .6672C.3209 .6622 .3153 .6549 .3145 .6510C.3136 .6472 .3124 .6417 .3145 .6364C.3165 .6310 .3290 .6151 .3311 .6085C.3331 .6019 .3313 .5878 .3311 .5836C.3308 .5794 .3302 .5775 .3291 .5748C.3280 .5720 .3229 .5660 .3223 .5616C.3217 .5572 .3247 .5442 .3242 .5396C.3237 .5350 .3193 .5290 .3184 .5249C.3174 .5209 .3165 .5110 .3164 .5073C.3163 .5037 .3164 .4993 .3174 .4956C.3184 .4919 .3196 .4848 .3242 .4780C.3289 .4712 .3503 .4487 .3545 .4413C.3586 .4340 .3561 .4245 .3574 .4194C.3588 .4142 .3641 .4049 .3652 .4003C.3663 .3957 .3649 .3869 .3662 .3827C.3676 .3785 .3739 .3719 .3760 .3666C.3781 .3613 .3811 .3455 .3828 .3402C.3845 .3349 .3888 .3277 .3896 .3240C.3905 .3204 .3914 .3158 .3896 .3109C.3879 .3059 .3777 .2885 .3760 .2845C.3743 .2804 .3751 .2813 .3760 .2786C.3768 .2758 .3820 .2654 .3828 .2625C.3837 .2595 .3842 .2584 .3828 .2551C.3815 .2518 .3746 .2396 .3721 .2361Z"/></clipPath><g id="g-pain" clip-path="url(#c-pain)"><image href="fotos/folhados-vitrine.jpg" width="1024" height="682" style="filter:saturate(.82) brightness(1.06)"/></g><clipPath id="c-rolo" clipPathUnits="objectBoundingBox"><path d="M.6445 .5957C.6412 .5887 .6378 .5886 .6357 .5871C.6337 .5857 .6323 .5848 .6279 .5843C.6235 .5837 .6056 .5843 .6006 .5829C.5956 .5814 .5908 .5743 .5879 .5729C.5850 .5714 .5811 .5696 .5771 .5714C.5732 .5732 .5651 .5852 .5566 .5871C.5482 .5891 .5172 .5866 .5098 .5871C.5023 .5877 .5059 .5904 .4971 .5914C.4883 .5925 .4508 .5936 .4395 .5957C.4281 .5979 .4119 .6050 .4062 .6086C.4006 .6121 .3988 .6200 .3945 .6243C.3903 .6286 .3757 .6375 .3721 .6429C.3684 .6482 .3667 .6598 .3652 .6671C.3638 .6745 .3610 .6946 .3604 .7014C.3597 .7082 .3610 .7179 .3604 .7214C.3597 .7250 .3564 .7275 .3555 .7300C.3545 .7325 .3533 .7295 .3525 .7414C.3518 .7534 .3506 .8136 .3496 .8257C.3486 .8379 .3453 .8325 .3447 .8386C.3441 .8446 .3439 .8675 .3447 .8743C.3456 .8811 .3506 .8845 .3516 .8929C.3525 .9012 .3517 .9337 .3525 .9414C.3534 .9491 .3562 .9509 .3584 .9543C.3606 .9577 .3607 .9668 .3701 .9686C.3795 .9704 .4196 .9693 .4336 .9686C.4476 .9679 .4640 .9629 .4824 .9629C.5009 .9629 .5670 .9682 .5811 .9686C.5951 .9689 .5892 .9661 .5947 .9657C.6002 .9654 .6200 .9663 .6250 .9657C.6300 .9652 .6313 .9639 .6348 .9614C.6382 .9589 .6490 .9493 .6523 .9457C.6556 .9421 .6592 .9382 .6611 .9329C.6631 .9275 .6666 .9114 .6680 .9029C.6693 .8943 .6711 .8804 .6719 .8643C.6726 .8482 .6741 .7986 .6738 .7743C.6736 .7500 .6713 .6852 .6699 .6700C.6686 .6548 .6641 .6562 .6631 .6529C.6621 .6495 .6644 .6500 .6621 .6429C.6598 .6357 .6478 .6027 .6445 .5957Z"/></clipPath><g id="g-rolo" clip-path="url(#c-rolo)"><image href="fotos/canela-forma.jpg" width="1024" height="700" style="filter:brightness(1.12)"/></g><clipPath id="c-bolo" clipPathUnits="objectBoundingBox"><path d="M.1191 .2839C.1158 .2930 .1066 .3271 .1035 .3411C.1005 .3551 .0958 .3826 .0947 .3958C.0936 .4090 .0952 .4347 .0947 .4466C.0942 .4585 .0908 .4808 .0908 .4909C.0908 .5010 .0935 .5190 .0947 .5273C.0959 .5356 .1000 .5495 .1006 .5573C.1012 .5651 .0995 .5848 .0996 .5898C.0997 .5949 .1002 .5951 .1016 .5977C.1029 .6003 .1085 .6063 .1104 .6107C.1122 .6151 .1138 .6268 .1162 .6328C.1187 .6388 .1270 .6522 .1299 .6589C.1328 .6655 .1362 .6785 .1396 .6862C.1431 .6938 .1509 .7104 .1572 .7201C.1636 .7297 .1847 .7565 .1904 .7630C.1962 .7695 .1993 .7687 .2031 .7721C.2069 .7756 .2170 .7858 .2207 .7904C.2244 .7949 .2283 .8044 .2324 .8086C.2366 .8128 .2504 .8210 .2539 .8242C.2574 .8275 .2576 .8328 .2607 .8346C.2639 .8364 .2736 .8424 .2793 .8385C.2850 .8346 .3029 .8088 .3066 .8034C.3104 .7980 .3060 .8005 .3096 .7956C.3131 .7907 .3296 .7715 .3350 .7643C.3403 .7572 .3499 .7428 .3525 .7383C.3552 .7337 .3534 .7323 .3564 .7279C.3595 .7235 .3729 .7093 .3770 .7031C.3810 .6969 .3829 .6873 .3887 .6784C.3944 .6694 .4180 .6390 .4229 .6315C.4277 .6240 .4247 .6230 .4277 .6185C.4308 .6139 .4418 .6029 .4473 .5951C.4528 .5872 .4667 .5662 .4717 .5560C.4767 .5457 .4845 .5199 .4873 .5130C.4901 .5062 .4927 .5049 .4941 .5013C.4956 .4977 .4967 .4888 .4990 .4844C.5013 .4800 .5104 .4688 .5127 .4661C.5150 .4635 .5155 .4635 .5176 .4635C.5197 .4635 .5265 .4645 .5293 .4661C.5321 .4678 .5385 .4730 .5400 .4766C.5416 .4801 .5406 .4897 .5420 .4948C.5433 .4998 .5485 .5124 .5508 .5169C.5531 .5215 .5586 .5264 .5605 .5312C.5625 .5361 .5657 .5506 .5664 .5560C.5671 .5614 .5656 .5700 .5664 .5742C.5673 .5785 .5717 .5848 .5732 .5898C.5748 .5949 .5782 .6092 .5791 .6146C.5800 .6200 .5781 .6271 .5801 .6328C.5820 .6385 .5925 .6541 .5947 .6602C.5969 .6662 .5961 .6755 .5977 .6810C.5992 .6865 .6056 .6982 .6074 .7044C.6093 .7106 .6104 .7254 .6123 .7305C.6143 .7355 .6211 .7376 .6230 .7448C.6250 .7520 .6267 .7804 .6279 .7878C.6292 .7951 .6313 .8003 .6328 .8034C.6343 .8065 .6387 .8081 .6396 .8125C.6406 .8169 .6400 .8333 .6406 .8385C.6412 .8438 .6418 .8503 .6445 .8542C.6472 .8581 .6576 .8665 .6621 .8698C.6666 .8730 .6769 .8770 .6807 .8802C.6844 .8835 .6902 .8934 .6924 .8958C.6946 .8983 .6964 .8993 .6982 .8997C.7001 .9002 .7046 .9007 .7070 .8997C.7095 .8988 .7139 .8937 .7178 .8919C.7217 .8901 .7336 .8872 .7383 .8854C.7429 .8836 .7507 .8800 .7549 .8776C.7590 .8752 .7671 .8675 .7715 .8659C.7759 .8643 .7844 .8680 .7900 .8646C.7957 .8612 .8113 .8429 .8164 .8385C.8215 .8341 .8271 .8332 .8311 .8294C.8350 .8257 .8434 .8132 .8477 .8086C.8519 .8040 .8615 .7954 .8652 .7930C.8690 .7905 .8755 .7925 .8779 .7891C.8804 .7856 .8810 .7723 .8848 .7656C.8885 .7590 .9038 .7428 .9082 .7357C.9126 .7285 .9176 .7152 .9199 .7083C.9222 .7015 .9249 .6860 .9268 .6810C.9286 .6759 .9323 .6735 .9346 .6680C.9369 .6624 .9437 .6427 .9453 .6367C.9469 .6307 .9451 .6292 .9473 .6198C.9495 .6104 .9611 .5742 .9629 .5612C.9647 .5482 .9617 .5244 .9619 .5156C.9622 .5068 .9645 .4993 .9648 .4909C.9652 .4824 .9656 .4600 .9648 .4479C.9641 .4359 .9611 .4066 .9590 .3945C.9569 .3825 .9509 .3589 .9482 .3516C.9456 .3442 .9398 .3420 .9375 .3359C.9352 .3299 .9325 .3105 .9297 .3034C.9269 .2962 .9176 .2839 .9150 .2786C.9125 .2734 .9137 .2684 .9092 .2617C.9047 .2550 .8846 .2310 .8789 .2253C.8732 .2196 .8685 .2218 .8633 .2161C.8580 .2104 .8438 .1878 .8369 .1797C.8301 .1715 .8152 .1561 .8086 .1510C.8020 .1460 .7893 .1424 .7842 .1393C.7791 .1362 .7720 .1289 .7676 .1263C.7632 .1237 .7559 .1206 .7490 .1185C.7422 .1164 .7219 .1133 .7129 .1094C.7039 .1055 .6836 .0910 .6768 .0872C.6699 .0835 .6617 .0806 .6582 .0794C.6547 .0783 .6520 .0801 .6484 .0781C.6449 .0762 .6359 .0656 .6299 .0638C.6239 .0620 .6069 .0643 .6006 .0638C.5942 .0633 .5862 .0601 .5791 .0599C.5720 .0597 .5496 .0628 .5439 .0625C.5383 .0622 .5383 .0581 .5342 .0573C.5300 .0565 .5146 .0566 .5107 .0560C.5068 .0553 .5081 .0524 .5029 .0521C.4978 .0518 .4756 .0527 .4697 .0534C.4639 .0540 .4609 .0566 .4561 .0573C.4512 .0579 .4359 .0578 .4307 .0586C.4254 .0594 .4185 .0612 .4141 .0638C.4097 .0664 .4027 .0775 .3955 .0794C.3883 .0814 .3649 .0775 .3564 .0794C.3480 .0814 .3353 .0924 .3281 .0951C.3209 .0977 .3033 .0991 .2988 .1003C.2943 .1014 .2938 .1025 .2920 .1042C.2902 .1058 .2871 .1112 .2842 .1133C.2812 .1154 .2738 .1175 .2686 .1211C.2633 .1247 .2473 .1385 .2422 .1419C.2371 .1453 .2301 .1470 .2275 .1484C.2250 .1499 .2239 .1510 .2217 .1536C.2195 .1562 .2126 .1663 .2100 .1693C.2073 .1722 .2048 .1717 .2002 .1771C.1956 .1825 .1786 .2059 .1729 .2122C.1671 .2186 .1581 .2240 .1543 .2279C.1505 .2318 .1456 .2384 .1426 .2435C.1395 .2485 .1328 .2632 .1299 .2682C.1270 .2733 .1224 .2747 .1191 .2839Z"/></clipPath><g id="g-bolo" clip-path="url(#c-bolo)"><image href="fotos/bolo-fuba.jpg" width="1024" height="768" style="filter:brightness(1.22) saturate(.95)"/></g><clipPath id="c-cappuccino" clipPathUnits="objectBoundingBox"><path d="M.0811 .5885C.0801 .5924 .0789 .5996 .0791 .6029C.0793 .6061 .0825 .6060 .0830 .6146C.0835 .6232 .0825 .6613 .0830 .6719C.0835 .6825 .0854 .6922 .0869 .6992C.0884 .7062 .0909 .7179 .0947 .7279C.0985 .7378 .1127 .7695 .1172 .7786C.1217 .7878 .1257 .7935 .1309 .8008C.1360 .8081 .1498 .8278 .1582 .8372C.1666 .8467 .1877 .8678 .1982 .8763C.2087 .8848 .2355 .9002 .2422 .9049C.2489 .9097 .2439 .9097 .2520 .9141C.2600 .9185 .2963 .9359 .3066 .9401C.3170 .9443 .3290 .9451 .3350 .9479C.3409 .9507 .3444 .9590 .3545 .9622C.3646 .9655 .3984 .9722 .4160 .9740C.4336 .9757 .4803 .9769 .4951 .9766C.5099 .9762 .5278 .9725 .5342 .9714C.5405 .9702 .5408 .9681 .5459 .9674C.5510 .9668 .5629 .9696 .5752 .9661C.5875 .9627 .6277 .9481 .6445 .9401C.6614 .9321 .6992 .9076 .7100 .9023C.7207 .8971 .7256 .9009 .7305 .8984C.7354 .8960 .7430 .8887 .7490 .8828C.7550 .8770 .7705 .8612 .7783 .8516C.7861 .8420 .8055 .8151 .8115 .8060C.8175 .7969 .8228 .7858 .8262 .7786C.8296 .7715 .8359 .7570 .8389 .7487C.8418 .7404 .8477 .7207 .8496 .7122C.8516 .7038 .8539 .6909 .8545 .6810C.8551 .6711 .8551 .6431 .8545 .6328C.8539 .6226 .8524 .6095 .8496 .5990C.8468 .5884 .8361 .5584 .8320 .5482C.8280 .5379 .8192 .5229 .8174 .5169C.8156 .5109 .8164 .5047 .8174 .5000C.8184 .4953 .8236 .4824 .8252 .4792C.8268 .4759 .8281 .4748 .8301 .4740C.8320 .4731 .8389 .4735 .8408 .4727C.8428 .4718 .8451 .4710 .8457 .4674C.8463 .4639 .8464 .4494 .8457 .4440C.8450 .4386 .8418 .4277 .8398 .4245C.8379 .4212 .8319 .4196 .8301 .4180C.8282 .4163 .8262 .4137 .8252 .4115C.8242 .4092 .8240 .4043 .8223 .3997C.8206 .3952 .8151 .3809 .8115 .3750C.8080 .3691 .7983 .3574 .7939 .3529C.7896 .3483 .7845 .3431 .7764 .3385C.7682 .3340 .7367 .3237 .7285 .3164C.7203 .3091 .7153 .2874 .7109 .2799C.7065 .2725 .6991 .2627 .6934 .2565C.6876 .2503 .6736 .2368 .6650 .2305C.6565 .2241 .6350 .2109 .6250 .2057C.6150 .2005 .5938 .1921 .5850 .1888C.5762 .1855 .5640 .1818 .5547 .1797C.5454 .1776 .5217 .1730 .5107 .1719C.4998 .1707 .4736 .1704 .4668 .1706C.4600 .1707 .4580 .1732 .4561 .1732C.4541 .1732 .4534 .1709 .4512 .1706C.4490 .1702 .4410 .1702 .4385 .1706C.4359 .1709 .4343 .1729 .4307 .1732C.4270 .1735 .4187 .1715 .4092 .1732C.3997 .1748 .3673 .1820 .3545 .1862C.3417 .1904 .3164 .2020 .3066 .2070C.2969 .2121 .2825 .2222 .2764 .2266C.2703 .2310 .2634 .2363 .2578 .2422C.2522 .2480 .2367 .2660 .2314 .2734C.2262 .2809 .2186 .2951 .2158 .3021C.2130 .3091 .2097 .3219 .2090 .3294C.2083 .3369 .2102 .3566 .2100 .3620C.2097 .3674 .2074 .3701 .2070 .3724C.2067 .3747 .2064 .3771 .2070 .3802C.2076 .3833 .2113 .3937 .2119 .3971C.2125 .4006 .2122 .4056 .2119 .4076C.2117 .4095 .2109 .4113 .2100 .4128C.2090 .4142 .2069 .4175 .2041 .4193C.2013 .4211 .1910 .4250 .1875 .4271C.1840 .4292 .1786 .4328 .1758 .4362C.1730 .4396 .1691 .4495 .1650 .4544C.1610 .4593 .1500 .4668 .1436 .4753C.1371 .4837 .1190 .5119 .1133 .5221C.1075 .5324 .1010 .5511 .0977 .5573C.0944 .5635 .0890 .5677 .0869 .5716C.0848 .5755 .0820 .5846 .0811 .5885Z"/></clipPath><g id="g-cappuccino" clip-path="url(#c-cappuccino)"><image href="fotos/cafe-luz.jpg" width="1024" height="768" style="filter:brightness(1.12)"/></g><clipPath id="c-focaccia"><path d="M292 74Q540 56 786 72Q812 74 812 104Q824 340 810 582Q808 608 780 610Q540 622 296 608Q270 606 268 578Q256 330 266 102Q268 76 292 74Z"/></clipPath><g id="g-focaccia" clip-path="url(#c-focaccia)"><image href="fotos/focaccia.jpg" width="1024" height="744"/></g><g id="g-frances"><path d="M10 12l8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8v92q0 6-6 6H16q-6 0-6-6z" fill="#fff"/><path d="M10 104q0 6 6 6h68q6 0 6-6V12l-14 98z" fill="#0c3b2a" opacity=".12"/><text x="46" y="60" text-anchor="middle" font-family="Darker Grotesque" font-weight="900" font-size="30" letter-spacing="-1" fill="#0c3b2a">pão</text><text x="46" y="82" text-anchor="middle" font-family="Darker Grotesque" font-weight="900" font-size="24" letter-spacing="-1" fill="#0c3b2a">francês</text></g></defs></svg>
+
+<header class="abre" id="inicio">
+  <div class="topo miolo">
+    <a class="marca" href="#inicio" aria-label="Padaria Lamparina, início"><span aria-hidden="true">lampar<i>ı</i>na</span></a>
+    <nav aria-label="Principal">
+      <a href="#cardapio">Cardápio</a><a class="larga" href="#fornadas">Fornadas</a><a href="#visita">Onde fica</a><a class="larga" href="#encomenda">Sua encomenda</a>
+    </nav>
+  </div>
+  <div class="miolo" style="width:100%"><h1>Peça hoje, busque amanhã</h1></div>
+  <div class="cena miolo" style="width:100%"><button type="button" class="peca pc-caixa" data-poe="croissant" aria-label="Pôr Croissant de manteiga na encomenda, R$ 14"><svg viewBox="106 44 775 573" aria-hidden="true"><use href="#g-caixa"/></svg><span class="placa" data-k="croissant"><small>croissant</small><span>R$ 14</span></span></button><button type="button" class="peca pc-fatias" data-poe="natural" aria-label="Pôr Pão de fermentação natural na encomenda, R$ 29"><svg viewBox="26 32 944 892" aria-hidden="true"><use href="#g-fatias"/></svg><span class="placa" data-k="natural"><small>pão</small><span>R$ 29</span></span></button><button type="button" class="peca pc-tranca" data-poe="tranca" aria-label="Pôr Trança de manteiga na encomenda, R$ 26"><svg viewBox="73 235 951 391" aria-hidden="true"><use href="#g-tranca"/></svg><span class="placa" data-k="tranca"><small>trança</small><span>R$ 26</span></span></button><button type="button" class="peca pc-canela" data-poe="canela" aria-label="Pôr Rolinho de canela na encomenda, R$ 15"><svg viewBox="353 400 338 279" aria-hidden="true"><use href="#g-rolo"/></svg><span class="placa" data-k="canela"><small>rolinho</small><span>R$ 15</span></span></button></div>
+  <div class="frente escuro">
+    <div class="miolo"><div class="dito">
+      <p>Pães de fermentação natural e folhados, assados em forno a lenha na Vila Serena.</p><p id="agora"></p></div>
+      <div class="acoes"><a class="botao" href="#cardapio">Fazer encomenda</a><a href="#visita">Horário e endereço</a></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="cardapio" id="cardapio" aria-labelledby="t-card">
+  <div class="miolo">
+    <h2 id="t-card">Cardápio</h2>
+    <p>Toque no que quiser levar. Encomendas com 24 horas de antecedência, para retirar no balcão.</p>
+    <h3>Pães</h3>
+    <ul class="grade"><li class="item i-natural largo"><div class="campo c-garrafa"><button type="button" class="por" data-poe="natural" aria-label="Pôr Pão de fermentação natural na encomenda, R$ 29"><svg viewBox="125 12 779 657" aria-hidden="true"><use href="#g-natural"/></svg></button><div data-vaga="natural"></div></div><p class="nome"><strong>Pão de fermentação natural<small>700 g</small></strong><b>R$ 29</b></p></li><li class="item i-centeio"><div class="campo c-menta"><button type="button" class="por" data-poe="centeio" aria-label="Pôr Centeio com sementes na encomenda, R$ 32"><svg viewBox="177 0 737 562" aria-hidden="true" preserveAspectRatio="xMidYMin meet"><use href="#g-centeio"/></svg></button><div data-vaga="centeio"></div></div><p class="nome"><strong>Centeio com sementes<small>600 g</small></strong><b>R$ 32</b></p></li><li class="item i-baguete"><div class="campo foto"><button type="button" class="por" data-poe="baguete" aria-label="Pôr Baguete na encomenda, R$ 12"><img src="fotos/baguetes.jpg" alt="" loading="lazy" style="object-position:60% 60%"></button><div data-vaga="baguete"></div></div><p class="nome"><strong>Baguete</strong><b>R$ 12</b></p></li><li class="item i-tranca largo"><div class="campo c-manteiga"><button type="button" class="por" data-poe="tranca" aria-label="Pôr Trança de manteiga na encomenda, R$ 26"><svg viewBox="73 235 951 391" aria-hidden="true" preserveAspectRatio="xMaxYMid meet"><use href="#g-tranca"/></svg></button><div data-vaga="tranca"></div></div><p class="nome"><strong>Trança de manteiga</strong><b>R$ 26</b></p></li><li class="item i-focaccia"><div class="campo foto"><button type="button" class="por" data-poe="focaccia" aria-label="Pôr Focaccia de alecrim na encomenda, R$ 16"><img src="fotos/focaccia.jpg" alt="" loading="lazy" style="object-position:40% 50%"></button><div data-vaga="focaccia"></div></div><p class="nome"><strong>Focaccia de alecrim<small>pedaço</small></strong><b>R$ 16</b></p></li><li class="item i-frances"><div class="campo c-garrafa"><button type="button" class="por" data-poe="frances" aria-label="Pôr Pão francês na encomenda, R$ 24"><span class="tipo" aria-hidden="true">24<small>/kg</small></span></button><div data-vaga="frances"></div></div><p class="nome"><strong>Pão francês<small>o quilo, a cada 500 g</small></strong><b>R$ 24</b></p></li></ul>
+    <h3>Folhados e doces</h3>
+    <ul class="grade doces"><li class="item i-croissant largo"><div class="campo c-garrafa"><button type="button" class="por" data-poe="croissant" aria-label="Pôr Croissant de manteiga na encomenda, R$ 14"><svg viewBox="106 44 775 573" aria-hidden="true"><use href="#g-caixa"/></svg></button><div data-vaga="croissant"></div></div><p class="nome"><strong>Croissant de manteiga<small>unidade</small></strong><b>R$ 14</b></p></li><li class="item i-pain"><div class="campo c-manteiga"><button type="button" class="por" data-poe="pain" aria-label="Pôr Pain au chocolat na encomenda, R$ 16"><svg viewBox="0 145 400 426" aria-hidden="true" preserveAspectRatio="xMinYMax meet"><use href="#g-pain"/></svg></button><div data-vaga="pain"></div></div><p class="nome"><strong>Pain au chocolat<small>unidade</small></strong><b>R$ 16</b></p></li><li class="item i-canela"><div class="campo c-menta"><button type="button" class="por" data-poe="canela" aria-label="Pôr Rolinho de canela na encomenda, R$ 15"><svg viewBox="353 400 338 279" aria-hidden="true"><use href="#g-rolo"/></svg></button><div data-vaga="canela"></div></div><p class="nome"><strong>Rolinho de canela<small>unidade</small></strong><b>R$ 15</b></p></li><li class="item i-bolo largo"><div class="campo c-manteiga"><button type="button" class="por" data-poe="bolo" aria-label="Pôr Bolo de fubá na encomenda, R$ 12"><svg viewBox="93 40 896 652" aria-hidden="true"><use href="#g-bolo"/></svg></button><div data-vaga="bolo"></div></div><p class="nome"><strong>Bolo de fubá<small>fatia</small></strong><b>R$ 12</b></p></li></ul>
+    <div class="cafe">
+      <svg viewBox="81 131 795 620" aria-hidden="true"><use href="#g-cappuccino"/></svg>
+      <h3>Café</h3>
+      <ul><li>Expresso <b>R$ 7</b></li><li>Coado <b>R$ 9</b></li><li>Cappuccino <b>R$ 13</b></li></ul>
+      <p>Café não entra na encomenda: peça na hora, no balcão.</p>
+    </div>
+  </div>
+</section>
+
+<section class="encomenda escuro" id="encomenda" aria-labelledby="t-enc">
+  <div class="miolo">
+    <h2 id="t-enc">Sua encomenda</h2>
+    <form class="monta" id="form" novalidate>
+      <div class="escolhas">
+        <div role="group" aria-labelledby="t-dia">
+          <h3 id="t-dia">Dia da retirada</h3>
+          <div class="dias" id="dias"></div>
+          <p class="aviso" id="aviso-dia" aria-live="polite"></p>
+        </div>
+        <div role="group" aria-labelledby="t-hora">
+          <h3 id="t-hora">Horário</h3>
+          <div class="hora">
+            <button type="button" id="antes" aria-label="Meia hora mais cedo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16" stroke="currentColor" stroke-width="2.6"/></svg></button>
+            <output id="relogio" for="regua">16h</output>
+            <button type="button" id="depois" aria-label="Meia hora mais tarde"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M10 2v16" stroke="currentColor" stroke-width="2.6"/></svg></button>
+          </div>
+          <div class="regua"><div class="fora" id="fora"></div><input type="range" id="regua" step="30" aria-label="Horário da retirada"><div id="marcas"></div></div>
+          <p class="aviso" id="aviso-hora" aria-live="polite" style="margin-top:4px"></p>
+        </div>
+        <div class="campo-nome">
+          <label for="nome">Nome de quem retira</label>
+          <input id="nome" name="nome" autocomplete="name" maxlength="60" enterkeyhint="done" aria-describedby="erro-nome">
+          <p class="erro" id="erro-nome" role="alert"></p>
+        </div>
+      </div>
+      <div class="comanda" id="comanda" tabindex="-1" aria-label="Comanda"></div>
+    </form>
+  </div>
+</section>
+
+<section class="fornadas" id="fornadas" aria-labelledby="t-for">
+  <div class="miolo">
+    <h2 id="t-for">Três fornadas por dia</h2>
+    <p>De terça a sábado, o forno a lenha tem hora marcada. Venha perto dela e leve o pão ainda quente.</p>
+    <div class="prateleira"><p>Pão francês e croissant</p><time datetime="06:30">6h30</time><div class="de-pe"><svg viewBox="0 0 100 112" aria-hidden="true" style="width:clamp(46px,12vw,110px);margin-right:-4px"><use href="#g-frances"/></svg><svg viewBox="474 186 388 387" aria-hidden="true" style="width:clamp(80px,21vw,230px)"><use href="#g-croissant"/></svg></div></div>
+    <div class="prateleira"><p>Focaccia</p><time datetime="11:00">11h</time><div class="de-pe"><svg viewBox="260 60 560 560" aria-hidden="true" style="width:clamp(130px,15vw,220px)"><use href="#g-focaccia"/></svg></div></div>
+    <div class="prateleira"><p>Pães de fermentação natural e mais pão francês</p><time datetime="16:00">16h</time><div class="de-pe"><svg viewBox="26 32 944 892" aria-hidden="true" style="width:clamp(160px,21vw,300px)"><use href="#g-fatias"/></svg></div></div>
+    <p class="dom">Domingo tem só a primeira, às 7h. Segunda a padaria fecha.</p>
+  </div>
+</section>
+
+<section class="processo" aria-labelledby="t-pro">
+  <img src="fotos/forno-lenha.jpg" alt="Forno a lenha em arco, com fogo alto" loading="lazy" width="1024" height="682">
+  <div class="miolo">
+    <h2 id="t-pro">A massa também espera 24 horas</h2>
+    <ol>
+      <li><div><strong>Fermento</strong><p>O fermento natural é alimentado.</p></div></li>
+      <li><div><strong>Descanso</strong><p>A massa é misturada e descansa 24 horas no frio.</p></div></li>
+      <li><div><strong>Forma</strong><p>Cada pão é modelado à mão.</p></div></li>
+      <li><div><strong>Fogo</strong><p>Assa no forno a lenha e vai para o balcão.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="visita" id="visita" aria-labelledby="t-vis">
+  <div class="miolo">
+    <h2 id="t-vis">Onde fica</h2>
+    <div class="par">
+      <address>Padaria Lamparina<br>Rua do Lampião, Vila Serena<span class="email">encomendas@<wbr>padarialamparina.example</span></address>
+      <table class="horas"><caption class="so-leitor">Horário de funcionamento</caption>
+        <tr data-d="2345"><th scope="row">Terça a sexta</th><td>6h30 às 20h</td></tr>
+        <tr data-d="6"><th scope="row">Sábado</th><td>7h às 20h</td></tr>
+        <tr data-d="0"><th scope="row">Domingo</th><td>7h às 14h</td></tr>
+        <tr data-d="1"><th scope="row">Segunda</th><td>fechada</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="rodape escuro">
+  <div class="miolo">
+    <span class="marca" aria-hidden="true"><span>lampar<i>ı</i>na</span></span>
+    <p>Site de demonstração: a Padaria Lamparina não existe.</p>
+    <p>Fotos: <a href="https://www.flickr.com/photos/85189931@N00/21958421901">niki georgiev</a>, <a href="https://www.flickr.com/photos/angelganev/19671588006">Angel Ganev</a>, <a href="https://www.flickr.com/photos/aerust/9144017224">Alexandra E Rust</a>, <a href="https://www.flickr.com/photos/rachelhathaway/4945587150">Rachel Hathaway</a>, <a href="https://www.flickr.com/photos/grongar/3322186747">Rebecca Siegel</a>, <a href="https://www.flickr.com/photos/stone-soup/7919499446">jules</a>, <a href="https://www.flickr.com/photos/yukikomatsuoka/12139089216">Yukiko Matsuoka</a>, <a href="https://www.flickr.com/photos/thrivingveg/10258932363/">Scott Veg</a>, <a href="https://www.flickr.com/photos/purpaboo/4034518964">Peter Smith</a>, <a href="https://www.flickr.com/photos/visitmelbourne/15047084231">Tourism Victoria</a>, <a href="https://www.flickr.com/photos/clairity/665257998">Sharon Mollerus</a>, <a href="https://www.flickr.com/photos/treenaks/5646593554">Martijn vdS</a> (Flickr, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), recortadas</p>
+  </div>
+</footer>
+
+<div class="barra escuro" id="barra" role="region" aria-label="Resumo da encomenda">
+  <div class="fila" id="fila" aria-hidden="true"></div>
+  <div class="miolo">
+    <div class="soma"><b id="b-total">R$ 0</b><span id="b-itens"></span></div>
+    <a class="botao" href="#encomenda">Escolher retirada</a>
+  </div>
+</div>
+<p class="so-leitor" id="fala" aria-live="polite"></p>
+
+<script>
+(function(){
+'use strict';
+/* preço por passo; o pão francês é vendido por quilo, em passos de 500 g */
+var P={"natural": {"nome": "Pão de fermentação natural", "un": "700 g", "preco": 29, "curto": "pão de fermentação natural", "artigo": "o", "forno": 960, "vb": "125 12 779 657"}, "centeio": {"nome": "Centeio com sementes", "un": "600 g", "preco": 32, "curto": "centeio com sementes", "artigo": "o", "forno": 960, "vb": "177 0 737 562"}, "baguete": {"nome": "Baguete", "un": "", "preco": 12, "curto": "baguete", "artigo": "a", "forno": 0, "vb": "433 76 205 530"}, "tranca": {"nome": "Trança de manteiga", "un": "", "preco": 26, "curto": "trança de manteiga", "artigo": "a", "forno": 0, "vb": "73 235 951 391"}, "focaccia": {"nome": "Focaccia de alecrim", "un": "pedaço", "preco": 16, "curto": "focaccia", "artigo": "a", "forno": 660, "vb": "260 60 560 560"}, "frances": {"nome": "Pão francês", "un": "", "preco": 12, "curto": "pão francês", "artigo": "o", "forno": 390, "vb": "0 0 100 112", "kg": 1}, "croissant": {"nome": "Croissant de manteiga", "un": "unidade", "preco": 14, "curto": "croissant", "artigo": "o", "forno": 390, "vb": "474 186 388 387"}, "pain": {"nome": "Pain au chocolat", "un": "unidade", "preco": 16, "curto": "pain au chocolat", "artigo": "o", "forno": 0, "vb": "0 145 400 426"}, "canela": {"nome": "Rolinho de canela", "un": "unidade", "preco": 15, "curto": "rolinho de canela", "artigo": "o", "forno": 0, "vb": "353 400 338 279"}, "bolo": {"nome": "Bolo de fubá", "un": "fatia", "preco": 12, "curto": "bolo de fubá", "artigo": "o", "forno": 0, "vb": "93 40 896 652"}};
+var $=function(i){return document.getElementById(i)};
+var carrinho={}, ordem=[], dia=null, hora=null, horaEscolhida=null, fechada=false;
+var calmo=matchMedia('(prefers-reduced-motion:reduce)');
+var SEM=['dom','seg','ter','qua','qui','sex','sáb'];
+var SEMANA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var ABRE={0:[420,840],2:[390,1200],3:[390,1200],4:[390,1200],5:[390,1200],6:[420,1200]};
+
+try{var g=JSON.parse(localStorage.getItem('lamparina-v1')||'{}');Object.keys(g).forEach(function(k){if(P[k]&&g[k]>0&&g[k]<100){carrinho[k]=g[k]|0;ordem.push(k)}})}catch(e){}
+function guarda(){try{localStorage.setItem('lamparina-v1',JSON.stringify(carrinho))}catch(e){}}
+
+/* hora de parede em São Paulo, guardada como se fosse UTC para fazer contas */
+function agora(){
+  try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date()).forEach(function(p){o[p.type]=+p.value});
+    return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)}
+  catch(e){var d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes())}
+}
+function hm(m){var h=Math.floor(m/60),r=m%60;return h+'h'+(r?(r<10?'0':'')+r:'')}
+function reais(v){return 'R$\u00a0'+(v%1?v.toFixed(2).replace('.',','):v)}
+function lista(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]}
+function qtd(k,n){var p=P[k];return p.kg?(n%2?(n/2+'').replace('.',','):n/2)+' kg':''+n}
+function desc(k,n){return P[k].kg?qtd(k,n)+' de pão francês':n+' '+P[k].nome}
+function fig(k){return '<svg viewBox="'+P[k].vb+'" aria-hidden="true"><use href="#g-'+(k==='canela'?'rolo':k)+'"/></svg>'}
+function maiuscula(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+/* regra de retirada para um dia: devolve {ini,fim,por} ou {nao:'motivo'} */
+function regra(t){
+  var w=new Date(t).getUTCDay(), f=ABRE[w];
+  if(!f) return {nao:'Segunda a padaria fecha.'};
+  if(w===0){var fora=ordem.filter(function(k){return P[k].forno&&P[k].forno>390});
+    if(fora.length) return {nao:'Domingo só tem a primeira fornada, sem '+lista(fora.map(function(k){return P[k].curto}))+'.'}}
+  var ini=f[0], por=null;
+  ordem.forEach(function(k){if(P[k].forno&&P[k].forno>ini){ini=P[k].forno;por=k}});
+  var min=Math.ceil((agora()+864e5-t)/18e5)*30, cedo=false;
+  if(min>ini){ini=min;por=null;cedo=true}
+  var fim=f[1]-30;
+  if(ini>fim) return {nao:'A encomenda pede 24 horas de antecedência.'};
+  return {ini:ini,fim:fim,abre:f[0],por:por,cedo:cedo,w:w};
+}
+
+function dias(){
+  var h=agora(); h-=h%864e5; var out=[];
+  for(var i=1;i<=10;i++) out.push(h+i*864e5);
+  return out;
+}
+function pintaDias(){
+  var ds=dias();
+  if(dia===null||ds.indexOf(dia)<0||regra(dia).nao){
+    dia=null; for(var i=0;i<ds.length;i++) if(!regra(ds[i]).nao){dia=ds[i];break}
+  }
+  $('dias').innerHTML=ds.map(function(t){
+    var d=new Date(t), r=regra(t);
+    return '<button type="button" class="dia" data-t="'+t+'" aria-pressed="'+(t===dia)+'"'+(r.nao?' aria-disabled="true"':'')+
+      ' aria-label="'+SEMANA[d.getUTCDay()]+', '+d.getUTCDate()+' de '+MESES[d.getUTCMonth()]+(r.nao?', indisponível':'')+'"><span>'+SEM[d.getUTCDay()]+'</span><b>'+d.getUTCDate()+'</b><span>'+MES[d.getUTCMonth()]+'</span></button>';
+  }).join('');
+}
+function avisoDia(txt){
+  if(!txt){
+    var d=dia!==null&&new Date(dia);
+    var dom=ordem.some(function(k){return P[k].forno>390})?regra(dias().filter(function(t){return new Date(t).getUTCDay()===0})[0]).nao:'';
+    txt=d?(dom||'Retirada '+(d.getUTCDay()%6?'na ':'no ')+SEMANA[d.getUTCDay()]+', das '+hm(ABRE[d.getUTCDay()][0])+' às '+hm(ABRE[d.getUTCDay()][1])+'.'):'';
+  }
+  $('aviso-dia').textContent=txt;
+}
+function pintaHora(){
+  var r=regra(dia), el=$('regua');
+  var alvo=horaEscolhida===null?r.ini:horaEscolhida;
+  hora=Math.max(r.ini,Math.min(r.fim,alvo));
+  el.min=r.abre; el.max=r.fim; el.value=hora; el.setAttribute('aria-valuetext',hm(hora));
+  $('relogio').textContent=hm(hora);
+  $('antes').disabled=hora<=r.ini; $('depois').disabled=hora>=r.fim;
+  var pos=function(m){var p=(m-r.abre)/(r.fim-r.abre);return 'calc(22px + (100% - 44px)*'+p.toFixed(4)+')'};
+  $('fora').style.width=r.ini>r.abre?pos(r.ini):'0';
+  var fs=r.w===0?[420]:[Math.max(390,r.abre),660,960];
+  $('marcas').innerHTML=fs.map(function(m){return '<button type="button" class="marca-h'+(m===r.abre?' ini':'')+'" data-m="'+m+'" style="left:'+pos(m)+'"'+(m<r.ini?' disabled':'')+' aria-label="Retirar às '+hm(m)+', hora de fornada">'+hm(m)+'</button>'}).join('');
+  var txt;
+  if(r.por) txt='A partir das '+hm(r.ini)+', quando sai '+P[r.por].artigo+' '+P[r.por].curto+'.';
+  else if(r.cedo) txt='A partir das '+hm(r.ini)+', para completar 24 horas de antecedência.';
+  else txt='A partir das '+hm(r.ini)+', hora em que a padaria abre.';
+  if(hora===960&&r.w!==0&&ordem.indexOf('frances')>=0) txt+=' Às 16h também sai mais pão francês.';
+  $('aviso-hora').textContent=txt+' Última retirada às '+hm(r.fim)+'.';
+}
+
+function passo(k){var n=carrinho[k]||0;
+  return '<div class="passo'+(n?'':' zero')+'" data-k="'+k+'"><button type="button" class="menos" data-a="-1" aria-label="Tirar '+P[k].nome+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14" stroke="currentColor" stroke-width="2.6"/></svg></button><output>'+qtd(k,n)+'</output><button type="button" class="mais" data-a="1" aria-label="Pôr mais '+P[k].nome+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14" stroke="currentColor" stroke-width="2.6"/></svg></button></div>'}
+function total(){return ordem.reduce(function(s,k){return s+carrinho[k]*P[k].preco},0)}
+function pecas(){return ordem.reduce(function(s,k){return s+(P[k].kg?1:carrinho[k])},0)}
+function quando(){var d=new Date(dia);return SEMANA[d.getUTCDay()]+', '+d.getUTCDate()+' de '+MESES[d.getUTCMonth()]+', às '+hm(hora)}
+function escapa(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function pintaComanda(){
+  var c=$('comanda'), nome=$('nome').value.trim();
+  c.classList.toggle('fechada',fechada);
+  if(!ordem.length){
+    c.innerHTML='<h3>Comanda</h3><div class="vazia"><p>Ainda não tem nada aqui. Escolha no cardápio ou comece por um destes:</p><div class="sugestoes">'+
+      ['natural','croissant','tranca'].map(function(k){return '<button type="button" data-poe="'+k+'">'+fig(k)+'<span>'+P[k].nome+'</span><b>'+reais(P[k].preco)+'</b></button>'}).join('')+'</div></div>';
+    return;
+  }
+  c.innerHTML='<h3>'+(fechada?'Comanda pronta':'Comanda')+'</h3>'+
+    (fechada?'<p class="demo">Este site é uma demonstração: o pedido não foi enviado a ninguém. Aqui está o resumo.</p>':'')+
+    '<ul class="linhas">'+ordem.map(function(k){var n=carrinho[k],p=P[k];
+      return '<li><span class="mini">'+fig(k)+'</span><span class="q">'+(fechada?(p.kg?desc(k,n):n+' × '+p.nome):p.nome)+'<small>'+(p.kg?'R$ 24 o quilo':[p.un==='unidade'?'':p.un,n>1?reais(p.preco)+' cada':''].filter(Boolean).join(', '))+'</small></span><span class="v">'+reais(n*p.preco)+'</span>'+(fechada?'':passo(k))+'</li>'}).join('')+'</ul>'+
+    '<dl class="dados"><div><dt>Retirada</dt><dd>'+quando()+'</dd></div>'+(nome?'<div><dt>Nome</dt><dd>'+escapa(nome)+'</dd></div>':'')+'<div><dt>Onde</dt><dd>Rua do Lampião, Vila Serena</dd></div></dl>'+
+    '<div class="total"><span>Total</span><b>'+reais(total())+'</b></div>'+
+    (fechada?'<button type="button" class="botao" id="copiar">Copiar pedido</button><button type="button" class="botao leve" id="mudar">Mudar alguma coisa</button><p class="so-leitor" id="copiou" aria-live="polite"></p>'
+            :'<button type="submit" class="botao">Fechar comanda</button><p class="nota">Demonstração: ao fechar, você vê o resumo e nada é enviado.</p>');
+}
+function pintaBarra(){
+  var f=$('fila'), tem={};
+  [].slice.call(f.children).forEach(function(s){if(!carrinho[s.dataset.k])s.remove();else tem[s.dataset.k]=1});
+  ordem.forEach(function(k){if(!tem[k]){var s=document.createElement('span');s.dataset.k=k;s.innerHTML=fig(k);f.appendChild(s)}});
+  var n=pecas(); $('b-total').textContent=reais(total()); $('b-itens').textContent=n+(n===1?' item':' itens');
+  barra();
+}
+var naEncomenda=false;
+function barra(){$('barra').classList.toggle('sobe',ordem.length>0&&!naEncomenda);document.body.classList.toggle('com-barra',ordem.length>0)}
+function pintaCardapio(){
+  document.querySelectorAll('[data-vaga]').forEach(function(v){v.innerHTML=passo(v.dataset.vaga)});
+  document.querySelectorAll('.placa').forEach(function(v){var k=v.dataset.k;v.lastChild.textContent=reais(P[k].preco)+(carrinho[k]?' × '+carrinho[k]:'')});
+}
+function pinta(){pintaCardapio();pintaDias();avisoDia();pintaHora();pintaComanda();pintaBarra()}
+
+function muda(k,d,de){
+  var antes=carrinho[k]||0, n=Math.max(0,Math.min(99,antes+d));
+  if(n===antes) return;
+  fechada=false;
+  if(n){carrinho[k]=n;if(!antes)ordem.push(k)}else{delete carrinho[k];ordem.splice(ordem.indexOf(k),1)}
+  guarda();
+  var foco=document.activeElement, fp=foco&&foco.closest&&foco.closest('.passo'), fa=fp&&foco.dataset.a, naCom=fp&&$('comanda').contains(fp);
+  pinta();
+  if(fp){var raiz=naCom?$('comanda'):$('cardapio'), alvo=raiz.querySelector('.passo[data-k="'+k+'"] [data-a="'+(n?fa:'1')+'"]');(alvo||$('comanda')).focus({preventScroll:true})}
+  $('fala').textContent=(n?desc(k,n)+' na comanda. ':P[k].nome+' saiu da comanda. ')+'Total '+reais(total())+'.';
+  if(d>0&&de&&!naEncomenda) voa(k,de);
+}
+/* o produto sai da vitrine e pousa no balcão fixo */
+function pousa(k){var s=$('fila').querySelector('[data-k="'+k+'"]');
+  if(s&&s.animate&&!calmo.matches) s.animate([{transform:'scale(1.18,.7)'},{transform:'scale(.92,1.14)',offset:.4},{transform:'scale(1.04,.96)',offset:.7},{transform:'none'}],{duration:380,easing:'ease-out'});return s}
+function voa(k,de){
+  var s=$('fila').querySelector('[data-k="'+k+'"]');
+  if(!s||calmo.matches||!s.animate) return;
+  var a=de.getBoundingClientRect(), al=s.firstChild, z=al.getBoundingClientRect();
+  var bt=$('barra'), by=innerHeight-bt.offsetHeight-z.height/2, bx=z.left+z.width/2;
+  var v=document.createElement('div'); v.className='voa'; v.innerHTML=fig(k);
+  var w=Math.min(a.width*.8,230), vb=P[k].vb.split(' '), h=w*vb[3]/vb[2]; if(h>a.height*.9){w*=a.height*.9/h;h=a.height*.9}
+  v.style.width=w+'px'; v.firstChild.style.width='100%'; document.body.appendChild(v);
+  var x0=a.left+a.width/2-w/2, y0=a.top+a.height/2-h/2, x1=bx-w/2, y1=by-h/2, esc=z.height/h;
+  var q=[], N=14;
+  for(var i=0;i<=N;i++){var t=i/N, y=y0+(y1-y0)*(t*t*1.15-.15*t)-Math.sin(Math.PI*t)*34;
+    q.push({transform:'translate('+(x0+(x1-x0)*t)+'px,'+y+'px) rotate('+(Math.sin(Math.PI*t)*-14)+'deg) scale('+(1+(esc-1)*Math.pow(t,1.3))+')'})}
+  var novo=(carrinho[k]===1); if(novo) s.style.opacity=0;
+  var an=v.animate(q,{duration:460,easing:'linear'});
+  an.onfinish=an.oncancel=function(){v.remove();s.style.opacity='';pousa(k)};
+}
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.a){var k=b.parentNode.dataset.k, li=b.closest('.item');muda(k,+b.dataset.a,li&&li.querySelector('.por'));return}
+  if(b.dataset.poe){muda(b.dataset.poe,1,b.querySelector('svg,img')||b);return}
+  if(b.dataset.t){var t=+b.dataset.t,r=regra(t);
+    if(r.nao){avisoDia(r.nao);return}
+    dia=t;fechada=false;pintaDias();avisoDia();pintaHora();pintaComanda();$('dias').querySelector('[data-t="'+t+'"]').focus({preventScroll:true});return}
+  if(b.dataset.m){poeHora(+b.dataset.m);return}
+  if(b.id==='antes')poeHora(hora-30);
+  if(b.id==='depois')poeHora(hora+30);
+  if(b.id==='mudar'){fechada=false;pintaComanda();$('comanda').focus({preventScroll:true})}
+  if(b.id==='copiar')copia(b);
+});
+function poeHora(m){horaEscolhida=m;fechada=false;pintaHora();pintaComanda()}
+$('regua').addEventListener('input',function(){poeHora(+this.value)});
+$('nome').addEventListener('input',function(){$('erro-nome').textContent='';this.removeAttribute('aria-invalid');fechada=false;pintaComanda()});
+$('form').addEventListener('submit',function(e){
+  e.preventDefault(); if(!ordem.length) return;
+  if(regra(dia).nao||hora<regra(dia).ini){horaEscolhida=hora;pinta()}
+  var n=$('nome');
+  if(!n.value.trim()){$('erro-nome').textContent='Falta o nome de quem vai retirar.';n.setAttribute('aria-invalid','true');n.focus();return}
+  fechada=true;pintaComanda();
+  var c=$('comanda');c.focus({preventScroll:true});c.scrollIntoView({block:'start',behavior:calmo.matches?'auto':'smooth'});
+});
+function texto(){return 'Encomenda, Padaria Lamparina\n'+ordem.map(function(k){return desc(k,carrinho[k])+': '+reais(carrinho[k]*P[k].preco)}).join('\n')+'\nTotal: '+reais(total())+'\nRetirada: '+quando()+'\nNome: '+$('nome').value.trim()}
+function copia(b){
+  var ok=function(){b.textContent='Pedido copiado';$('copiou').textContent='Pedido copiado';setTimeout(function(){if(b.isConnected)b.textContent='Copiar pedido'},2200)};
+  var plano=function(){var a=document.createElement('textarea');a.value=texto();a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();var f=false;try{f=document.execCommand('copy')}catch(e){}a.remove();b.focus({preventScroll:true});
+    if(f)ok();else{b.textContent='Não deu para copiar aqui';$('copiou').textContent='Não deu para copiar aqui. Selecione o texto da comanda.'}};
+  try{navigator.clipboard.writeText(texto()).then(ok,plano)}catch(e){plano()}
+}
+
+/* aberta agora? */
+(function(){
+  var n=agora(), w=new Date(n).getUTCDay(), m=Math.floor(n%864e5/6e4), f=ABRE[w], t='';
+  if(f&&m>=f[0]&&m<f[1]){t='Aberta agora, até as '+hm(f[1])+'.';
+    var px=(w===0?[]:[660,960]).filter(function(x){return x>m})[0]; if(px)t+=' Próxima fornada às '+hm(px)+'.'}
+  else if(f&&m<f[0]) t='Hoje abre às '+hm(f[0])+'.';
+  else{var d=w,i=0;do{d=(d+1)%7;i++}while(!ABRE[d]);t='Fechada agora, abre '+(i===1?'amanhã':SEMANA[d])+' às '+hm(ABRE[d][0])+'.'}
+  $('agora').textContent=t;
+  document.querySelectorAll('.horas tr').forEach(function(r){if(r.dataset.d.indexOf(w)>=0)r.classList.add('hoje')});
+})();
+if('IntersectionObserver' in window) new IntersectionObserver(function(e){naEncomenda=e[0].isIntersecting;barra()},{rootMargin:'0px 0px -35% 0px'}).observe($('encomenda'));
+pinta();
+})();
+</script>
+</body>
+</html>

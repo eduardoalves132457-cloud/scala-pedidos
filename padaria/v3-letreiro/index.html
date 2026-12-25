@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padaria Lamparina 3: Letreiro</title>
+<meta name="claude:search" content="Site de demonstração da Padaria Lamparina, padaria de bairro fictícia com pães de fermentação natural e forno a lenha. O nome aparece num painel de azulejos azul-cobalto que vira ao toque; o cardápio é uma placa esmaltada de preços sobre vermelho-tomate, com encomenda montada numa comanda.">
+<style>
+@font-face{font-family:"Sansita";src:url(fonts/sansita-900i.woff2) format("woff2");font-weight:900;font-style:italic;font-display:swap}
+@font-face{font-family:"Kumbh Sans";src:url(fonts/kumbh-sans.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+:root{
+  --cobalto:#1239a6; --cobalto-fundo:#0d2c86; --tinta:#0b1d52;
+  --tomate:#d32f1c; --tomate-fundo:#a92113;
+  --louca:#fafcfd; --esmalte:#e4ecf6;
+  --letreiro:"Sansita","Arial Black",sans-serif;
+  --texto:"Kumbh Sans","Trebuchet MS",sans-serif;
+  --lado:7.692vw; /* uma peça do painel: o texto alinha com o L */
+}
+@media(min-width:720px){:root{--lado:5.128vw}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--louca);color:var(--tinta);font:400 1.0625rem/1.5 var(--texto);overflow-x:hidden}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--tomate);outline-offset:3px}
+.azul :focus-visible,.vermelho :focus-visible{outline-color:#fff}
+.placa :focus-visible,.comanda :focus-visible{outline-color:var(--tomate)}
+.comanda .botao:focus-visible{outline-color:var(--cobalto)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.miolo{max-width:1920px;margin-inline:auto;padding-inline:var(--lado)}
+.titulo{font:italic 900 clamp(2.5rem,1.6rem + 3.9vw,4.75rem)/.95 var(--letreiro);letter-spacing:-.01em;text-wrap:balance}
+.azul{background:var(--cobalto);color:#fff}
+
+/* botões: placa pintada, afunda ao apertar */
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 22px;border:0;border-radius:6px;
+  background:var(--tomate);color:#fff;font-weight:700;font-size:1.0625rem;line-height:1.15;text-decoration:none;text-align:center;
+  box-shadow:0 5px 0 var(--tomate-fundo);transition:transform .12s,box-shadow .12s,background-color .15s}
+.botao:hover{background:#c22816}
+.botao:active{transform:translateY(5px);box-shadow:0 0 0 var(--tomate-fundo)}
+.botao.claro{background:#fff;color:var(--cobalto);box-shadow:0 5px 0 var(--cobalto)}
+.botao.claro{border:2px solid var(--cobalto);box-shadow:0 4px 0 var(--cobalto)}
+.botao.claro:hover{background:var(--esmalte)}
+.botao.claro:active{box-shadow:0 0 0 var(--cobalto);transform:translateY(4px)}
+
+/* topo */
+.topo{display:flex;align-items:center;justify-content:space-between;padding:0 var(--lado);min-height:60px}
+.topo strong{font:italic 900 1.7rem/1 var(--letreiro)}
+.topo nav{display:flex;gap:clamp(2px,2vw,28px);margin-right:-10px}
+.topo nav a{display:flex;align-items:center;min-height:48px;padding:0 10px;font-weight:600;text-decoration:none}
+.topo nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.so-largo{display:none!important}
+@media(min-width:620px){.so-largo{display:flex!important}.topo{min-height:76px}.topo strong{font-size:2.2rem}}
+
+/* painel */
+.painel{position:relative;background:var(--cobalto);line-height:0}
+.painel canvas{display:block;width:100%;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* abertura */
+.abertura{display:grid;gap:30px;padding-block:22px 0}
+.abertura .fala{font:italic 900 clamp(1.7rem,8.5vw,2.3rem)/1 var(--letreiro);color:var(--cobalto);text-wrap:balance;letter-spacing:-.01em}
+.abertura .lide{margin-top:14px;max-width:34em}
+.acoes{display:flex;flex-wrap:wrap;gap:14px 12px;margin-top:22px}
+@media(min-width:900px){.abertura .acoes{margin-top:30px}}
+.virar{border:0;background:none;padding:0;min-height:44px;font-weight:600;font-size:1rem;color:var(--cobalto);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.virar:hover{color:var(--tomate)}
+.agora{display:flex;gap:12px;align-items:flex-start;margin-top:24px;font-weight:600;line-height:1.35}
+.agora i{flex:none;width:18px;height:18px;margin-top:3px;background:var(--tomate);border-radius:0 100% 100% 100%;transform:rotate(45deg)}
+.agora.fechada i{background:none;box-shadow:inset 0 0 0 3px var(--cobalto)}
+.agora span{display:block;font-weight:400}
+.abertura figure{margin:0 calc(var(--lado)*-1);height:min(76vw,560px)}
+.abertura figure img{object-position:24% 50%}
+@media(max-width:400px){.acoes{gap:14px 10px}.acoes .botao{padding-inline:14px}}
+@media(max-width:380px){.topo nav a{padding:0 7px;font-size:.98rem}.topo nav{margin-right:-7px}.topo strong{font-size:1.5rem}}
+@media(max-width:340px){.topo strong{font-size:1.3rem}.topo nav a{padding:0 5px;font-size:.95rem}.topo nav{margin-right:-5px}}
+@media(min-width:620px){.abertura .fala{font-size:clamp(2.4rem,4.7vw,5rem)}}
+@media(min-width:900px){
+  .abertura{grid-template-columns:1.12fr .88fr;gap:clamp(32px,5vw,80px);padding-block:52px 0;align-items:start}
+  .abertura figure{margin:-52px calc(var(--lado)*-1) 0 0;height:min(38vw,640px)}
+  .abertura>div{padding-bottom:64px}
+}
+
+/* fornadas: parede de peças grandes */
+.fornadas{padding-top:clamp(56px,8vw,104px)}
+.fornadas .titulo{color:var(--cobalto);max-width:11em}
+.parede{display:grid;grid-template-columns:repeat(2,1fr);margin-top:30px;gap:3px;background:#fff}
+.peca{aspect-ratio:1;position:relative;overflow:hidden;min-width:0}
+.peca.hora{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,4vw,24px);color:#fff}
+.peca.hora b{font:italic 900 clamp(3.1rem,15.5vw,6rem)/.8 var(--letreiro);letter-spacing:-.03em;padding-top:.06em}
+.peca.hora p{font-weight:600;line-height:1.22;font-size:clamp(1rem,4.2vw,1.2rem)}
+.p-azul{background:var(--cobalto)}.p-verm{background:var(--tomate)}.p-louca{background:var(--esmalte);color:var(--cobalto)!important}
+.domingo{padding-block:20px 0;max-width:40em}
+@media(min-width:900px){
+  .parede{grid-template-columns:repeat(6,1fr);margin-top:44px}
+  .peca.hora{padding:clamp(14px,1.4vw,24px)}
+  .peca.hora b{font-size:clamp(3.4rem,6.1vw,6.6rem)}
+  .peca.hora p{font-size:clamp(1rem,1.3vw,1.25rem)}
+}
+@media(max-width:899px){.peca:nth-child(3){order:4}.peca:nth-child(4){order:3}.peca:nth-child(5),.peca:nth-child(6){order:5}}
+
+/* cardápio: placa esmaltada */
+.vermelho{background:var(--tomate);color:#fff;margin-top:clamp(56px,8vw,104px);padding-block:clamp(48px,7vw,88px) clamp(56px,8vw,104px)}
+.pintado{font:italic 900 clamp(3.4rem,18.6vw,12rem)/.82 var(--letreiro);letter-spacing:-.025em;margin:0 0 .2em -.03em;
+  text-shadow:1px 1px 0 var(--cobalto),2px 2px 0 var(--cobalto),3px 3px 0 var(--cobalto),4px 4px 0 var(--cobalto),5px 5px 0 var(--cobalto),6px 6px 0 var(--cobalto)}
+.vermelho .como{margin-top:0;max-width:33em;font-weight:500}
+@media(min-width:1200px){.cabeca{display:flex;justify-content:space-between;align-items:flex-end;gap:60px}.pintado{margin-bottom:0}.vermelho .como{max-width:21em;margin:0 0 .4em;font-size:1.2rem}}
+.vitrine{height:72vw;max-height:820px}
+.vitrine img{object-position:70% 50%}
+@media(min-width:900px){.vitrine{height:50vw}.vitrine img{object-position:50% 72%}}
+.placa{margin:28px calc(var(--lado)*-1 + 9px) 0;background:var(--louca);color:var(--tinta);border-radius:20px;padding:9px}
+.placa>div{border:4px solid var(--cobalto);border-radius:13px;padding:22px clamp(12px,3.6vw,44px) 16px}
+.placa h3{font:italic 900 2.1rem/1 var(--letreiro);color:var(--tomate);padding-bottom:10px;border-bottom:4px solid var(--cobalto)}
+.placa section+section{margin-top:34px}
+.linha{display:grid;grid-template-columns:1fr auto 46px;align-items:center;gap:0 12px;min-height:66px;border-bottom:1.5px solid #b9c8e6}
+.linha:last-child{border-bottom:0}
+.linha .nome{font-weight:650;line-height:1.22;padding-block:8px}
+.linha .nome small{display:block;font-weight:400;font-size:.94rem;color:#3c4c7c}
+.linha .preco{font:italic 900 1.95rem/1 var(--letreiro);color:var(--cobalto);white-space:nowrap}
+.linha .preco small{font:600 .85rem/1 var(--texto);margin-right:4px}
+.cafe .linha{grid-template-columns:1fr auto}
+.mais{width:46px;height:46px;border:2px solid var(--cobalto);border-radius:6px;background:#fff;color:var(--cobalto);font-weight:700;font-size:1.15rem;line-height:1;padding:0;display:grid;place-items:center;transition:background-color .15s}
+.mais:hover{background:var(--esmalte)}
+.mais:active{background:var(--cobalto);color:#fff}
+.mais svg{width:18px;height:18px;stroke:currentColor;stroke-width:3.4;fill:none}
+.mais.tem{background:var(--cobalto);color:#fff}
+.mais.vira{animation:vira .34s}
+@keyframes vira{0%{transform:perspective(200px) rotateY(0)}50%{transform:perspective(200px) rotateY(90deg)}100%{transform:perspective(200px) rotateY(0)}}
+@media(min-width:900px){
+  .placa{margin-inline:0;border-radius:28px;padding:14px;margin-top:68px}
+  .placa>div{border-width:6px;border-radius:18px;padding-block:42px 34px;display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(40px,6vw,96px)}
+  .placa .paes{grid-row:span 2}
+  .placa section+section{margin-top:0}
+  .placa .cafe{margin-top:34px!important}
+  .placa h3{font-size:2.7rem}
+  .paes .linha{min-height:88px}
+  .linha .nome{font-size:1.14rem}
+  .linha .preco{font-size:2.3rem}
+}
+
+/* feitura */
+.feitura{padding-block:clamp(60px,9vw,120px)}
+.feitura .titulo{color:var(--cobalto);max-width:10em}
+.feitura .grade{display:grid;gap:0;margin-top:30px}
+.feitura .foto{margin-inline:calc(var(--lado)*-1);height:72vw}
+.passos li{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:center;padding-block:18px}
+.passos p{text-wrap:balance;font-size:1.16rem;line-height:1.35;font-weight:500}
+.numero{width:64px;height:64px;border-radius:8px;background:var(--cobalto);color:#fff;display:grid;place-items:center;font:800 2.1rem/1 var(--texto);box-shadow:inset 0 0 0 4px var(--cobalto),inset 0 0 0 6px #fff}
+.f1 img{object-position:15% 60%}.f2 img{object-position:68% 50%}
+.passos{padding-block:14px}
+@media(max-width:899px){.feitura{padding-bottom:0}}
+@media(min-width:900px){
+  .feitura .grade{grid-template-columns:7fr 5fr 6fr;gap:3px;margin-top:48px}
+  .feitura .foto{margin:0;height:auto;min-height:32vw;position:relative}
+  .feitura .foto img{position:absolute;inset:0}
+  .f1{margin-left:calc(var(--lado)*-1)!important}
+  .f2{order:1}.passos{order:2;padding:0 0 0 clamp(36px,5vw,90px);align-self:center}
+  .passos li{grid-template-columns:84px 1fr;gap:26px;padding-block:18px}
+  .numero{width:84px;height:84px;font-size:2.8rem}
+  .passos p{font-size:clamp(1.1rem,1.35vw,1.4rem);text-wrap:pretty}
+}
+
+/* encomenda */
+.encomenda{padding-block:clamp(56px,8vw,104px)}
+.encomenda .grade{display:grid;gap:32px}
+.encomenda .como{margin-top:18px;max-width:30em}
+.comanda{background:var(--louca);color:var(--tinta);border-radius:4px;padding:26px clamp(16px,4vw,38px) 30px;position:relative;
+  -webkit-mask:radial-gradient(circle 6px at 12px 0,transparent 98%,#000) 0 0/24px 100% round;mask:radial-gradient(circle 6px at 12px 0,transparent 98%,#000) 0 0/24px 100% round}
+.comanda h3{font:italic 900 1.9rem/1 var(--letreiro);color:var(--cobalto)}
+.vazia{padding:22px 0 8px}
+.vazia p{margin-bottom:18px}
+.itens{margin-top:12px}
+.itens li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1.5px solid #b9c8e6}
+.itens .n{font-weight:650;line-height:1.25}
+.itens .n small{display:block;font-weight:400;font-size:.95rem;color:#3c4c7c}
+.passo{display:flex;align-items:center}
+.passo button{width:44px;height:44px;border:2px solid var(--cobalto);background:#fff;color:var(--cobalto);border-radius:6px;padding:0;display:grid;place-items:center}
+.passo button:hover{background:var(--esmalte)}
+.passo svg{width:16px;height:16px;stroke:currentColor;stroke-width:3.4;fill:none}
+.passo output{min-width:38px;text-align:center;font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding-top:16px;font-weight:700}
+.total b{font:italic 900 2.5rem/1 var(--letreiro);color:var(--tomate)}
+.campos{display:grid;gap:16px;margin-top:22px}
+.campos label{display:block;font-weight:650;margin-bottom:6px}
+.campos input,.campos select{width:100%;min-height:52px;border:2px solid var(--cobalto);border-radius:6px;background:#fff;padding:8px 12px;font-size:1.0625rem}
+.campos select{appearance:none;-webkit-appearance:none;padding-right:32px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 6h14l-7 9z' fill='%231239a6'/%3E%3C/svg%3E") no-repeat right 11px center/14px}
+.dupla{display:grid;grid-template-columns:1.65fr 1fr;gap:10px}
+.comanda form .botao{width:100%;margin-top:22px}
+.erro{color:#a92113;font-weight:600;margin-top:6px}
+.resumo{margin-top:16px}
+.resumo:focus{outline:0}
+.resumo pre{font:500 1.02rem/1.55 var(--texto);white-space:pre-wrap;margin:14px 0 0;padding:16px 0;border-block:1.5px solid #b9c8e6}
+.aviso{margin-top:16px;font-weight:650;line-height:1.4}
+.resumo .acoes{margin-top:18px}
+.resumo textarea{width:100%;margin-top:12px;font:inherit}
+[hidden]{display:none!important}
+@media(min-width:900px){.encomenda .grade{grid-template-columns:5fr 6fr;gap:clamp(40px,7vw,110px);align-items:start}}
+
+/* onde e quando */
+.onde{padding-block:clamp(60px,9vw,120px)}
+.onde .grade{display:grid;gap:40px}
+.rua{display:block;position:relative;background:var(--cobalto);color:#fff;border-radius:12px;padding:34px 20px 30px;text-align:center;box-shadow:inset 0 0 0 7px var(--cobalto),inset 0 0 0 10px #fff}
+.rua b{display:block;font:750 clamp(1.75rem,7.6vw,3.4rem)/1.05 var(--texto);letter-spacing:-.015em}
+.rua span{display:block;margin-top:8px;font-weight:500;font-size:1.15rem}
+.rua::before,.rua::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:#c9d6ea}
+.rua::before{left:18px}.rua::after{right:18px}
+.contato{margin-top:22px}
+.contato b{display:block;font-weight:700;white-space:nowrap;font-size:min(1.0625rem,4.15vw)}
+.horas h2{font:italic 900 clamp(2.3rem,1.6rem + 2.6vw,3.4rem)/1 var(--letreiro);color:var(--cobalto)}
+.horas table{width:100%;border-collapse:collapse;margin-top:14px}
+.horas th,.horas td{text-align:left;padding:13px 0;border-bottom:1.5px solid #b9c8e6;font-weight:500}
+.horas td{text-align:right;font-variant-numeric:tabular-nums}
+.horas tr.hoje th,.horas tr.hoje td{font-weight:800;color:#c22816}
+@media(min-width:900px){.onde .grade{grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,110px);align-items:center}.rua{padding:58px 30px 52px}}
+
+footer{padding-block:28px 40px;font-size:.95rem;line-height:1.6}
+footer p+p{margin-top:10px}
+footer .demo+p{line-height:2}
+footer a{text-underline-offset:3px;padding-block:8px}
+body.com-barra footer{padding-bottom:104px}
+footer .demo{font-weight:700;font-size:1.0625rem}
+
+/* barra da encomenda */
+.barra{position:fixed;z-index:5;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:8px 18px;border-radius:8px;
+  background:var(--cobalto);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 0 0 3px #fff;transform:translateY(calc(100% + 30px));visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1),visibility 0s .28s}
+.barra.sobe{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+.barra b{font:italic 900 1.7rem/1 var(--letreiro)}
+@media(min-width:700px){.barra{left:auto;right:24px;bottom:24px;gap:28px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 class="vh">Padaria Lamparina</h1>
+<header class="azul topo">
+  <strong aria-hidden="true">Padaria</strong>
+  <nav aria-label="Principal">
+    <a href="#fornadas" class="so-largo">Fornadas</a>
+    <a href="#cardapio">Cardápio</a>
+    <a href="#encomenda">Encomenda</a>
+    <a href="#onde" class="so-largo">Onde fica</a>
+  </nav>
+</header>
+<div class="painel azul"><canvas id="painel" role="img" aria-label="Painel de azulejos azuis que forma o nome Lamparina, com a letra I desenhada como uma lamparina acesa"></canvas></div>
+
+<main>
+<div class="miolo abertura">
+  <div>
+    <p class="fala">Pão de fermentação natural, assado no forno a lenha.</p>
+    <div class="acoes">
+      <a class="botao" href="#cardapio">Ver cardápio</a>
+      <a class="botao claro" href="#encomenda">Fazer encomenda</a>
+    </div>
+    <div class="agora" id="agora"><i></i><p id="agoraTxt">Aberta de terça a domingo. <span>Segunda fechada.</span></p></div>
+    <button class="virar" id="virar" type="button">Virar os azulejos</button>
+  </div>
+  <figure><img src="fotos/pao-rasgado.jpg" width="1024" height="683" alt="Pão rasgado com a mão, mostrando o miolo e a crosta"></figure>
+</div>
+
+<section class="fornadas" id="fornadas">
+  <div class="miolo"><h2 class="titulo">Três fornadas, de&nbsp;terça a sábado</h2></div>
+  <div class="parede">
+    <div class="peca hora p-azul"><b>6h30</b><p>Pão francês e croissant</p></div>
+    <div class="peca"><img loading="lazy" src="fotos/croissants-caixa.jpg" width="1024" height="681" alt="Três croissants folhados numa caixa branca"></div>
+    <div class="peca hora p-verm"><b>11h</b><p>Focaccia</p></div>
+    <div class="peca"><img loading="lazy" src="fotos/focaccia.jpg" width="1024" height="744" alt="Focaccia dourada com cortes e ervas, vista de perto"></div>
+    <div class="peca hora p-louca"><b>16h</b><p>Fermentação natural e mais pão francês</p></div>
+    <div class="peca"><img loading="lazy" src="fotos/fermentacao-fatias.jpg" width="1024" height="1024" alt="Fatias de pão de fermentação natural num prato branco"></div>
+  </div>
+  <div class="miolo"><p class="domingo">No domingo é uma fornada só, às 7h, com pão francês e croissant.</p></div>
+</section>
+
+<section class="vermelho" id="cardapio">
+  <div class="miolo">
+    <div class="cabeca"><h2 class="pintado">Cardápio</h2>
+    <p class="como">Vai encomendar? Toque no + dos pães e doces que você quer. A gente soma na comanda.</p></div>
+    <div class="placa"><div>
+      <section class="paes" aria-labelledby="hp"><h3 id="hp">Pães</h3><ul id="lp"></ul></section>
+      <section aria-labelledby="hd"><h3 id="hd">Folhados e doces</h3><ul id="ld"></ul></section>
+      <section class="cafe" aria-labelledby="hc"><h3 id="hc">Café</h3><ul id="lc"></ul></section>
+    </div></div>
+  </div>
+</section>
+
+<div class="vitrine"><img loading="lazy" src="fotos/balcao-doces.jpg" width="1600" height="1067" alt="Balcão com croissants, pães e doces em pratos de pedestal"></div>
+
+<section class="feitura miolo">
+  <h2 class="titulo">Um pão leva mais de um dia</h2>
+  <div class="grade">
+    <div class="foto f1"><img loading="lazy" src="fotos/massa-descanso.jpg" width="1024" height="653" alt="Bola de massa crua descansando na bancada enfarinhada"></div>
+    <ol class="passos">
+      <li><span class="numero" aria-hidden="true">1</span><p>O fermento natural é alimentado.</p></li>
+      <li><span class="numero" aria-hidden="true">2</span><p>A massa é misturada e descansa 24 horas no frio.</p></li>
+      <li><span class="numero" aria-hidden="true">3</span><p>Cada pão é modelado à mão.</p></li>
+      <li><span class="numero" aria-hidden="true">4</span><p>Assa no forno a lenha.</p></li>
+    </ol>
+    <div class="foto f2"><img loading="lazy" src="fotos/forno-lenha.jpg" width="1024" height="682" alt="Forno a lenha em arco com o fogo alto"></div>
+  </div>
+</section>
+
+<section class="azul encomenda" id="encomenda">
+  <div class="miolo grade">
+    <div>
+      <h2 class="titulo">Encomende de um dia para o&nbsp;outro</h2>
+      <p class="como">Encomendas precisam de 24 horas de antecedência. A retirada é no balcão.</p>
+    </div>
+    <div class="comanda">
+      <h3 id="comandaTit">Comanda</h3>
+      <div class="vazia" id="vazia"><p>Ainda não tem nada aqui.</p><a class="botao" href="#cardapio">Escolher no cardápio</a></div>
+      <form id="form" hidden novalidate>
+        <ul class="itens" id="itens"></ul>
+        <p class="total"><span>Total</span><b id="total">R$ 0</b></p>
+        <div class="campos">
+          <div class="dupla">
+            <div><label for="dia">Dia da retirada</label><select id="dia"></select></div>
+            <div><label for="hora">Horário</label><select id="hora"></select></div>
+          </div>
+          <div><label for="quem">Nome de quem retira</label><input id="quem" autocomplete="name" aria-describedby="erro"><p class="erro" id="erro" hidden>Escreva o nome de quem vai retirar.</p></div>
+        </div>
+        <button class="botao" type="submit">Fechar comanda</button>
+      </form>
+      <div class="resumo" id="resumo" tabindex="-1" hidden>
+        <p class="aviso">Este site é uma demonstração: nenhum pedido foi enviado e nada será assado.</p>
+        <pre id="texto"></pre>
+        <div class="acoes"><button class="botao" type="button" id="copiar">Copiar pedido</button><button class="botao claro" type="button" id="mudar">Mudar comanda</button></div>
+        <p class="aviso" id="copiado" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="onde miolo" id="onde">
+  <div class="grade">
+    <div>
+      <h2 class="vh">Endereço</h2>
+      <p class="rua"><b>Rua do Lampião</b><span>Vila Serena</span></p>
+      <p class="contato">Dúvida sobre encomenda? Escreva para <b>encomendas@padarialamparina.example</b></p>
+    </div>
+    <div class="horas">
+      <h2>Horário</h2>
+      <table>
+        <tr data-d="2,3,4,5"><th scope="row">Terça a sexta</th><td>6h30 às 20h</td></tr>
+        <tr data-d="6"><th scope="row">Sábado</th><td>7h às 20h</td></tr>
+        <tr data-d="0"><th scope="row">Domingo</th><td>7h às 14h</td></tr>
+        <tr data-d="1"><th scope="row">Segunda</th><td>Fechada</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="azul" style="padding-top:0">
+  <div class="painel"><canvas id="friso" aria-hidden="true"></canvas></div>
+  <div class="miolo" style="padding-top:28px">
+    <p class="demo">Site de demonstração: a Padaria Lamparina não existe.</p>
+    <p>Fotos: <a href="https://www.flickr.com/photos/martius/14288773779" target="_blank" rel="noopener">Manuel</a>, <a href="https://www.flickr.com/photos/stone-soup/7919499446" target="_blank" rel="noopener">jules</a>, <a href="https://www.flickr.com/photos/clairity/665257998" target="_blank" rel="noopener">Sharon Mollerus</a>, <a href="https://www.flickr.com/photos/angelganev/19671588006" target="_blank" rel="noopener">Angel Ganev</a>, <a href="https://www.flickr.com/photos/24329615@N07/16432886156" target="_blank" rel="noopener">Sidney SL Lam</a>, <a href="https://www.flickr.com/photos/cwisnieski/5964976210" target="_blank" rel="noopener">Christine Wisnieski</a>, <a href="https://www.flickr.com/photos/treenaks/5646593554" target="_blank" rel="noopener">Martijn vdS</a> (Flickr, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), recortadas.</p>
+  </div>
+</footer>
+<a class="barra" id="barra" href="#encomenda"><span id="barraN"></span><b id="barraT"></b></a>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var calmo=matchMedia('(prefers-reduced-motion: reduce)');
+var AZ='#1239a6',AZ2='#0d2c86',BR='#fafcfd',TM='#d32f1c';
+
+/* ---------- azulejos ---------- */
+/* módulos em um quadrado 1x1 */
+var FORMA={
+  F:function(c){c.rect(0,0,1,1)},
+  // quarto de disco: o nome diz qual canto é arredondado
+  TL:function(c){c.moveTo(1,1);c.arc(1,1,1,Math.PI,Math.PI*1.5)},
+  TR:function(c){c.moveTo(0,1);c.arc(0,1,1,Math.PI*1.5,Math.PI*2)},
+  BR:function(c){c.moveTo(0,0);c.arc(0,0,1,0,Math.PI/2)},
+  BL:function(c){c.moveTo(1,0);c.arc(1,0,1,Math.PI/2,Math.PI)},
+  // diagonais do M e do N
+  V1:function(c){c.moveTo(0,0);c.lineTo(.5,.5);c.lineTo(1,0);c.lineTo(1,1);c.lineTo(0,1)},
+  V2:function(c){c.moveTo(0,0);c.lineTo(1,0);c.lineTo(.5,.5)},
+  N1:function(c){c.moveTo(0,0);c.lineTo(1,1);c.lineTo(0,1)},
+  N3:function(c){c.moveTo(0,0);c.lineTo(1,0);c.lineTo(1,1)},
+  // chama
+  CH:function(c){c.moveTo(.5,.06);c.bezierCurveTo(.62,.3,.84,.42,.84,.63);c.arc(.5,.63,.34,0,Math.PI);c.bezierCurveTo(.16,.42,.38,.3,.5,.06)},
+  // motivos do verso, tirados do balcão
+  meiaLua:function(c){c.moveTo(0,1);c.arc(.5,1,.5,Math.PI,Math.PI*2);c.moveTo(0,0);c.arc(.5,0,.5,Math.PI,0,true)},
+  croissant:function(c){c.arc(0,0,1,0,Math.PI/2);c.lineTo(0,.5);c.arc(0,0,.5,Math.PI/2,0,true);c.closePath()},
+  folha:function(c){c.moveTo(0,0);c.arc(0,1,1,Math.PI*1.5,Math.PI*2);c.arc(1,0,1,Math.PI/2,Math.PI)},
+  pestana:function(c){c.moveTo(0,0);c.lineTo(.5,0);c.lineTo(1,.5);c.lineTo(1,1);c.closePath();},
+  gomo:function(c){c.moveTo(0,0);c.arc(0,0,1,0,Math.PI/2)}
+};
+var LETRAS={
+  L:['F..','F..','F..','FFF'],
+  A:['1F2','F.F','FFF','F.F'],
+  M:['FvF','FwF','F.F','F.F'],
+  P:['FF2','F.F','FF3','F..'],
+  R:['FF2','F.F','FF3','F.2'],
+  I:['.*.','.F.','.F.','1F2'],
+  N:['FnF','FFF','FmF','F.F']
+};
+var COD={F:'F','1':'TL','2':'TR','3':'BR','4':'BL',v:'V1',w:'V2',n:'N1',m:'N3','*':'CH'};
+var COMPOSICOES=[
+  {m:['croissant'],vazio:.16},
+  {m:['folha'],vazio:.1},
+  {m:['meiaLua'],vazio:.2},
+  {m:['gomo','croissant'],vazio:.12},
+  {m:['pestana'],vazio:.14}
+];
+function Painel(cv,op){
+  var ctx=cv.getContext('2d'),T=[],cols,rows,W,H,s,dpr,ativo=false,vez=0,nome=!op.friso,larg=0;
+  function medida(){
+    var w=cv.clientWidth||innerWidth;dpr=Math.min(devicePixelRatio||1,2.5);
+    if(op.friso){cols=w<720?13:39;rows=w<720?3:3}
+    else if(w<720){cols=13;rows=16}else{cols=39;rows=11}
+    W=Math.round(w*dpr);s=W/cols;H=Math.round(s*rows);
+    cv.width=W;cv.height=H;cv.style.height=(H/dpr)+'px';larg=w;
+  }
+  function verso(comp){
+    var a=Math.random();
+    if(a<comp.vazio)return{k:null,bg:Math.random()<.5?BR:AZ};
+    var inv=Math.random()<.34,verm=Math.random()<.07;
+    return{k:comp.m[Math.random()*comp.m.length|0],r:Math.random()*4|0,fg:verm?TM:(inv?BR:AZ),bg:verm?BR:(inv?AZ:BR)};
+  }
+  function monta(){
+    var frente={};
+    if(!op.friso){
+      'LAMPARINA'.split('').forEach(function(l,i){
+        var est=cols===13,cx=est?1+(i%3)*4:2+i*4,cy=est?1+(i/3|0)*5:3;
+        LETRAS[l].forEach(function(lin,y){lin.split('').forEach(function(ch,x){
+          if(ch!=='.')frente[(cx+x)+','+(cy+y)]=ch==='*'?{k:'CH',r:0,fg:TM,bg:BR}:{k:COD[ch],r:0,fg:BR,bg:AZ};
+        })});
+      });
+    }
+    T=[];var comp=COMPOSICOES[vez%COMPOSICOES.length];
+    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++)
+      T.push({x:x,y:y,f:frente[x+','+y]||(!op.friso&&cols!==13&&y>=rows-2?verso(COMPOSICOES[0]):{k:null,bg:AZ}),v:verso(comp),lado:nome?0:1,p:0,ate:null,t0:0,eixo:(x+y)%2,tom:Math.random()});
+  }
+  function pinta(t,face,esc){
+    var x0=Math.round(t.x*s),y0=Math.round(t.y*s),x1=Math.round((t.x+1)*s),y1=Math.round((t.y+1)*s),w=x1-x0,h=y1-y0,g=Math.max(1,Math.round(dpr*.5));
+    ctx.fillStyle=AZ2;ctx.fillRect(x0,y0,w,h);
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,w-g,h-g);ctx.clip();
+    ctx.translate(x0+(w-g)/2,y0+(h-g)/2);
+    if(t.eixo)ctx.scale(esc,1);else ctx.scale(1,esc);
+    if(face.r)ctx.rotate(face.r*Math.PI/2);
+    ctx.scale(w-g,h-g);ctx.translate(-.5,-.5);
+    ctx.fillStyle=face.bg;ctx.fillRect(0,0,1,1);
+    if(face.k){ctx.beginPath();FORMA[face.k](ctx);ctx.fillStyle=face.fg;ctx.fill()}
+    // variação do esmalte de peça para peça
+    ctx.globalAlpha=.015+t.tom*.075;ctx.fillStyle=face.bg===AZ&&!face.k?(t.tom>.5?'#5f8df0':'#04103a'):'#0b1d52';ctx.fillRect(0,0,1,1);
+    if(esc<1){ctx.globalAlpha=(1-esc)*.35;ctx.fillStyle='#04103a';ctx.fillRect(0,0,1,1)}
+    ctx.restore();
+  }
+  function tudo(){ctx.fillStyle=AZ2;ctx.fillRect(0,0,W,H);T.forEach(function(t){pinta(t,t.lado?t.v:t.f,1)})}
+  function quadro(ag){
+    var viva=false;
+    for(var i=0;i<T.length;i++){var t=T[i];
+      if(t.volta&&ag>t.volta&&t.ate===null){t.volta=0;t.ate=nome?0:1;t.t0=ag}
+      if(t.volta)viva=true;
+      if(t.ate===null)continue;
+      viva=true;
+      if(ag<t.t0)continue;
+      var p=Math.min(1,(ag-t.t0)/420),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      var alvo=t.ate?t.v:t.f,de=t.lado?t.v:t.f;
+      if(t.novo){alvo=t.novo}
+      pinta(t,e<.5?de:alvo,Math.max(.02,Math.abs(Math.cos(Math.PI*e))));
+      if(p===1){t.lado=t.ate;if(t.novo){t.v=t.novo;t.novo=null}t.ate=null}
+    }
+    if(viva)requestAnimationFrame(quadro);else ativo=false;
+  }
+  function anda(){if(!ativo){ativo=true;requestAnimationFrame(quadro)}}
+  // onda a partir de um ponto (em peças)
+  function onda(px,py,lado){
+    var ag=performance.now(),comp=COMPOSICOES[vez%COMPOSICOES.length];
+    T.forEach(function(t){
+      t.volta=0;t.novo=lado?verso(comp):null;t.ate=lado;
+      t.t0=ag+Math.hypot(t.x-px,t.y-py)*(cols>20?26:42)+t.tom*70;
+      if(calmo.matches){if(t.novo){t.v=t.novo;t.novo=null}t.lado=lado;t.ate=null}
+    });
+    if(calmo.matches)tudo();else anda();
+  }
+  function alterna(px,py){
+    if(op.friso){vez++;onda(px,py,1);return}
+    nome=!nome;if(!nome)vez++;
+    onda(px,py,nome?0:1);op.muda&&op.muda(nome);
+  }
+  function ponto(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cols,(e.clientY-r.top)/r.height*rows]}
+  function rastro(e){
+    if(calmo.matches||op.friso)return;
+    var p=ponto(e),t=T[(p[1]|0)*cols+(p[0]|0)];
+    if(!t||t.ate!==null||t.volta)return;
+    t.ate=t.lado?0:1;t.t0=performance.now();t.volta=t.t0+1500;anda();
+  }
+  cv.addEventListener('pointermove',rastro);
+  cv.addEventListener('click',function(e){var p=ponto(e);alterna(p[0]-.5,p[1]-.5)});
+  medida();monta();
+  if(!op.friso&&!calmo.matches){
+    // abre com o painel virado e monta o nome uma vez
+    T.forEach(function(t){t.lado=1});tudo();
+    setTimeout(function(){if(nome)onda(cols===13?2:4,rows/2,0)},900);
+  }else tudo();
+  addEventListener('resize',function(){if(Math.abs((cv.clientWidth||0)-larg)<1)return;medida();monta();tudo()});
+  return{alterna:function(){alterna(cols/2,rows/2)}};
+}
+var painel=Painel($('painel'),{muda:function(n){$('virar').textContent=n?'Virar os azulejos':'Montar o nome de novo'}});
+Painel($('friso'),{friso:true});
+$('virar').addEventListener('click',function(){painel.alterna();$('painel').scrollIntoView({block:'nearest',behavior:calmo.matches?'auto':'smooth'})});
+
+/* ---------- cardápio ---------- */
+var P=[
+ ['Pão de fermentação natural','700 g',29,'lp'],['Centeio com sementes','600 g',32,'lp'],['Baguete','',12,'lp'],['Focaccia de alecrim','o pedaço',16,'lp'],['Trança de manteiga','',26,'lp'],['Pão francês','o quilo',24,'lp'],
+ ['Croissant de manteiga','',14,'ld'],['Pain au chocolat','',16,'ld'],['Rolinho de canela','',15,'ld'],['Bolo de fubá','a fatia',12,'ld'],
+ ['Expresso','',7,'lc'],['Coado','',9,'lc'],['Cappuccino','',13,'lc']];
+var Q=P.map(function(){return 0});
+var MAIS='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16"/></svg>',MENOS='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 9h16"/></svg>';
+P.forEach(function(p,i){
+  var li=document.createElement('li');li.className='linha';
+  li.innerHTML='<span class="nome">'+p[0]+(p[1]?' <small>'+p[1]+'</small>':'')+'</span><span class="preco"><small>R$</small>'+p[2]+'</span>'+(p[3]!=='lc'?'<button class="mais" type="button" data-i="'+i+'"></button>':'');
+  $(p[3]).appendChild(li);
+});
+var botoes=[].slice.call(document.querySelectorAll('.mais'));
+botoes.forEach(function(b){b.addEventListener('click',function(){
+  var i=+b.dataset.i;if(Q[i]<20)Q[i]++;
+  b.classList.remove('vira');void b.offsetWidth;b.classList.add('vira');
+  aberta();desenha();
+})});
+function qtd(i){return P[i][1]==='o quilo'?Q[i]+' kg':Q[i]+' x'}
+function aberta(){$('resumo').hidden=true;$('comandaTit').textContent='Comanda'}
+function soma(){return Q.reduce(function(a,q,i){return a+q*P[i][2]},0)}
+function desenha(){
+  var n=Q.reduce(function(a,b){return a+b},0),t=soma();
+  botoes.forEach(function(b){var i=+b.dataset.i,q=Q[i];b.classList.toggle('tem',q>0);
+    b.innerHTML=q?String(q):MAIS;b.setAttribute('aria-label','Pôr '+P[i][0]+' na comanda'+(q?', já tem '+q:''))});
+  var fechou=!$('resumo').hidden;
+  $('vazia').hidden=n>0;$('form').hidden=n===0||fechou;
+  $('total').textContent='R$ '+t;
+  $('itens').innerHTML=P.map(function(p,i){return Q[i]?'<li><span class="n">'+p[0]+'<small>'+(/^\d/.test(p[1])?p[1]+', ':'')+'R$ '+p[2]+(/^[oa] /.test(p[1])?' '+p[1]:' cada')+'</small></span><span class="passo"><button type="button" data-i="'+i+'" data-d="-1" aria-label="Tirar '+p[0]+'">'+MENOS+'</button><output>'+Q[i]+'</output><button type="button" data-i="'+i+'" data-d="1" aria-label="Mais '+p[0]+'">'+MAIS+'</button></span></li>':''}).join('');
+  $('barraN').textContent='Ver comanda';$('barraT').textContent='R$ '+t;
+  barra(n);
+}
+$('itens').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var i=+b.dataset.i,d=b.dataset.d;
+  Q[i]=Math.max(0,Math.min(20,Q[i]+ +d));desenha();
+  var de=$('itens').querySelector('[data-i="'+i+'"][data-d="'+d+'"]')||$('itens').querySelector('button')||$('vazia').querySelector('a');de.focus({preventScroll:true});
+});
+var naComanda=false,qtde=0;
+function barra(n){qtde=n===undefined?qtde:n;var v=qtde>0&&!naComanda;$('barra').classList.toggle('sobe',v);document.body.classList.toggle('com-barra',qtde>0)}
+if('IntersectionObserver'in window)new IntersectionObserver(function(x){naComanda=x[0].isIntersecting;barra()},{rootMargin:'0px 0px -25% 0px'}).observe($('encomenda'));
+
+/* ---------- horário (sempre o de São Paulo) ---------- */
+var DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+var ABRE=[[420,840],null,[390,1200],[390,1200],[390,1200],[390,1200],[420,1200]];
+function hm(m){return(m/60|0)+'h'+(m%60?('0'+m%60).slice(-2):'')}
+function sp(){
+  try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(p){o[p.type]=+p.value});
+    return{d:new Date(o.year,o.month-1,o.day,12),m:(o.hour%24)*60+o.minute}}
+  catch(e){var n=new Date();return{d:new Date(n.getFullYear(),n.getMonth(),n.getDate(),12),m:n.getHours()*60+n.getMinutes()}}
+}
+function agora(){
+  var a=sp(),w=a.d.getDay(),h=ABRE[w],l1,l2;
+  var F=w===1?[]:w===0?[[420,'pão francês e croissant']]:[[390,'pão francês e croissant'],[660,'focaccia'],[960,'fermentação natural e pão francês']];
+  var ab=h&&a.m>=h[0]&&a.m<h[1];
+  if(ab){l1='Aberta agora, até as '+hm(h[1])+'.';var px=F.filter(function(f){return f[0]>a.m})[0];
+    l2=px?'Próxima fornada às '+hm(px[0])+': '+px[1]+'.':'As fornadas de hoje já saíram.'}
+  else{var k=0,ww=w;if(!(h&&a.m<h[0])){do{k++;ww=(w+k)%7}while(!ABRE[ww])}
+    l1='Fechada agora.';l2='Abre '+(k===0?'hoje':k===1?'amanhã':(ww===0||ww===6?'no ':'na ')+DIAS[ww])+' às '+hm(ABRE[ww][0])+'.'}
+  $('agora').classList.toggle('fechada',!ab);
+  $('agoraTxt').innerHTML=l1+' <span>'+l2+'</span>';
+  [].forEach.call(document.querySelectorAll('.horas tr'),function(r){r.classList.toggle('hoje',r.dataset.d.split(',').indexOf(String(w))>=0)});
+}
+agora();setInterval(agora,60000);
+
+/* ---------- comanda ---------- */
+var vagas=[];
+(function(){
+  var a=sp();
+  for(var k=1;k<=9&&vagas.length<7;k++){
+    var d=new Date(a.d);d.setDate(d.getDate()+k);var h=ABRE[d.getDay()];if(!h)continue;
+    var hs=[];for(var m=Math.ceil(h[0]/60)*60;m<h[1];m+=60)if(k>1||m>=a.m)hs.push(m);
+    if(h[0]%60&&(k>1||h[0]>=a.m))hs.unshift(h[0]);
+    if(hs.length)vagas.push({n:DIAS[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1),h:hs});
+  }
+  $('dia').innerHTML=vagas.map(function(v,i){return'<option value="'+i+'">'+v.n.charAt(0).toUpperCase()+v.n.slice(1)+'</option>'}).join('');
+  function horas(){$('hora').innerHTML=vagas[+$('dia').value].h.map(function(m){return'<option>'+hm(m)+'</option>'}).join('')}
+  $('dia').addEventListener('change',horas);horas();
+})();
+$('form').addEventListener('submit',function(e){
+  e.preventDefault();var q=$('quem'),n=q.value.trim();
+  $('erro').hidden=!!n;q.setAttribute('aria-invalid',n?'false':'true');if(!n){q.focus();return}
+  $('texto').textContent='Encomenda para '+n+'\nRetirada: '+vagas[+$('dia').value].n+', às '+$('hora').value+'\n\n'+P.map(function(p,i){return Q[i]?qtd(i)+' '+p[0]+', R$ '+Q[i]*p[2]+'\n':''}).join('')+'\nTotal: R$ '+soma();
+  $('comandaTit').textContent='Comanda fechada';$('copiado').textContent='';$('resumo').hidden=false;desenha();
+  $('resumo').focus({preventScroll:true});$('comandaTit').scrollIntoView({block:'center',behavior:calmo.matches?'auto':'smooth'});
+});
+$('quem').addEventListener('input',function(){if(this.value.trim())$('erro').hidden=true});
+$('mudar').addEventListener('click',function(){aberta();desenha();$('itens').querySelector('button').focus()});
+$('copiar').addEventListener('click',function(){
+  var tx=$('texto').textContent,ok=function(){$('copiado').textContent='Pedido copiado.'},nao=function(){
+    try{var r=document.createRange();r.selectNodeContents($('texto'));var s=getSelection();s.removeAllRanges();s.addRange(r);
+      if(document.execCommand('copy'))ok();else throw 0}catch(e){$('copiado').textContent='Não deu para copiar sozinho. O texto está selecionado: segure e escolha copiar.'}};
+  try{navigator.clipboard.writeText(tx).then(ok,nao)}catch(e){nao()}
+});
+desenha();
+})();
+</script>
+</body>
+</html>

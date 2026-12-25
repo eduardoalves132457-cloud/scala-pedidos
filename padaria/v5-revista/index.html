@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padaria Lamparina 5: Revista</title>
+<meta name="claude:search" content="Site de demonstração da Padaria Lamparina, padaria fictícia de bairro com pães de fermentação natural e forno a lenha. Tem cara de revista de comida impressa: capa azul com um pão recortado que se abre, uma linha do tempo de 24 horas para deslizar com o dedo, cardápio com preços, horários das fornadas e um cupom de encomenda.">
+<meta name="theme-color" content="#6FA5F3">
+<style>
+@font-face{font-family:Piazzolla;src:url("fonts/piazzolla.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Schibsted;src:url("fonts/schibsted.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{
+  --azul:#6FA5F3; --tinta:#0F1E3D; --papel:#F4F6F8; --gelo:#D3E3FA; --mostarda:#F6B91F; --fogo:#F2622E; --branco:#fff;
+  --m:clamp(16px,4.2vw,64px);
+  --tit:Piazzolla,Georgia,serif; --txt:Schibsted,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+body{background:var(--azul);color:var(--tinta);font:400 17px/1.5 var(--txt);overflow-x:clip}
+h1,h2,h3,.t{font-family:var(--tit);font-weight:900;line-height:.92;letter-spacing:-.025em;word-spacing:.13em;text-wrap:balance}
+p{text-wrap:pretty}
+.entrada,.nome,.cafe li,.exp dt,.exp dd,.onde,.total,.preco,.chamadas b{word-spacing:.1em}
+.nome small{word-spacing:0}
+a{color:inherit}
+img{display:block;max-width:none}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+ul,ol{list-style:none;padding:0}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* fotos recortadas com clip-path */
+.rec{position:relative}
+.rec img{position:absolute;height:auto}
+.r-alto{aspect-ratio:748/319}.r-alto img{width:136.89%;left:-18.63%;top:-2.77%;clip-path:polygon(14.55% 43.97%,14.07% 41.96%,13.75% 39.86%,13.61% 37.69%,13.61% 35.70%,13.75% 33.90%,14.06% 32.30%,14.54% 30.85%,15.03% 29.39%,15.52% 27.93%,16.19% 26.30%,17.07% 24.48%,18.04% 22.74%,19.10% 21.07%,20.24% 19.54%,21.46% 18.15%,22.52% 16.71%,23.40% 15.25%,24.19% 14.25%,24.89% 13.69%,25.49% 13.48%,26.02% 13.62%,26.62% 14.10%,27.33% 15.00%,28.14% 15.00%,28.87% 14.08%,29.56% 13.04%,30.23% 11.88%,31.12% 10.81%,32.23% 9.80%,33.39% 8.96%,34.60% 8.31%,35.93% 7.69%,37.39% 7.11%,38.85% 6.64%,40.30% 6.27%,41.75% 6.09%,43.21% 6.09%,44.54% 6.20%,45.75% 6.42%,46.82% 6.88%,47.78% 7.60%,48.69% 8.23%,49.56% 8.76%,50.49% 8.64%,51.40% 7.89%,52.22% 7.07%,52.96% 6.18%,53.59% 5.20%,54.09% 4.14%,54.42% 3.00%,54.56% 1.85%,54.85% 1.35%,55.36% 1.30%,56.11% 1.51%,57.06% 2.01%,57.94% 2.76%,58.76% 3.77%,59.54% 4.79%,60.29% 5.83%,61.37% 6.66%,62.75% 7.25%,64.29% 7.84%,66.00% 8.43%,67.58% 9.08%,69.04% 9.81%,70.49% 10.68%,71.96% 11.71%,73.42% 12.70%,74.88% 13.64%,76.21% 14.73%,77.42% 15.96%,78.56% 17.34%,79.63% 18.87%,80.64% 20.51%,81.62% 22.26%,82.54% 24.04%,83.42% 25.86%,84.22% 27.72%,84.95% 29.61%,85.55% 31.43%,86.03% 33.17%,86.40% 34.98%,86.64% 36.85%,86.66% 38.75%,86.47% 40.69%,86.13% 42.37%,85.65% 43.81%,85.23% 44.81%,84.87% 45.35%,84.26% 45.87%,83.42% 46.37%,81.14% 46.73%,77.44% 46.95%,70.60% 47.09%,60.64% 47.17%,52.73% 47.28%,46.87% 47.42%,41.01% 47.61%,35.15% 47.83%,29.66% 47.97%,24.54% 48.05%,20.58% 48.05%,17.82% 47.97%,16.04% 47.20%,15.22% 45.73%)}
+.r-baixo{aspect-ratio:774/351}.r-baixo img{width:132.29%;left:-16.55%;top:-92.10%;clip-path:polygon(86.63% 48.37%,87.24% 49.57%,87.69% 50.99%,87.98% 52.64%,88.10% 54.55%,88.05% 56.72%,87.88% 58.89%,87.59% 61.07%,87.18% 63.25%,86.65% 65.43%,85.94% 67.80%,85.07% 70.35%,84.08% 72.71%,82.96% 74.89%,81.68% 76.99%,80.22% 79.03%,78.64% 81.04%,76.93% 83.01%,75.23% 84.84%,73.52% 86.52%,71.82% 88.09%,70.11% 89.55%,68.53% 90.90%,67.05% 92.15%,65.82% 93.53%,64.84% 94.99%,63.88% 96.15%,62.92% 97.01%,61.85% 97.62%,60.64% 97.98%,59.41% 98.38%,58.21% 98.82%,57.35% 98.82%,56.82% 98.41%,56.11% 97.59%,55.23% 96.35%,54.43% 95.18%,53.71% 94.10%,53.19% 92.94%,52.83% 91.58%,52.08% 91.13%,51.16% 91.73%,50.11% 92.39%,48.90% 93.12%,47.57% 93.66%,46.13% 94.02%,44.69% 94.06%,43.24% 93.77%,41.67% 93.22%,39.96% 92.42%,38.25% 91.72%,36.54% 91.13%,34.83% 90.48%,33.13% 89.75%,31.56% 88.84%,30.10% 87.75%,28.77% 86.59%,27.53% 85.33%,26.51% 85.06%,25.80% 85.84%,25.13% 86.77%,24.47% 87.84%,23.94% 88.09%,23.44% 87.63%,22.90% 86.82%,22.36% 85.65%,21.47% 84.24%,20.25% 82.62%,19.10% 81.09%,18.03% 79.64%,17.07% 77.83%,16.20% 75.65%,15.40% 73.46%,14.67% 71.28%,14.01% 69.09%,13.43% 66.90%,12.97% 64.73%,12.63% 62.55%,12.51% 60.39%,12.61% 58.22%,12.78% 56.41%,13.02% 54.97%,13.31% 53.51%,13.64% 52.07%,14.05% 50.93%,14.50% 50.11%,15.14% 49.60%,15.98% 49.39%,17.80% 49.32%,20.58% 49.39%,24.54% 49.39%,29.67% 49.32%,35.16% 49.17%,41.02% 48.95%,46.88% 48.77%,52.74% 48.62%,60.64% 48.55%,70.61% 48.55%,77.44% 48.44%,81.16% 48.22%,83.47% 47.89%,84.36% 47.45%,85.17% 47.38%,85.95% 47.65%)}
+.r-pao{aspect-ratio:774/666}.r-pao img{width:132.29%;left:-16.55%;top:-1.33%;clip-path:polygon(13.61% 35.70%,13.75% 33.90%,14.06% 32.30%,14.54% 30.85%,15.03% 29.39%,15.52% 27.93%,16.19% 26.30%,17.07% 24.48%,18.04% 22.74%,19.10% 21.07%,20.24% 19.54%,21.46% 18.15%,22.52% 16.71%,23.40% 15.25%,24.19% 14.25%,24.89% 13.69%,25.49% 13.48%,26.02% 13.62%,26.62% 14.10%,27.33% 15.00%,28.14% 15.00%,28.87% 14.08%,29.56% 13.04%,30.23% 11.88%,31.12% 10.81%,32.23% 9.80%,33.39% 8.96%,34.60% 8.31%,35.93% 7.69%,37.39% 7.11%,38.85% 6.64%,40.30% 6.27%,41.75% 6.09%,43.21% 6.09%,44.54% 6.20%,45.75% 6.42%,46.82% 6.88%,47.78% 7.60%,48.69% 8.23%,49.56% 8.76%,50.49% 8.64%,51.40% 7.89%,52.22% 7.07%,52.96% 6.18%,53.59% 5.20%,54.09% 4.14%,54.42% 3.00%,54.56% 1.85%,54.85% 1.35%,55.36% 1.30%,56.11% 1.51%,57.06% 2.01%,57.94% 2.76%,58.76% 3.77%,59.54% 4.79%,60.29% 5.83%,61.37% 6.66%,62.75% 7.25%,64.29% 7.84%,66.00% 8.43%,67.58% 9.08%,69.04% 9.81%,70.49% 10.68%,71.96% 11.71%,73.42% 12.70%,74.88% 13.64%,76.21% 14.73%,77.42% 15.96%,78.56% 17.34%,79.63% 18.87%,80.64% 20.51%,81.62% 22.26%,82.54% 24.04%,83.42% 25.86%,84.22% 27.72%,84.95% 29.61%,85.55% 31.43%,86.03% 33.17%,86.40% 34.98%,86.64% 36.85%,86.66% 38.75%,86.47% 40.69%,86.13% 42.37%,85.65% 43.81%,85.23% 44.81%,84.81% 45.49%,85.07% 46.43%,85.91% 47.33%,86.63% 48.36%,87.24% 49.57%,87.69% 50.99%,87.98% 52.64%,88.10% 54.55%,88.05% 56.72%,87.88% 58.89%,87.59% 61.07%,87.18% 63.25%,86.65% 65.43%,85.94% 67.80%,85.07% 70.35%,84.08% 72.71%,82.96% 74.89%,81.68% 76.99%,80.22% 79.03%,78.64% 81.04%,76.93% 83.01%,75.23% 84.84%,73.52% 86.52%,71.82% 88.09%,70.11% 89.55%,68.53% 90.90%,67.05% 92.15%,65.82% 93.53%,64.84% 94.99%,63.88% 96.15%,62.92% 97.01%,61.85% 97.62%,60.64% 97.98%,59.41% 98.38%,58.21% 98.82%,57.35% 98.82%,56.82% 98.41%,56.11% 97.59%,55.23% 96.35%,54.43% 95.18%,53.71% 94.10%,53.19% 92.94%,52.83% 91.58%,52.08% 91.13%,51.16% 91.73%,50.11% 92.39%,48.90% 93.12%,47.57% 93.66%,46.13% 94.02%,44.69% 94.06%,43.24% 93.77%,41.67% 93.22%,39.96% 92.42%,38.25% 91.72%,36.54% 91.13%,34.83% 90.48%,33.13% 89.75%,31.56% 88.84%,30.10% 87.75%,28.77% 86.59%,27.53% 85.33%,26.51% 85.06%,25.80% 85.84%,25.13% 86.77%,24.47% 87.84%,23.94% 88.09%,23.44% 87.63%,22.90% 86.82%,22.36% 85.65%,21.47% 84.24%,20.25% 82.62%,19.10% 81.09%,18.03% 79.64%,17.07% 77.83%,16.20% 75.65%,15.40% 73.46%,14.67% 71.28%,14.01% 69.09%,13.43% 66.90%,12.97% 64.73%,12.63% 62.55%,12.51% 60.39%,12.61% 58.22%,12.78% 56.41%,13.02% 54.97%,13.31% 53.51%,13.64% 52.07%,14.05% 50.93%,14.52% 50.09%,15.04% 49.38%,15.67% 48.72%,15.68% 47.44%,15.08% 45.80%,14.55% 43.98%,14.07% 41.96%,13.75% 39.86%,13.61% 37.69%)}
+.r-massa{aspect-ratio:796/286}.r-massa img{width:128.68%;left:0.00%;top:-63.99%;clip-path:polygon(0.00% 40.43%,0.49% 39.93%,1.46% 38.94%,2.69% 37.79%,4.15% 36.49%,5.86% 35.26%,7.81% 34.11%,10.01% 33.08%,12.45% 32.16%,15.14% 31.32%,18.07% 30.55%,21.48% 29.90%,25.39% 29.36%,29.30% 28.94%,33.20% 28.64%,36.87% 28.37%,40.28% 28.14%,43.70% 28.02%,47.12% 28.02%,50.29% 28.29%,53.22% 28.83%,56.15% 29.67%,59.08% 30.82%,61.77% 32.20%,64.21% 33.81%,66.65% 35.68%,69.09% 37.83%,71.29% 39.85%,73.24% 41.77%,74.78% 43.64%,75.90% 45.48%,76.76% 47.24%,77.34% 48.93%,77.66% 50.54%,77.71% 52.07%,77.54% 53.56%,77.15% 55.02%,76.46% 56.47%,75.49% 57.92%,74.15% 59.30%,72.44% 60.60%,70.53% 61.94%,68.43% 63.32%,66.16% 64.59%,63.72% 65.74%,61.52% 66.65%,59.57% 67.34%,57.37% 67.96%,54.93% 68.49%,52.00% 69.07%,48.58% 69.68%,44.92% 70.29%,41.02% 70.90%,37.11% 71.36%,33.20% 71.67%,29.54% 71.82%,26.12% 71.82%,22.71% 71.63%,19.29% 71.25%,15.87% 70.79%,12.45% 70.25%,9.28% 69.56%,6.35% 68.72%,3.66% 68.11%,1.22% 67.73%,0.00% 67.53%)}
+.r-croissant{aspect-ratio:528/464}.r-croissant img{width:193.82%;left:-40.90%;top:-37.84%;clip-path:polygon(43.53% 23.54%,45.11% 23.09%,47.13% 22.86%,49.56% 22.86%,51.90% 22.90%,54.13% 22.96%,55.80% 23.47%,56.95% 24.43%,58.15% 25.38%,59.38% 26.29%,60.73% 27.17%,62.19% 28.02%,63.85% 29.00%,65.70% 30.10%,66.97% 31.15%,67.68% 32.16%,68.40% 33.45%,69.13% 35.01%,69.99% 36.65%,70.97% 38.34%,71.76% 39.98%,72.39% 41.58%,72.70% 43.16%,72.70% 44.75%,72.53% 46.51%,72.19% 48.46%,71.94% 50.26%,71.79% 51.89%,71.50% 53.83%,71.06% 56.12%,70.96% 58.70%,71.21% 61.49%,71.03% 62.36%,70.33% 61.74%,69.32% 60.68%,68.10% 59.19%,66.75% 57.71%,65.28% 56.28%,63.98% 55.04%,62.84% 53.98%,61.97% 53.85%,61.58% 54.68%,60.69% 55.83%,59.24% 57.38%,57.56% 58.46%,55.63% 59.11%,53.92% 59.69%,52.47% 60.21%,51.04% 60.27%,49.57% 59.88%,48.07% 59.95%,46.58% 60.48%,44.86% 61.40%,42.89% 62.71%,41.17% 64.22%,39.69% 65.93%,38.60% 67.48%,37.89% 68.91%,37.79% 70.51%,38.28% 72.17%,38.64% 73.94%,38.88% 75.87%,38.93% 77.56%,38.80% 78.99%,38.21% 79.98%,37.12% 80.60%,35.83% 81.35%,34.37% 82.19%,32.80% 82.84%,31.12% 83.29%,29.45% 83.10%,27.78% 82.27%,26.39% 81.06%,25.29% 79.46%,24.21% 77.36%,23.14% 74.78%,22.27% 72.03%,21.59% 69.12%,21.20% 66.38%,21.10% 63.80%,21.25% 61.23%,21.64% 58.64%,22.12% 56.04%,22.71% 53.44%,23.32% 50.51%,23.95% 47.26%,24.68% 44.65%,25.50% 42.66%,26.59% 40.62%,27.94% 38.56%,29.47% 36.65%,31.17% 34.90%,32.88% 33.28%,34.59% 31.78%,36.26% 30.04%,37.87% 28.09%,39.69% 26.28%,41.72% 24.60%)}
+.r-xicara{aspect-ratio:653/579}.r-xicara img{width:156.80%;left:-22.18%;top:-21.65%;clip-path:polygon(27.42% 29.37%,27.86% 26.94%,28.70% 24.66%,29.95% 22.47%,31.49% 20.62%,33.33% 19.11%,35.45% 17.88%,37.88% 16.94%,40.31% 16.31%,42.73% 15.99%,45.29% 15.93%,47.96% 16.12%,50.50% 16.72%,52.92% 17.72%,55.17% 19.17%,57.25% 21.06%,58.95% 22.98%,60.27% 24.96%,61.81% 26.42%,63.53% 27.31%,65.55% 28.70%,67.88% 30.60%,70.01% 32.81%,71.95% 35.33%,73.75% 38.15%,75.40% 41.24%,76.61% 44.33%,77.39% 47.41%,77.82% 50.37%,77.92% 53.21%,77.80% 56.53%,77.46% 60.32%,76.80% 64.08%,75.83% 67.80%,74.38% 71.37%,72.44% 74.77%,70.16% 77.90%,67.53% 80.75%,64.77% 83.11%,61.85% 85.01%,58.71% 86.59%,55.36% 87.86%,51.98% 88.78%,48.57% 89.35%,45.17% 89.50%,41.76% 89.25%,38.38% 88.59%,35.03% 87.51%,31.65% 85.93%,28.25% 83.84%,25.12% 81.22%,22.25% 78.06%,19.85% 74.62%,17.91% 70.89%,16.33% 67.01%,15.11% 62.96%,14.39% 59.05%,14.15% 55.27%,14.27% 51.67%,14.75% 48.27%,15.60% 45.19%,16.81% 42.42%,18.38% 39.65%,20.33% 36.86%,22.15% 34.69%,23.84% 33.11%,25.30% 31.91%,26.55% 31.06%)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border:2px solid var(--tinta);background:var(--tinta);color:#fff;font-weight:700;font-size:17px;line-height:1.15;text-decoration:none;text-align:center;border-radius:2px;transition:background .15s,color .15s}
+.btn:hover{background:transparent;color:var(--tinta)}
+.btn:active{transform:translateY(2px)}
+.btn.claro{background:transparent;color:var(--tinta)}
+.btn.claro:hover{background:var(--tinta);color:#fff}
+
+/* CAPA */
+.capa{--vao:max(41vw,150px);position:relative;min-height:100svh;padding:14px var(--m) 20px;display:flex;flex-direction:column;overflow:hidden;background:var(--azul)}
+.tira{display:flex;justify-content:space-between;gap:16px;font-size:14px;font-weight:600;line-height:1.3}
+.tira span:last-child{text-align:right}
+.capa h1{font-size:19.7vw;line-height:.8;letter-spacing:-.045em;margin:10px 0 0 -.03em;white-space:nowrap}
+.abre{position:relative;width:113vw;margin:-3.8vw 0 0 calc(var(--m)*-1 + 2vw);z-index:1}
+.abre .rec{display:block}
+.r-alto{width:96.8%;margin-left:1%}
+.r-baixo{width:100%}
+.manchete{display:flex;flex-direction:column;justify-content:center;height:var(--vao);padding:0 calc(14vw + var(--m)) 0 calc(var(--m) - 2vw);text-decoration:none}
+.manchete b{font:900 15.6vw/.84 var(--tit);letter-spacing:-.035em;word-spacing:.13em}
+.manchete small{font-size:16px;font-weight:600;line-height:1.3;margin-top:3vw}
+.manchete:hover b{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.08em}
+.chamadas{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-top:auto;padding-top:14px;position:relative;z-index:2}
+.chamadas a{text-decoration:none;padding:6px 0;min-height:48px;display:block;line-height:1.25;font-size:15px}
+.chamadas b{display:block;font:900 25px/1 var(--tit);letter-spacing:-.02em;margin-bottom:3px}
+.chamadas a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.chamadas .btn{grid-column:1/-1;margin-top:6px;display:flex;font-size:17px;padding:12px 24px}
+@media (prefers-reduced-motion:no-preference){
+  .abre .r-alto{animation:sobe 1.15s .35s cubic-bezier(.7,0,.15,1) both}
+  .abre .r-baixo{animation:desce 1.15s .35s cubic-bezier(.7,0,.15,1) both}
+  .manchete{animation:surge 1.15s .35s cubic-bezier(.7,0,.15,1) both}
+}
+@keyframes sobe{from{transform:translateY(calc(var(--vao)/2))}}
+@keyframes desce{from{transform:translateY(calc(var(--vao)/-2))}}
+@keyframes surge{from{clip-path:inset(50% 0)}to{clip-path:inset(0 -10%)}}
+
+/* BARRA */
+.barra{position:sticky;top:0;z-index:20;background:var(--papel);display:flex;align-items:center;gap:0;padding:0 calc(var(--m) - 7px);border-bottom:2px solid var(--tinta)}
+.barra a{min-height:50px;display:flex;align-items:center;padding:0 7px;text-decoration:none;font-weight:600;font-size:15px}
+.barra a:first-child{font:900 22px/1 var(--tit);letter-spacing:-.03em;margin-right:auto}
+.barra a:not(:first-child):hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+@media (max-width:429px){.barra a{font-size:14px;padding:0 6px}.barra a:first-child{font-size:20px}.barra{padding:0 calc(var(--m) - 6px)}}
+@media (max-width:374px){.barra a:nth-child(3){display:none}}
+
+/* ABERTURA */
+.abertura{background:var(--papel);padding:44px var(--m) 40px}
+.abertura .entrada{font:500 clamp(25px,6.7vw,46px)/1.17 var(--tit);letter-spacing:-.015em;max-width:22em}
+.abertura .entrada::first-letter{font-weight:900;font-size:4.05em;line-height:.74;float:left;color:var(--fogo);padding:.06em .05em 0 0;letter-spacing:0}
+.abertura .hoje{margin-top:28px;padding-top:14px;border-top:2px solid var(--tinta);font-weight:600;max-width:34em}
+
+/* VIAGEM */
+.viagem{background:var(--papel);position:relative}
+.viagem header{padding:20px var(--m) 24px;display:grid;gap:12px}
+.viagem h2{font-size:clamp(54px,16.4vw,190px);letter-spacing:-.045em;line-height:.8}
+.viagem header p{max-width:32em}
+.pista{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;container-type:inline-size;scrollbar-width:none;height:min(82svh,680px);min-height:540px;background:var(--azul)}
+.pista::-webkit-scrollbar{display:none}
+.pista.arrasta{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.passo{flex:none;position:relative;scroll-snap-align:start;overflow:hidden}
+.passo h3{font-size:clamp(46px,13.4cqw,84px);letter-spacing:-.04em;line-height:.84}
+.passo .n{display:block;font:900 24px/1 var(--tit);margin-bottom:12px}
+.passo p{max-width:25em;margin-top:14px}
+.p1{width:88cqw;background:var(--mostarda);padding:28px var(--m)}
+.p1 .foto,.p3 .foto{position:absolute;left:0;right:0;bottom:0;height:46%;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.p2{--w:300cqw;width:var(--w);overflow:visible;scroll-snap-align:none}
+.bloco{position:absolute;top:0;bottom:0;padding:28px var(--m)}
+.bloco.dia{left:0;width:calc((var(--w) - 100cqw)/2);background:var(--azul)}
+.bloco.noite{left:calc((var(--w) - 100cqw)/2);width:calc((var(--w) - 100cqw)/2);background:var(--tinta);color:#fff}
+.bloco.volta{left:calc(var(--w) - 100cqw);width:100cqw;background:var(--gelo)}
+.bloco .fica{max-width:calc(92cqw - var(--m)*2)}
+.palco{position:sticky;left:0;width:100cqw;height:100%;pointer-events:none;overflow:hidden}
+.palco .r-massa{position:absolute;left:-7%;bottom:92px;width:100%;transform-origin:0 100%;transform:scale(var(--cresce,1))}
+.conta{position:absolute;left:calc(var(--m) + 3cqw);bottom:calc(92px + 8cqw);color:var(--tinta);font:900 34cqw/.8 var(--tit);letter-spacing:-.05em;font-variant-numeric:lining-nums tabular-nums;display:flex;align-items:baseline;gap:10px}
+.conta small{font:700 16px/1.1 var(--txt);letter-spacing:0;width:5.6em}
+.regua{position:absolute;left:0;bottom:0;height:68px;width:100%;pointer-events:none}
+.regua i{position:absolute;bottom:0;width:2px;height:14px;background:currentColor}
+.regua i.g{height:28px}
+.regua b{position:absolute;bottom:34px;font-size:15px;font-weight:700;transform:translateX(-50%);white-space:nowrap}
+.regua .esc{color:#fff}
+.ponto{position:absolute;top:0;width:1px;height:1px;scroll-snap-align:start}
+.p3{width:88cqw;background:var(--papel);padding:28px var(--m)}
+.p3 .foto{height:58%}
+.p3 .foto img{object-position:26% 50%}
+.p4{width:100cqw;color:#fff;background:#0b0b0d}
+.p4 .foto{position:absolute;inset:0}
+.p4 .foto img{object-position:66% 50%}
+.p4 .leg{position:absolute;left:0;top:0;right:0;padding:28px var(--m)}
+.p4 h3{font-size:clamp(84px,27cqw,190px)}
+.p4 .leg p{position:absolute;top:calc(min(82svh,680px) - 128px);left:var(--m);width:17.5em;max-width:calc(100% - var(--m)*2);background:var(--fogo);color:var(--tinta);padding:12px 14px;font-weight:700;font-size:18px;line-height:1.35;margin:0}
+.p5{width:100cqw;background:var(--azul);padding:28px var(--m) 32px;display:flex;flex-direction:column;align-items:flex-start}
+.p5 .r-pao{width:90cqw;max-width:62svh;margin:auto 0 auto 0}
+.p5 .btn{margin-top:16px}
+.viagem{padding-bottom:28px}
+.comando{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px var(--m)}
+.comando .btn{min-height:48px;padding:8px 18px;font-size:16px;background:transparent;color:var(--tinta)}
+.comando .btn:hover:not(:disabled){background:var(--tinta);color:#fff}
+.comando .btn:disabled{opacity:.35;cursor:default}
+.trilho{height:6px;background:#c9d2de;position:relative}
+.trilho i{position:absolute;inset:0;background:var(--fogo);transform-origin:0 0;transform:scaleX(var(--anda,0))}
+
+/* CARDÁPIO */
+.spread{position:relative}
+.linha{display:grid;grid-template-columns:1fr auto 48px;align-items:center;column-gap:12px;padding:11px 0;border-top:2px solid var(--tinta)}
+.linha .nome{font:800 24px/1.02 var(--tit);letter-spacing:-.02em}
+.linha .nome small{display:block;font:500 15px/1.3 var(--txt);letter-spacing:0;margin-top:3px}
+.linha .preco{font:800 21px/1 var(--tit);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.mais{width:48px;height:48px;border:2px solid var(--tinta);border-radius:50%;background:transparent;padding:0;font:800 19px/1 var(--txt);display:grid;place-items:center;transition:background .15s,color .15s;position:relative}
+.mais svg{width:18px;height:18px}
+.mais:hover{background:var(--tinta);color:#fff}
+.mais:active{transform:scale(.92)}
+.mais.tem{background:var(--tinta);color:#fff}
+.paes{background:var(--papel);padding:0 var(--m) 56px}
+.paes .capa-foto{margin:0 calc(var(--m)*-1);height:118vw;max-height:78svh;overflow:hidden}
+.paes .capa-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.paes h2{font-size:36vw;line-height:.72;margin:-13.5vw 0 34px -.04em;position:relative;letter-spacing:-.055em}
+.paes h2+p,.doces h2+p{max-width:26em;margin-bottom:22px}
+.meia{overflow:hidden}
+.meia img{width:100%;height:100%;object-fit:cover}
+.paes .f1{width:66vw;height:66vw;margin:28px 0 28px auto;margin-right:calc(var(--m)*-1)}
+.paes .f2{margin:28px calc(var(--m)*-1) 0;height:62vw}
+.doces{background:var(--mostarda);padding:0 var(--m) 56px;overflow:hidden}
+.doces .r-croissant{width:98vw;margin:36px 0 0 6vw;transform:rotate(-9deg)}
+.doces h2{font-size:22.5vw;line-height:.76;letter-spacing:-.05em;margin:-4vw 0 26px -.03em;position:relative}
+.doces .duo{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin:28px calc(var(--m)*-1) 0 0;align-items:end}
+.doces .duo .meia:first-child{height:64vw}.doces .duo .meia:last-child{height:44vw}
+.cafe{background:var(--tinta);color:#fff;padding:52px var(--m) 60px;overflow:hidden}
+.cafe :focus-visible{outline-color:#fff}
+.cafe h2{font-size:34vw;line-height:.74;letter-spacing:-.055em;margin-left:-.04em}
+.cafe .r-xicara{width:88vw;margin:-7vw 0 0 24vw}
+.cafe ul{margin-top:-2vw;position:relative}
+.cafe li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0;font:800 30px/1 var(--tit);letter-spacing:-.02em}
+.cafe li+li{border-top:2px solid #fff}
+.cafe p{margin-top:18px;max-width:28em}
+
+/* FORNADAS */
+.fornadas{background:var(--papel)}
+.faixa{height:52vw;max-height:420px;overflow:hidden}
+.faixa img{width:100%;height:100%;object-fit:cover}
+.fornadas .dentro{padding:44px var(--m) 60px}
+.fornadas h2{font-size:clamp(52px,14.6vw,150px);line-height:.82;letter-spacing:-.045em}
+.fornadas .quando{margin:16px 0 26px;max-width:30em}
+.horas li{padding:16px var(--m);margin:0 calc(var(--m)*-1)}
+.horas b{display:block;font:900 31vw/.8 var(--tit);letter-spacing:-.055em;font-variant-numeric:lining-nums;margin-left:-.03em}
+.horas span{display:block;font-size:19px;line-height:1.35;font-weight:600;margin-top:12px;max-width:21em}
+.horas em{display:none;font-style:normal;font-weight:700;margin-bottom:12px}
+.horas .agora{background:var(--fogo)}
+.horas .agora em{display:block}
+.dom{margin-top:22px;max-width:32em}
+
+/* CUPOM */
+.encomenda{background:var(--azul);padding:52px var(--m) 72px}
+.encomenda h2{font-size:clamp(56px,16.6vw,170px);line-height:.8;letter-spacing:-.05em}
+.encomenda .intro{margin:18px 0 30px;max-width:29em}
+.cupom{position:relative;background:#fff;border:3px dashed var(--tinta);padding:30px 18px 24px}
+.cupom .tesoura{position:absolute;top:-17px;left:26px;width:46px;height:30px;background:linear-gradient(var(--azul) 50%,#fff 50%);padding:0 6px}
+.cupom .tesoura svg{width:34px;height:30px;display:block}
+.cupom h3{font-size:30px}
+.cupom .vazio{margin:14px 0 4px}
+.cupom .vazio a{font-weight:700;display:inline-block;padding:10px 0;text-underline-offset:4px;text-decoration-thickness:2px}
+.itens li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px solid #b9c3d3}
+.itens .nome{font:800 20px/1.05 var(--tit)}
+.itens .nome small{display:block;font:500 14px/1.3 var(--txt);margin-top:3px}
+.passo-q{display:grid;white-space:nowrap;font-size:16px;grid-template-columns:44px 56px 44px;align-items:center;text-align:center;font-weight:700}
+.passo-q button{height:44px;width:44px;border:2px solid var(--tinta);background:#fff;border-radius:50%;padding:0;display:grid;place-items:center}
+.passo-q button:hover{background:var(--tinta);color:#fff}
+.passo-q svg{width:16px;height:16px}
+.total{display:flex;justify-content:space-between;align-items:baseline;font:900 28px/1 var(--tit);padding:16px 0 6px}
+.campo{margin-top:22px;border:0;padding:0;min-width:0}
+.campo>label,.campo legend{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.campo input[type=text]{width:100%;min-height:50px;border:0;border-bottom:2px solid var(--tinta);background:var(--papel);padding:8px 12px;font-size:18px;border-radius:0}
+.dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.dias label{position:relative;cursor:pointer}
+.dias input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dias span{display:block;border:2px solid var(--tinta);padding:9px 3px;text-align:center;line-height:1.2;font-size:15px;min-height:60px}
+.dias span b{display:block;font:900 18px/1 var(--tit);margin:2px 0 4px}
+.dias label:hover span{background:var(--gelo)}
+.dias input:checked+span{background:var(--tinta);color:#fff}
+.dias input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
+.aviso{margin-top:12px;font-weight:600;background:var(--gelo);padding:10px 12px}
+.erro{margin-top:14px;font-weight:700;color:#a42a05}
+.aviso:empty,.erro:empty{display:none}
+.cupom form>.btn{width:100%;margin-top:22px}
+.resumo{margin-top:26px;padding-top:22px;border-top:3px dashed var(--tinta)}
+.resumo pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 16px/1.5 var(--txt);margin:14px 0;background:var(--papel);padding:14px}
+.resumo p{overflow-wrap:break-word}
+.resumo .btn{margin-top:16px;width:100%}
+
+/* EXPEDIENTE */
+.exp{background:var(--papel);padding:52px var(--m) 110px}
+.exp h2{font-size:clamp(44px,12.4vw,104px);letter-spacing:-.045em;line-height:.85}
+.exp .onde{font:500 26px/1.2 var(--tit);margin:18px 0 34px;letter-spacing:-.01em}
+.exp dl{display:grid;grid-template-columns:1fr auto;border-bottom:2px solid var(--tinta)}
+.exp dt,.exp dd{padding:11px 0;border-top:2px solid var(--tinta);font:800 21px/1.15 var(--tit)}
+.exp dd{text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.exp .hj{background:var(--mostarda)}.exp dt.hj{box-shadow:-8px 0 0 var(--mostarda)}.exp dd.hj{box-shadow:8px 0 0 var(--mostarda)}
+.exp .mail{margin-top:30px}
+.exp .mail b{display:block;overflow-wrap:anywhere;font:800 clamp(16px,4.7vw,30px)/1.2 var(--tit);letter-spacing:-.02em}
+.exp .miudo{margin-top:36px;font-size:14px;line-height:1.6;display:grid;gap:12px;max-width:62em}
+.exp .miudo a{text-underline-offset:3px;display:inline-block;padding:3px 0}
+
+/* CESTA */
+.cesta{position:fixed;z-index:30;left:0;right:0;bottom:0;background:var(--tinta);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px calc(8px + env(safe-area-inset-bottom)) var(--m);font-weight:600;transform:translateY(110%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+.cesta.on{transform:none;visibility:visible}
+.cesta a{background:var(--mostarda);color:var(--tinta);min-height:48px;display:flex;align-items:center;padding:0 18px;text-decoration:none;font-weight:700;border-radius:2px}
+.cesta a:hover{background:#fff}
+.cesta :focus-visible{outline-color:#fff}
+
+/* TELAS MÉDIAS E GRANDES */
+@media (min-width:760px){
+  body{font-size:18px}
+  .capa{--vao:clamp(120px,18svh,180px);padding-top:18px}
+  .capa h1{font-size:19.4vw;line-height:.76}
+  .tira{font-size:16px}
+  .abre{width:clamp(420px,min(52vw,calc((100svh - 7vw - 250px)/.87)),860px);margin:-7.4vw 5vw 0 auto;container-type:inline-size}
+  .manchete{padding:0 0 0 2%}
+  .manchete b{font-size:11cqw;white-space:nowrap}
+  .manchete small{font-size:clamp(16px,1.35vw,20px);margin-top:12px}
+  .chamadas{position:absolute;left:var(--m);bottom:36px;width:26vw;max-width:360px;grid-template-columns:1fr;gap:16px;margin:0}
+  .chamadas b{font-size:clamp(30px,2.9vw,44px)}
+  .chamadas a{font-size:17px}
+  .chamadas .btn{justify-self:start}
+  .barra a{padding:0 14px;font-size:16px;min-height:56px}
+  .barra a:first-child{font-size:27px}
+  .abertura{padding:88px var(--m) 56px;display:grid;grid-template-columns:2.1fr 1fr;gap:6vw;align-items:end}
+  .abertura .hoje{margin:0}
+  .viagem header{padding:56px var(--m) 44px;gap:36px}
+  .viagem h2{font-size:12.4vw;white-space:nowrap}
+  .viagem header p{max-width:30em;justify-self:end;font-size:20px;width:46vw}
+  .pista{height:min(80svh,760px);min-height:600px;cursor:grab}
+  .passo h3{font-size:clamp(56px,5.6cqw,96px)}.passo p{margin-top:24px;font-size:19px}
+  .passo .n{font-size:30px}
+  .p1,.p3,.p5,.bloco{padding-top:40px}
+  .p1{width:40cqw}.p1 .foto{height:50%}
+  .p2{--w:230cqw}
+  .bloco .fica{max-width:36cqw}
+  .palco .r-massa{width:56%;max-width:1020px;bottom:100px;left:-3%}
+  .conta{font-size:min(15cqw,230px);bottom:148px;gap:16px}
+  .conta small{font-size:22px}
+  .p3{width:46cqw}
+  .p4{width:76cqw}.p4 .foto img{object-position:50% 50%}
+  .p4 h3{font-size:clamp(150px,19cqw,300px)}
+  .p4 .leg{padding-top:44px}
+  .p4 .leg p{top:auto;bottom:auto;top:calc(min(80svh,760px) - 160px);width:18em;font-size:21px;padding:16px 20px}
+  .p5{width:78cqw;display:grid;grid-template-columns:1fr 1.25fr;gap:0 3cqw;grid-template-rows:1fr auto auto auto 1fr}
+  .p5>*{grid-column:1}.p5>.r-pao{max-width:none}
+  .p5>h3{grid-row:2}.p5>p{grid-row:3}.p5>.btn{grid-row:4;justify-self:start}
+  .p5>.r-pao{grid-column:2;grid-row:1/-1;width:100%;margin:0;align-self:center}
+  .comando{padding:18px var(--m)}
+
+  .linha{grid-template-columns:1fr auto 52px;column-gap:20px;padding:14px 0}
+  .linha .nome{font-size:31px}.linha .preco{font-size:27px}
+  .paes{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;grid-template-rows:auto auto 1fr;padding:0 var(--m) 110px;align-items:start}
+  .paes .capa-foto{grid-column:1/7;grid-row:1/4;margin:0 0 0 calc(var(--m)*-1);height:auto;aspect-ratio:3/4;max-height:none}
+  .paes h2{grid-column:6/13;grid-row:1;font-size:21vw;margin:90px 0 40px -2vw}
+  .paes h2+p{grid-column:7/13;grid-row:2}
+  .paes .l1{grid-column:7/13;grid-row:3}
+  .paes .f1{grid-column:8/13;grid-row:4/6;width:auto;height:auto;aspect-ratio:1;margin:90px calc(var(--m)*-1) 0 0}
+  .paes .l2{grid-column:1/8;grid-row:4;margin-top:110px}
+  .paes .f2{grid-column:3/8;grid-row:5;margin:56px 0 0;height:auto;aspect-ratio:16/10}
+  .doces{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:80px var(--m) 110px;align-items:start}
+  .doces h2{grid-column:1/8;grid-row:1;font-size:13.6vw;margin:0 0 36px -.03em}
+  .doces .r-croissant{grid-column:7/13;grid-row:1/3;width:47vw;margin:-20px 0 0 0}
+  .doces h2+p{grid-column:1/7;grid-row:2;align-self:end}
+  .doces ul{grid-column:1/7;grid-row:3}
+  .doces .duo{grid-column:7/13;grid-row:3;margin:40px calc(var(--m)*-1) 0 24px;gap:24px}
+  .doces .duo .meia:first-child{height:27vw}.doces .duo .meia:last-child{height:18vw}
+  .cafe{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:90px var(--m);align-items:end}
+  .cafe h2{grid-column:6/13;grid-row:1;font-size:22vw}
+  .cafe .r-xicara{grid-column:1/7;grid-row:1/4;width:50vw;margin:0 0 0 calc(var(--m)*-1 - 5vw);align-self:center}
+  .cafe ul{grid-column:7/13;grid-row:2;margin-top:50px}
+  .cafe li{font-size:44px;padding:14px 0}
+  .cafe p{grid-column:7/13;grid-row:3}
+  .faixa{height:auto;max-height:none;aspect-ratio:1024/360}
+  .fornadas .dentro{padding:80px var(--m) 100px}
+  .fornadas .quando{margin:24px 0 44px;font-size:20px}
+  .horas{display:grid;grid-template-columns:1.3fr .95fr 1.15fr;margin:0 calc(var(--m)*-1);align-items:end}
+  .horas li{margin:0;padding:34px 24px 34px var(--m)}
+  .horas b{font-size:13.4vw}
+  .horas span{font-size:22px;margin-top:22px;min-height:2.7em}
+  .encomenda{padding:90px var(--m) 120px;display:grid;grid-template-columns:1fr minmax(0,620px);gap:5vw;align-items:start}
+  .encomenda h2{font-size:8vw}
+  .encomenda .txt{position:sticky;top:110px}
+  .cupom{padding:40px 36px 34px;transform:rotate(.8deg)}
+  .cupom h3{font-size:40px}
+  .exp{padding:90px var(--m) 120px;display:grid;grid-template-columns:1fr 1fr;gap:0 6vw}
+  .exp .onde{font-size:34px}
+  .exp dl{grid-column:2;grid-row:1/4;align-self:start}
+  .exp dt,.exp dd{font-size:26px}
+  .exp .miudo{grid-column:1/-1;margin-top:64px}
+}
+@media (min-width:760px) and (max-width:1023px){
+  .abre{width:60vw}.p1{width:56cqw}.p3{width:60cqw}.p4,.p5{width:92cqw}
+  .linha .nome{font-size:24px}.linha .preco{font-size:21px}
+  .exp dt,.exp dd{font-size:20px;white-space:nowrap}.exp{grid-template-columns:1fr auto}.exp h2{font-size:9vw}.encomenda{grid-template-columns:1fr}.encomenda .txt{position:static}.encomenda h2{font-size:15vw}
+  .cupom{max-width:620px;width:100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="capa" id="capa">
+  <div class="tira"><span>Padaria</span><span>Rua do Lampião, Vila Serena</span></div>
+  <h1><span class="so-leitor">Padaria </span>Lamparina</h1>
+  <div class="abre">
+    <div class="rec r-alto"><img src="fotos/miolo-aberto.jpg" width="1024" height="683" alt="Pão de fermentação natural cortado ao meio, com o miolo cheio de bolhas"></div>
+    <a class="manchete" href="#viagem"><b>A viagem de um pão</b><small>24 horas no frio, depois o forno a lenha</small></a>
+    <div class="rec r-baixo"><img src="fotos/miolo-aberto.jpg" width="1024" height="683" alt=""></div>
+  </div>
+  <nav class="chamadas" aria-label="Chamadas da capa">
+    <a href="#cardapio"><b>Cardápio</b>com todos os preços</a>
+    <a href="#fornadas"><b>Fornadas</b><span id="cap-forn">6h30, 11h e 16h</span></a>
+    <a class="btn" href="#encomenda">Fazer encomenda</a>
+  </nav>
+</section>
+
+<nav class="barra" aria-label="Seções">
+  <a href="#capa">Lamparina</a><a href="#cardapio">Cardápio</a><a href="#fornadas">Fornadas</a><a href="#encomenda">Encomenda</a>
+</nav>
+
+<main>
+<section class="abertura">
+  <p class="entrada">A Lamparina é uma padaria de bairro na Rua do Lampião. Faz pão de fermentação natural, assa no forno a lenha e abre de terça a domingo.</p>
+  <p class="hoje" id="hoje">Pão francês e croissant às 6h30, focaccia às 11h, pães de fermentação natural às 16h.</p>
+</section>
+
+<section class="viagem" id="viagem">
+  <header>
+    <h2>Do frio ao fogo</h2>
+    <p>O pão da capa leva mais de um dia para ficar pronto e passa quase todo esse tempo parado. Deslize para o lado e acompanhe.</p>
+  </header>
+  <div class="pista" id="pista" tabindex="0" role="region" aria-label="A viagem do pão em quatro passos, role para o lado">
+    <article class="passo p1">
+      <span class="n">1</span>
+      <h3>O fermento come</h3>
+      <p>Antes da massa, o fermento natural é alimentado com farinha e água. As bolhas do miolo começam aqui.</p>
+      <div class="foto"><img src="fotos/miolo-close.jpg" width="1024" height="683" alt="Miolo claro de um pão rústico, cheio de bolhas" loading="lazy"></div>
+    </article>
+    <article class="passo p2" id="frio">
+      <div class="bloco dia"><div class="fica"><span class="n">2</span><h3>A massa vai para o frio</h3><p>Farinha, água, sal e fermento são misturados. Daqui até a bancada são 24 horas.</p></div></div>
+      <div class="bloco noite"><div class="fica"><h3>A padaria fecha, ela continua</h3><p>No frio, o fermento trabalha bem devagar. É esse tempo que dá gosto ao pão.</p></div></div>
+      <div class="bloco volta"><div class="fica"><h3>Um dia depois</h3><p>A massa cresceu, está cheia de ar e já pode ir para a bancada.</p></div></div>
+      <div class="regua" id="regua" aria-hidden="true"></div>
+      <i class="ponto" style="left:0"></i><i class="ponto" style="left:calc((var(--w) - 100cqw)/2)"></i><i class="ponto" style="left:calc(var(--w) - 100cqw)"></i>
+      <div class="palco" aria-hidden="true">
+        <div class="rec r-massa"><img src="fotos/massa-descanso.jpg" width="1024" height="653" alt=""></div>
+        <div class="conta"><span id="conta">0</span><small id="conta-t">horas<br>no frio</small></div>
+      </div>
+    </article>
+    <article class="passo p3">
+      <span class="n">3</span>
+      <h3>Mãos na massa</h3>
+      <p>Cada pão é modelado à mão, um por um, na bancada enfarinhada.</p>
+      <div class="foto"><img src="fotos/massa-rolo.jpg" width="1024" height="683" alt="Pedaços de massa e uma massa aberta sobre a bancada com farinha" loading="lazy"></div>
+    </article>
+    <article class="passo p4">
+      <div class="foto"><img src="fotos/forno-lenha.jpg" width="1024" height="682" alt="Forno a lenha com o fogo alto" loading="lazy"></div>
+      <div class="leg"><span class="n">4</span><h3>Fogo</h3><p>O pão assa no forno a lenha. A casca escurece e estala.</p></div>
+    </article>
+    <article class="passo p5">
+      <h3>Sai às 16h, de terça a sábado</h3>
+      <div class="rec r-pao"><img src="fotos/miolo-aberto.jpg" width="1024" height="683" alt="O pão da capa, inteiro, cortado ao meio"></div>
+      <p>Pão de fermentação natural, 700 g, R$ 29.</p>
+      <button class="btn" type="button" data-poe="fermentacao">Pôr na encomenda</button>
+    </article>
+  </div>
+  <div class="comando">
+    <button class="btn" type="button" id="volta" disabled>Voltar</button>
+    <div class="trilho" aria-hidden="true"><i></i></div>
+    <button class="btn" type="button" id="segue">Avançar</button>
+  </div>
+</section>
+
+<div id="cardapio">
+<section class="spread paes" aria-labelledby="t-paes">
+  <div class="capa-foto"><img src="fotos/tranca-manteiga.jpg" width="768" height="1024" alt="Trança de pão sobre tábua, com manteiga e faca ao lado" loading="lazy"></div>
+  <h2 id="t-paes">Pães</h2>
+  <p>Toque no botão ao lado do preço para montar a encomenda.</p>
+  <ul class="l1" data-lista="fermentacao,centeio,tranca"></ul>
+  <div class="meia f1"><img src="fotos/fermentacao-fatias.jpg" width="1024" height="1024" alt="Fatias de pão de fermentação natural num prato branco" loading="lazy"></div>
+  <ul class="l2" data-lista="baguete,focaccia,frances"></ul>
+  <div class="meia f2"><img src="fotos/focaccia.jpg" width="1024" height="744" alt="Focaccia com alecrim e sal grosso, vista de perto" loading="lazy"></div>
+</section>
+
+<section class="spread doces" aria-labelledby="t-doces">
+  <div class="rec r-croissant"><img src="fotos/croissant-cesta.jpg" width="1024" height="768" alt="Croissant com uma mordida" loading="lazy"></div>
+  <h2 id="t-doces">Folhados e doces</h2>
+  <p>O croissant sai na primeira fornada, junto com o pão francês.</p>
+  <ul data-lista="croissant,chocolat,canela,fuba"></ul>
+  <div class="duo">
+    <div class="meia"><img src="fotos/canela.jpg" width="1024" height="768" alt="Rolinho de canela visto de perto" loading="lazy"></div>
+    <div class="meia"><img src="fotos/bolo-fuba.jpg" width="1024" height="768" alt="Bolo de fubá com uma fatia já tirada" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="spread cafe" aria-labelledby="t-cafe">
+  <h2 id="t-cafe">Café</h2>
+  <div class="rec r-xicara"><img src="fotos/expresso.jpg" width="1024" height="787" alt="Xícara marrom de expresso no pires" loading="lazy"></div>
+  <ul><li><span>Expresso</span><span>R$ 7</span></li><li><span>Coado</span><span>R$ 9</span></li><li><span>Cappuccino</span><span>R$ 13</span></li></ul>
+  <p>Café não entra na encomenda. Peça no balcão.</p>
+</section>
+</div>
+
+<section class="fornadas" id="fornadas">
+  <div class="faixa"><img src="fotos/croissants-faixa.jpg" width="1024" height="408" alt="Croissants enfileirados" loading="lazy"></div>
+  <div class="dentro">
+    <h2>Que horas sai o pão</h2>
+    <p class="quando" id="quando">De terça a sábado são três fornadas.</p>
+    <ol class="horas" id="horas">
+      <li data-h="6.5"><em>A próxima fornada</em><b>6h30</b><span>Pão francês e croissant</span></li>
+      <li data-h="11"><em>A próxima fornada</em><b>11h</b><span>Focaccia</span></li>
+      <li data-h="16"><em>A próxima fornada</em><b>16h</b><span>Pães de fermentação natural e mais pão francês</span></li>
+    </ol>
+    <p class="dom">No domingo só sai a primeira fornada, às 7h. Na segunda a padaria fecha.</p>
+  </div>
+</section>
+
+<section class="encomenda" id="encomenda">
+  <div class="txt">
+    <h2>Recorte e encomende</h2>
+    <p class="intro">Peça com 24 horas de antecedência, o mesmo tempo que a massa passa no frio. A retirada é no balcão.</p>
+  </div>
+  <div class="cupom">
+    <div class="tesoura" aria-hidden="true"><svg viewBox="0 0 34 30" fill="none" stroke="#0F1E3D" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="7" r="4"/><circle cx="6" cy="23" r="4"/><path d="M9.5 9.5 32 21M9.5 20.5 32 9"/></svg></div>
+    <form id="form" novalidate>
+      <h3>Cupom de encomenda</h3>
+      <div id="vazio" class="vazio"><p>O cupom está em branco. Escolha os pães e eles aparecem aqui.</p><a href="#cardapio">Escolher no cardápio</a></div>
+      <ul class="itens" id="itens"></ul>
+      <div class="total" id="total" hidden><span>Total</span><span id="total-v"></span></div>
+      <fieldset class="campo"><legend>Dia da retirada</legend><div class="dias" id="dias"></div></fieldset>
+      <p class="aviso" id="aviso" role="status"></p>
+      <div class="campo"><label for="nome">Nome de quem retira</label><input type="text" id="nome" autocomplete="name" maxlength="60"></div>
+      <p class="erro" id="erro" role="alert"></p>
+      <button class="btn" type="submit">Montar pedido</button>
+    </form>
+    <div class="resumo" id="resumo" hidden tabindex="-1">
+      <h3>Seu pedido, por escrito</h3>
+      <pre id="texto"></pre>
+      <p>Este site é uma demonstração e nenhum pedido foi enviado. Numa padaria de verdade, este texto iria para encomendas@<wbr>padarialamparina.example.</p>
+      <button class="btn" type="button" id="copia">Copiar pedido</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="exp">
+  <div>
+    <h2>Expediente</h2>
+    <p class="onde">Rua do Lampião,<br>Vila Serena</p>
+  </div>
+  <dl id="sem">
+    <dt data-d="2345">Terça a sexta</dt><dd data-d="2345">6h30 às 20h</dd>
+    <dt data-d="6">Sábado</dt><dd data-d="6">7h às 20h</dd>
+    <dt data-d="0">Domingo</dt><dd data-d="0">7h às 14h</dd>
+    <dt data-d="1">Segunda</dt><dd data-d="1">fechada</dd>
+  </dl>
+  <div class="mail">Encomendas<b>encomendas@<wbr>padarialamparina.example</b></div>
+  <div class="miudo">
+    <p>Fotos: <a href="https://www.flickr.com/photos/nebraskacafeterias/8445383070" target="_blank" rel="noopener">Cafeterías Nebraska</a>, <a href="https://www.flickr.com/photos/infrogmation/10495151666" target="_blank" rel="noopener">Infrogmation of New Orleans</a>, <a href="https://www.flickr.com/photos/angelganev/19671588006" target="_blank" rel="noopener">Angel Ganev</a>, <a href="https://www.flickr.com/photos/jm_photos/425894865" target="_blank" rel="noopener">surlygirl</a>, <a href="https://www.flickr.com/photos/85189931@N00/21958421901" target="_blank" rel="noopener">niki georgiev</a>, <a href="https://www.flickr.com/photos/aerust/9967059084" target="_blank" rel="noopener">Alexandra E Rust</a>, <a href="https://www.flickr.com/photos/thms/4869453780" target="_blank" rel="noopener">Thomas van de Weerd</a>, <a href="https://www.flickr.com/photos/cwisnieski/5964976210" target="_blank" rel="noopener">Christine Wisnieski</a>, <a href="https://www.flickr.com/photos/treenaks/5646593554" target="_blank" rel="noopener">Martijn vdS</a>, <a href="https://www.flickr.com/photos/neilconway/3762933980" target="_blank" rel="noopener">Neil Conway</a>, <a href="https://www.flickr.com/photos/kimberlykv/2896517067" target="_blank" rel="noopener">Kimberly Vardeman</a>, <a href="https://www.flickr.com/photos/clairity/665257998" target="_blank" rel="noopener">Sharon Mollerus</a>, <a href="https://www.flickr.com/photos/purpaboo/4034518964" target="_blank" rel="noopener">Peter Smith</a> (Flickr, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), recortadas.</p>
+    <p>Site de demonstração: a Padaria Lamparina não existe.</p>
+  </div>
+</footer>
+
+<div class="cesta" id="cesta"><span id="cesta-t"></span><a href="#encomenda">Ver encomenda</a></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+var P={
+ fermentacao:{n:'Pão de fermentação natural',d:'700 g',p:29}, centeio:{n:'Centeio com sementes',d:'600 g',p:32},
+ tranca:{n:'Trança de manteiga',p:26}, baguete:{n:'Baguete',p:12}, focaccia:{n:'Focaccia de alecrim',d:'pedaço',p:16},
+ frances:{n:'Pão francês',d:'o quilo, de meio em meio',p:24,kg:1}, croissant:{n:'Croissant de manteiga',p:14},
+ chocolat:{n:'Pain au chocolat',p:16}, canela:{n:'Rolinho de canela',p:15}, fuba:{n:'Bolo de fubá',d:'fatia',p:12}
+};
+var MAIS='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 1v16M1 9h16"/></svg>',
+    MENOS='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 9h16"/></svg>';
+var q={};
+try{q=JSON.parse(localStorage.getItem('lamparina-v5'))||{}}catch(e){q={}}
+Object.keys(q).forEach(function(k){if(!P[k]||!(q[k]>0))delete q[k]});
+function rs(v){return 'R$ '+(v%1?v.toFixed(2).replace('.',','):v)}
+function qt(k){var v=q[k]||0;return P[k].kg?(String(v/2).replace('.',',')+' kg'):String(v)}
+function sub(k){return P[k].p*(P[k].kg?q[k]/2:q[k])}
+
+$$('[data-lista]').forEach(function(ul){
+  ul.innerHTML=ul.dataset.lista.split(',').map(function(k){var i=P[k];
+    return '<li class="linha"><span class="nome">'+i.n+(i.d?'<small>'+i.d+'</small>':'')+'</span><span class="preco">'+rs(i.p)+'</span><button type="button" class="mais" data-poe="'+k+'"></button></li>'}).join('');
+});
+
+function desenha(){
+  var ks=Object.keys(P).filter(function(k){return q[k]>0}), t=ks.reduce(function(a,k){return a+sub(k)},0);
+  $$('.mais').forEach(function(b){var k=b.dataset.poe,v=q[k];
+    b.classList.toggle('tem',!!v); b.innerHTML=v?(P[k].kg?String(v/2).replace('.',','):v):MAIS;
+    b.setAttribute('aria-label','Pôr '+P[k].n+' na encomenda'+(v?', já tem '+qt(k):''))});
+  $('#itens').innerHTML=ks.map(function(k){return '<li><span class="nome">'+P[k].n+'<small>'+rs(sub(k))+'</small></span><span class="passo-q"><button type="button" data-tira="'+k+'" aria-label="Tirar '+P[k].n+'">'+MENOS+'</button><span>'+qt(k)+'</span><button type="button" data-poe="'+k+'" aria-label="Pôr mais '+P[k].n+'">'+MAIS+'</button></span></li>'}).join('');
+  $('.p5 .btn').textContent=q.fermentacao?'Pôr mais um ('+q.fermentacao+' na encomenda)':'Pôr na encomenda';
+  $('#vazio').hidden=ks.length>0; $('#total').hidden=!ks.length; $('#total-v').textContent=rs(t);
+  $('#cesta-t').textContent=ks.length+(ks.length===1?' item, ':' itens, ')+rs(t);
+  $('#resumo').hidden=true; cesta(); avisa();
+  try{localStorage.setItem('lamparina-v5',JSON.stringify(q))}catch(e){}
+}
+var noCupom=false;
+function cesta(){var tem=Object.keys(q).length>0;$('#cesta').classList.toggle('on',tem&&!noCupom)}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-poe],[data-tira]'); if(!b)return;
+  var k=b.dataset.poe||b.dataset.tira, noItem=b.closest('#itens');
+  if(b.dataset.poe)q[k]=Math.min((q[k]||0)+1,40); else{q[k]--; if(q[k]<1)delete q[k]}
+  $('#erro').textContent=''; desenha();
+  if(noItem){var n=$('#itens [data-'+(b.dataset.poe?'poe':'tira')+'="'+k+'"]')||$('#itens button')||$('#vazio a'); n&&n.focus({preventScroll:true})}
+});
+
+/* calendário */
+var D=['domingo','segunda','terça','quarta','quinta','sexta','sábado'], H={0:[7,14],1:null,2:[6.5,20],3:[6.5,20],4:[6.5,20],5:[6.5,20],6:[7,20]};
+var ag=new Date(), dia=ag.getDay(), hr=ag.getHours()+ag.getMinutes()/60;
+function hh(h){var m=Math.round((h%1)*60);return Math.floor(h)+'h'+(m?(m<10?'0'+m:m):'')}
+function forn(d){return d===1?[]:d===0?[[7,'pão francês e croissant']]:[[6.5,'pão francês e croissant'],[11,'focaccia'],[16,'pães de fermentação natural e mais pão francês']]}
+(function(){
+  var a=H[dia], aberta=a&&hr>=a[0]&&hr<a[1], prox=forn(dia).filter(function(f){return f[0]>hr})[0], t;
+  var am=(dia+1)%7;
+  if(!a)t='Hoje é segunda e a padaria está fechada. Amanhã a primeira fornada sai às 6h30.';
+  else if(prox)t='Hoje é '+D[dia]+'. '+(aberta?'A padaria está aberta até as '+hh(a[1])+' e a':'A')+' próxima fornada sai às '+hh(prox[0])+': '+prox[1]+'.';
+  else t='Hoje é '+D[dia]+'. '+(dia===0?'A fornada do dia já saiu':'As fornadas do dia já saíram')+(aberta?', mas o balcão fica aberto até as '+hh(a[1]):'')+'. '+(am===1?'Amanhã é segunda e não tem fornada; na terça, a primeira sai às 6h30.':'Amanhã a primeira sai às '+(am===0?'7h':'6h30')+'.');
+  $('#hoje').textContent=t;
+  if(prox)$('#cap-forn').textContent='a próxima sai às '+hh(prox[0]);
+  if(prox&&dia!==0){var li=$('#horas [data-h="'+prox[0]+'"]');li&&li.classList.add('agora')}
+  $$('#sem [data-d]').forEach(function(x){if(x.dataset.d.indexOf(dia)>-1)x.classList.add('hj')});
+  var out=[],c=1;
+  while(out.length<6){var d=new Date(ag.getFullYear(),ag.getMonth(),ag.getDate()+c),w=d.getDay(),f=H[w];
+    if(f&&!(c===1&&hr>=f[1])){
+      var de=c===1&&hr>f[0]?Math.ceil(hr*2)/2:f[0];
+      if(de<f[1])out.push({w:w,c:c,dt:d.getDate()+'/'+(d.getMonth()+1),de:de})}
+    c++}
+  $('#dias').innerHTML=out.map(function(o){var r=(o.c===1?'amanhã':D[o.w])+', '+o.dt;
+    return '<label><input type="radio" name="dia" value="'+r+'" data-w="'+o.w+'" data-de="'+o.de+'"><span><b>'+(o.c===1?'Amanhã':D[o.w].charAt(0).toUpperCase()+D[o.w].slice(1))+'</b>'+o.dt+'</span></label>'}).join('');
+})();
+function escolhido(){return $('#dias input:checked')}
+function quando(r){return r.value+', a partir das '+hh(Math.max(+r.dataset.de,r.dataset.w==='0'?0:q.fermentacao?16:q.focaccia?11:0))}
+function semDom(){return escolhido()&&escolhido().dataset.w==='0'&&(q.fermentacao||q.focaccia)}
+function avisa(){
+  var r=escolhido(),t=''; if(r){t='Retirada '+quando(r)+'.'+(r.dataset.w!=='0'&&(q.fermentacao||q.focaccia)?' É quando sai '+(q.fermentacao?'o pão de fermentação natural':'a focaccia')+'.':'');
+    var so=['fermentacao','focaccia'].filter(function(k){return q[k]}).map(function(k){return P[k].n.toLowerCase()});
+    if(r.dataset.w==='0'&&so.length)t='No domingo só sai a primeira fornada, sem '+so.join(' nem ')+'. Para '+(so.length>1?'eles':'esse item')+', escolha de terça a sábado.'}
+  $('#aviso').textContent=t;
+}
+$('#dias').addEventListener('change',function(){$('#erro').textContent='';$('#resumo').hidden=true;avisa()});
+$('#nome').addEventListener('input',function(){$('#erro').textContent='';$('#resumo').hidden=true});
+
+$('#form').addEventListener('submit',function(e){
+  e.preventDefault(); var ks=Object.keys(P).filter(function(k){return q[k]>0}), r=escolhido(), n=$('#nome').value.trim(), er='',foco;
+  if(!ks.length){er='Escolha pelo menos um item no cardápio.';foco=$('#vazio a')}
+  else if(!r){er='Escolha o dia da retirada.';foco=$('#dias input')}
+  else if(semDom()){er='Troque o dia ou tire do cupom o que não sai no domingo.';foco=r}
+  else if(!n){er='Escreva o nome de quem vai retirar.';foco=$('#nome')}
+  $('#erro').textContent=er; if(er){foco.focus();return}
+  $('#texto').textContent='Encomenda para '+n+'\nRetirada no balcão: '+quando(r)+'\n\n'+ks.map(function(k){return qt(k)+(P[k].kg?' de ':' x ')+P[k].n+': '+rs(sub(k))}).join('\n')+'\n\nTotal: '+$('#total-v').textContent;
+  $('#copia').textContent='Copiar pedido'; $('#resumo').hidden=false; $('#resumo').focus({preventScroll:true});
+  $('#resumo').scrollIntoView({block:'nearest'});
+});
+$('#copia').addEventListener('click',function(){
+  var b=this,t=$('#texto');
+  function sel(){try{var r=document.createRange();r.selectNodeContents(t);var s=getSelection();s.removeAllRanges();s.addRange(r);
+    if(document.execCommand('copy')){b.textContent='Pedido copiado';return}}catch(e){} b.textContent='Texto selecionado, copie por aí'}
+  try{navigator.clipboard.writeText(t.textContent).then(function(){b.textContent='Pedido copiado'},sel)}catch(e){sel()}
+});
+if('IntersectionObserver' in window)new IntersectionObserver(function(x){noCupom=x[0].isIntersecting;cesta()},{rootMargin:'0px 0px -25% 0px'}).observe($('#encomenda'));
+
+/* a viagem */
+var pi=$('#pista'),fr=$('#frio'),re=$('#regua'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function medir(){
+  var W=fr.offsetWidth,V=pi.clientWidth,h='';
+  for(var i=0;i<=24;i++){var x=V*.62+i/24*(W-V),g=i%6===0,n=x>=(W-V)/2&&x<W-V;
+    h+='<i class="'+(g?'g ':'')+(n?'esc':'')+'" style="left:'+x+'px"></i>'+(g?'<b class="'+(n?'esc':'')+'" style="left:'+x+'px">'+i+' h</b>':'')}
+  re.innerHTML=h; anda();
+}
+var ult=-1;
+function anda(){
+  var W=fr.offsetWidth,V=pi.clientWidth,x=pi.scrollLeft,max=pi.scrollWidth-V;
+  var t=Math.max(0,Math.min(1,(x-fr.offsetLeft)/(W-V))),n=Math.round(t*24);
+  if(n!==ult){ult=n;$('#conta').textContent=n;$('#conta-t').innerHTML=(n===1?'hora':'horas')+'<br>no frio'}
+  if(!calmo)fr.style.setProperty('--cresce',(.84+t*.3).toFixed(3));
+  $('.trilho').style.setProperty('--anda',max>0?x/max:0);
+  $('#volta').disabled=x<4; $('#segue').disabled=x>max-4;
+}
+var rf=0;pi.addEventListener('scroll',function(){if(!rf)rf=requestAnimationFrame(function(){rf=0;anda()})},{passive:true});
+addEventListener('resize',medir); medir(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(medir);
+function paradas(){var W=fr.offsetWidth,V=pi.clientWidth,a=fr.offsetLeft,s=[0,a,a+(W-V)/2,a+W-V];
+  $$('.p3,.p4,.p5').forEach(function(p){s.push(p.offsetLeft)});var m=pi.scrollWidth-V;
+  return s.map(function(v){return Math.min(v,m)})}
+function vai(dir){var x=pi.scrollLeft,s=paradas(),alvo=dir>0?s.filter(function(v){return v>x+8})[0]:s.filter(function(v){return v<x-8}).pop();
+  if(alvo!==undefined)pi.scrollTo({left:alvo,behavior:calmo?'auto':'smooth'})}
+$('#segue').addEventListener('click',function(){vai(1)});$('#volta').addEventListener('click',function(){vai(-1)});
+/* arrastar com o mouse no computador */
+var ini=null;
+pi.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('button'))ini={x:e.clientX,s:pi.scrollLeft}});
+addEventListener('pointermove',function(e){if(!ini)return;if(Math.abs(e.clientX-ini.x)>4)pi.classList.add('arrasta');pi.scrollLeft=ini.s-(e.clientX-ini.x)});
+addEventListener('pointerup',function(){ini=null;pi.classList.remove('arrasta')});
+pi.addEventListener('dragstart',function(e){e.preventDefault()});
+
+desenha();
+})();
+</script>
+</body>
+</html>
