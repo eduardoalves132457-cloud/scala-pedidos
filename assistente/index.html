@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="description" content="Assistente pessoal por texto e voz.">
+<meta name="theme-color" content="#D6E8F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14222F" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Assistente</title>
+<link rel="manifest" crossorigin="use-credentials" href="manifest.webmanifest">
+<link rel="icon" href="icones/192.png">
+<link rel="apple-touch-icon" href="icones/180.png">
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-aba="conversa">
+<header>
+  <div><h1 id="nome">Assistente</h1><p id="hoje"></p></div>
+  <button id="abrir-ajustes" class="discreto">Ajustes</button>
+</header>
+
+<main>
+  <section id="aba-conversa" aria-label="Conversa">
+    <div id="poleiro">
+      <button id="boneco" aria-describedby="estado" aria-label="Falar com o assistente" data-estado="parado"></button>
+      <p id="estado" role="status"></p>
+    </div>
+    <div id="inicio"></div>
+    <ol id="mensagens" aria-live="polite"></ol>
+    <form id="escrever">
+      <textarea id="campo" rows="1" aria-label="Mensagem" placeholder="Escreva aqui" enterkeyhint="send"></textarea>
+      <button>Enviar</button>
+    </form>
+  </section>
+
+  <div id="paineis">
+    <section id="aba-agenda"><h2>Agenda</h2>
+      <ul id="lista-agenda"></ul>
+      <details><summary>Novo compromisso</summary>
+        <form id="novo-compromisso">
+          <label>O quê<input name="titulo" required maxlength="300"></label>
+          <label>Começa<input name="inicio" type="datetime-local" required></label>
+          <label><span>Termina <small>(opcional)</small></span><input name="fim" type="datetime-local"></label>
+          <label><span>Onde <small>(opcional)</small></span><input name="local" maxlength="300"></label>
+          <button>Salvar compromisso</button>
+        </form></details>
+    </section>
+    <section id="aba-tarefas"><h2>Tarefas</h2>
+      <form id="nova-tarefa" class="linha"><input name="texto" required maxlength="500" aria-label="Nova tarefa" placeholder="Nova tarefa"><button>Adicionar</button></form>
+      <ul id="lista-tarefas"></ul>
+    </section>
+    <section id="aba-notas"><h2>Notas</h2>
+      <form id="nova-nota" class="linha"><input name="texto" required maxlength="4000" aria-label="Nova nota" placeholder="Nova nota"><button>Guardar</button></form>
+      <ul id="lista-notas"></ul>
+    </section>
+  </div>
+</main>
+
+<nav aria-label="Seções">
+  <button data-ir="conversa">Conversa</button><button data-ir="agenda">Agenda</button><button data-ir="tarefas">Tarefas</button><button data-ir="notas">Notas</button>
+</nav>
+
+<div id="aviso" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+
+<dialog id="ajustes" aria-labelledby="titulo-ajustes">
+  <div class="topo"><h2 id="titulo-ajustes">Ajustes</h2><button id="fechar-ajustes" class="discreto">Fechar</button></div>
+  <label>Nome do assistente<input id="c-nome" maxlength="30"></label>
+  <h3>Voz</h3>
+  <label>Tom<select id="c-tom"><option value="grave">Grave</option><option value="normal">Normal</option></select></label>
+  <label>Voz do aparelho<select id="c-voz"></select></label>
+  <label>Velocidade<input id="c-velocidade" type="range" min="0.7" max="1.5" step="0.1"></label>
+  <button id="testar-voz" class="segundo">Ouvir como fica</button>
+  <label class="marcar"><input id="c-ler" type="checkbox"> Ler a resposta em voz alta quando eu escrever</label>
+  <h3>Inteligência artificial</h3>
+  <p id="situacao-chave"></p>
+  <button id="tirar-chave" class="segundo">Trocar a chave</button>
+  <p class="ajuda">Suas mensagens vão para o Gemini, do Google. No plano grátis, o Google pode usá-las para melhorar os produtos dele. Não escreva senhas nem dados de cartão.</p>
+  <h3>Avisos</h3>
+  <p class="ajuda">O app avisa 10 minutos antes de um compromisso só enquanto está aberto. Para ser avisado sempre, use o botão “Pôr no Google Agenda”.</p>
+  <button id="ligar-avisos" class="segundo">Permitir avisos</button>
+  <h3>Seus dados</h3>
+  <p class="ajuda">Tudo fica guardado só neste aparelho. Se limpar os dados do navegador, perde tudo. Salve uma cópia de vez em quando.</p>
+  <div class="botoes"><button id="exportar" class="segundo">Salvar cópia</button><button id="importar" class="segundo">Restaurar cópia</button><button id="limpar" class="segundo">Apagar conversa</button></div>
+  <input id="arquivo" type="file" accept="application/json,.json" hidden>
+</dialog>
+</body>
+</html>
