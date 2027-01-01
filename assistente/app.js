@@ -1,6 +1,6 @@
 import { criarDados, paraTexto, linkGoogleAgenda, linkGmail, linkBusca } from './dados.js';
 import { conversar, consultarWikipedia, instrucoes, testarChave } from './ia.js';
-import { desenhar } from './boneco.js';
+import { desenhar, animar } from './boneco.js';
 import * as voz from './voz.js';
 
 const $ = (s) => document.querySelector(s);
@@ -28,8 +28,10 @@ function avisar(texto, desfazer) {
 function remover(lista, id, texto) { const r = dados.remover(lista, id); if (r) avisar(texto, r.desfazer); }
 
 // ---------- Boneco ----------
+const vida = animar($('#boneco'));
 const FALAS = { parado: 'Toque em mim para falar', ouvindo: 'Estou ouvindo', pensando: 'Pensando', falando: 'Toque em mim para parar' };
 function estado(e, texto) {
+  if (e !== 'parado') vida.acordar();
   $('#boneco').dataset.estado = e;
   $('#boneco').setAttribute('aria-label', e === 'parado' ? 'Falar com o assistente' : 'Parar');
   $('#estado').textContent = texto || (e === 'parado' && !voz.podeOuvir ? 'Use o microfone do teclado para falar comigo' : FALAS[e]);
@@ -66,6 +68,8 @@ async function enviar(texto) {
     });
   } catch (e) { falhou = true; resposta = controle.signal.aborted ? 'Parei.' : e.message; } finally { if (ocupado === controle) ocupado = null; }
   dados.adicionarMensagem({ de: 'assistente', texto: resposta, cartoes, falhou });
+  if (falhou && !controle.signal.aborted) vida.gesto('triste');
+  else if (cartoes.some((c) => c.tipo === 'feito' || c.tipo === 'concluida')) vida.gesto('feliz');
   if (minha !== volta) return;
   if ((emVoz || dados.config.lerEscritas) && voz.podeFalar) { estado('falando'); await voz.falar(resposta, dados.config); }
   if (minha !== volta) return;
@@ -103,7 +107,7 @@ function cartao(k) {
   if (k.tipo === 'compromisso') {
     const salvo = k.salvo && dados.compromissos.some((c) => c.id === k.salvo);
     return caixa(k.c.titulo, `${dia(k.c.inicio)}, ${periodo(k.c)}${k.c.local ? `\n${k.c.local}` : ''}${salvo ? '\nSalvo na agenda.' : ''}`,
-      ...(salvo ? [] : [botao('Salvar na agenda', () => { k.salvo = dados.criarCompromisso(k.c).id; dados.salvar(); }, '')]), externo('Pôr no Google Agenda', linkGoogleAgenda(k.c), 'segundo'));
+      ...(salvo ? [] : [botao('Salvar na agenda', () => { k.salvo = dados.criarCompromisso(k.c).id; dados.salvar(); vida.gesto('feliz'); }, '')]), externo('Pôr no Google Agenda', linkGoogleAgenda(k.c), 'segundo'));
   }
   if (k.tipo === 'email') return caixa(k.e.assunto || 'E-mail', k.e.corpo, externo('Abrir no Gmail', linkGmail(k.e)));
   if (k.tipo === 'busca') return caixa('Busca no Google', k.q, externo('Ver resultados', linkBusca(k.q)));
@@ -151,7 +155,7 @@ function desenharPaineis() {
   $('#lista-agenda').replaceChildren(...(linhas.length ? linhas : [vazio('Nenhum compromisso marcado.')]));
   const tarefas = [...dados.tarefas].sort((a, b) => a.feita - b.feita || (a.prazo || '9').localeCompare(b.prazo || '9'));
   $('#lista-tarefas').replaceChildren(...(tarefas.length ? tarefas.map((t) => el('li', { className: t.feita ? 'feita' : '' },
-    el('input', { type: 'checkbox', checked: t.feita, ariaLabel: `Feita: ${t.texto}`, onchange: (e) => dados.marcarTarefa(t.id, e.target.checked) }),
+    el('input', { type: 'checkbox', checked: t.feita, ariaLabel: `Feita: ${t.texto}`, onchange: (e) => { if (e.target.checked) vida.gesto('feliz'); dados.marcarTarefa(t.id, e.target.checked); } }),
     el('div', { className: 'texto' }, t.texto, t.prazo ? el('span', { className: 'quando', textContent: `até ${dia(`${t.prazo}T00:00`)}` }) : ''), apagar('tarefas', t, t.texto, 'Tarefa apagada.'))) : [vazio('Nenhuma tarefa na lista.')]));
   $('#lista-notas').replaceChildren(...(dados.notas.length ? [...dados.notas].reverse().map((n) => el('li', {}, el('div', { className: 'texto', textContent: n.texto }), apagar('notas', n, n.texto, 'Nota apagada.'))) : [vazio('Nenhuma nota guardada.')]));
 }
@@ -172,8 +176,10 @@ $('#boneco').onclick = () => {
   if (!voz.podeOuvir) return $('#campo').focus();
   emVoz = true; voz.liberarFala(); ouvirUmaVez();
 };
-$('#escrever').onsubmit = (e) => { e.preventDefault(); const t = $('#campo').value; if (!t.trim() || ocupado) return; if (!dados.config.chave) return enviar(t); if (escuta) parar(); voz.calar(); if (dados.config.lerEscritas) voz.liberarFala(); $('#campo').value = ''; enviar(t); };
+$('#escrever').onsubmit = (e) => { e.preventDefault(); const t = $('#campo').value; if (!t.trim() || ocupado) return; if (!dados.config.chave) return enviar(t); if (escuta) parar(); voz.calar(); if (dados.config.lerEscritas) voz.liberarFala(); $('#campo').value = ''; vida.gesto(''); enviar(t); };
 $('#campo').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#escrever').requestSubmit(); } };
+$('#campo').oninput = (e) => vida.gesto(e.target.value ? 'lendo' : '');
+for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, vida.acordar);
 document.querySelectorAll('[data-ir]').forEach((b) => { b.onclick = () => irPara(b.dataset.ir); });
 
 const formulario = (id, salvar) => { $(id).onsubmit = (e) => { e.preventDefault(); try { salvar(Object.fromEntries(new FormData(e.target))); e.target.reset(); } catch (erro) { avisar(erro.message); } }; };
@@ -222,4 +228,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 navigator.storage?.persist?.();
-irPara('conversa'); estado('parado'); desenharTudo(); conferirAvisos();
+irPara('conversa'); estado('parado'); desenharTudo(); conferirAvisos(); vida.gesto('oi');

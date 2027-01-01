@@ -1,0 +1,55 @@
+/* Movimentos em passos secos, no ritmo de pixel. As medidas são pixels do desenho. */
+#boneco svg * { transform-box: view-box; }
+.olhos-feliz, .olhos-fechados, .boca-aberta, .gota, .bolinhas, .ondas, .sono { visibility: hidden; }
+
+/* Parado: respira e pisca */
+#boneco .corpo { animation: respirar 2.4s steps(1) infinite; }
+#boneco .olhos { transform-origin: 8px 7.5px; animation: piscar 4.5s steps(1) infinite; }
+@keyframes respirar { 50% { transform: translateY(.5px); } }
+@keyframes piscar { 94%, 99% { transform: scaleY(.2); } }
+
+/* Ouvindo: inclina, mão no fone, ondas de som */
+[data-estado=ouvindo] .ondas { visibility: visible; }
+[data-estado=ouvindo] .ondas > * { animation: aparecer .9s steps(1) infinite; } [data-estado=ouvindo] .ondas > :last-child { animation-delay: .3s; }
+#boneco[data-estado=ouvindo] .corpo { transform-origin: 8px 13px; animation: inclinar 1.8s steps(1) infinite; }
+[data-estado=ouvindo] .braco.dir { transform: translateY(-3px); }
+@keyframes aparecer { 50% { opacity: .15; } } @keyframes inclinar { 0% { transform: rotate(5deg); } 50% { transform: rotate(8deg); } }
+
+/* Pensando: olha para cima, bate o pé, bolinhas */
+[data-estado=pensando] .bolinhas { visibility: visible; }
+[data-estado=pensando] .bolinhas > * { opacity: .2; animation: acender 1.2s steps(1) infinite; }
+[data-estado=pensando] .bolinhas > :nth-child(2) { animation-delay: .3s; } [data-estado=pensando] .bolinhas > :nth-child(3) { animation-delay: .6s; }
+#boneco[data-estado=pensando] .olhos { animation: cogitar 2.4s steps(1) infinite; }
+[data-estado=pensando] .pe:nth-child(4) { animation: pisar .5s steps(1) infinite; }
+@keyframes acender { 0% { opacity: 1; } 40% { opacity: .2; } } @keyframes cogitar { 0% { transform: translate(1px, -1px); } 50% { transform: translate(-1px, -1px); } }
+
+/* Falando: boca, braços e balanço */
+[data-estado=falando] .boca-aberta { visibility: visible; animation: aparecer-tudo .3s steps(1) infinite; }
+#boneco[data-estado=falando] .corpo { animation: respirar .6s steps(1) infinite; }
+[data-estado=falando] .braco.dir { animation: gesticular 1.2s steps(1) infinite; } [data-estado=falando] .braco.esq { animation: gesticular 1.2s .6s steps(1) infinite; }
+@keyframes aparecer-tudo { 50% { opacity: 0; } } @keyframes gesticular { 0% { transform: translateY(-2px); } 50% { transform: none; } }
+
+/* Gestos */
+[data-gesto=oi] .braco.dir { animation: acenar .5s steps(1) 4; }
+@keyframes acenar { 0% { transform: translate(2px, -3px); } 50% { transform: translate(2px, -5px); } }
+#boneco[data-estado=parado][data-gesto=olhar] .olhos { animation: olhar 2.2s steps(1); }
+@keyframes olhar { 0% { transform: translateX(-2px); } 45% { transform: translateX(2px); } 90% { transform: none; } }
+[data-gesto=pular] .tudo { animation: saltar .7s steps(1); }
+[data-gesto=feliz] .tudo { animation: saltar .5s steps(1) 3; }
+[data-gesto=feliz] .olhos-feliz { visibility: visible; } [data-gesto=feliz] .olhos { visibility: hidden; }
+[data-gesto=feliz] .braco.esq { transform: translate(-2px, -4px); } [data-gesto=feliz] .braco.dir { transform: translate(2px, -4px); }
+@keyframes saltar { 0% { transform: translateY(1px); } 15% { transform: translateY(-2px); } 35% { transform: translateY(-3px); } 60% { transform: translateY(-2px); } 80% { transform: none; } }
+[data-estado=parado][data-gesto=passear] .tudo { animation: passear 4.2s steps(1); }
+[data-estado=parado][data-gesto=passear] .pe0 { animation: pisar .35s steps(1) infinite; } [data-estado=parado][data-gesto=passear] .pe1 { animation: pisar .35s -.175s steps(1) infinite; }
+@keyframes pisar { 50% { transform: translateY(-1px); } }
+@keyframes passear { 0% { transform: none; } 8% { transform: translateX(-2px); } 16% { transform: translateX(-4px); } 24% { transform: translateX(-6px); } 34% { transform: translateX(-4px); } 42% { transform: translateX(-2px); } 50% { transform: none; } 58% { transform: translateX(2px); } 66% { transform: translateX(4px); } 74% { transform: translateX(6px); } 84% { transform: translateX(4px); } 92% { transform: translateX(2px); } 98% { transform: none; } }
+#boneco[data-gesto=triste] .corpo { animation: none; transform: translateY(1px); } [data-gesto=triste] .gota { visibility: visible; animation: suar 1.3s steps(3) infinite; }
+#boneco[data-gesto=triste] .olhos { animation: none; transform: translateY(1px); }
+@keyframes suar { to { transform: translateY(3px); opacity: 0; } }
+#boneco[data-gesto=lendo] .olhos { animation: ler 1.2s steps(1) infinite; }
+@keyframes ler { 0% { transform: translate(-1px, 1px); } 33% { transform: translate(0, 1px); } 66% { transform: translate(1px, 1px); } }
+[data-estado=parado][data-gesto=dormir] .sono, [data-estado=parado][data-gesto=dormir] .olhos-fechados { visibility: visible; } [data-estado=parado][data-gesto=dormir] .olhos { visibility: hidden; }
+#boneco[data-estado=parado][data-gesto=dormir] .corpo { animation: cochilar 3.2s steps(1) infinite; } [data-gesto=dormir] .z1, [data-gesto=dormir] .z2 { animation: aparecer-tudo 3.2s steps(1) infinite; } [data-gesto=dormir] .z2 { animation-delay: .8s; }
+@keyframes cochilar { 0% { transform: translateY(1px); } 50% { transform: translateY(.5px); } }
+
+@media (prefers-reduced-motion: reduce) { #boneco *, #boneco[data-estado] *, #boneco[data-estado][data-gesto] * { animation: none !important; } }
